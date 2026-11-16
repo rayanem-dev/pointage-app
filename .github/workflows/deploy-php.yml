@@ -10,6 +10,8 @@
 #   FTP_PUBLIC_DIR    dossier PUBLIÉ où mettre l'application, vu depuis le FTP, ex. /public_html/sijil
 #   FTP_APP_DIR       dossier PRIVÉ (hors du site) pour le code et les données, vu depuis le FTP, ex. /sijil-app
 #   SERVER_APP_PATH   le même dossier privé, vu par PHP sur le serveur, ex. /home/moncompte/sijil-app
+#                     (ou un chemin RELATIF au dossier publié, ex. « app », quand le compte FTP ne voit que le dossier du site :
+#                      FTP_PUBLIC_DIR = / , FTP_APP_DIR = /app , SERVER_APP_PATH = app ; le dossier app/ est fermé par un .htaccess)
 # VARIABLE facultative : FTP_SECURE = 0 si le serveur n'accepte pas le FTP chiffré (FTPS) ; par défaut le chiffrement est exigé.
 #
 # Ce que l'envoi ne touche JAMAIS sur le serveur : config.php (mot de passe MySQL) et le contenu de data/ (documents, logos, sauvegardes).
