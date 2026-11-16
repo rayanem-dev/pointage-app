@@ -2,6 +2,10 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.51.0 — 2026-11-16 — Tableau de bord selon votre rôle
+
+- Le client arrive sur un tableau de bord : personnel en poste, en repos et absent aujourd'hui, matériel en service, présence des 14 derniers jours, effectif par fonction, échéance du contrat et dernier attachement validé.
+
 ## 3.46.0 — 2026-11-08 — Licence : avertissement et consultation seule
 
 - Quand la licence arrive à sa fin, l'administrateur est prévenu 15 jours avant par un bandeau. Après la date de fin, l'entreprise passe en consultation seule pendant 30 jours : on peut tout voir et exporter, mais rien modifier. Ensuite l'accès est bloqué jusqu'au renouvellement.

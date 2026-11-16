@@ -35,6 +35,7 @@
  "Setup.gs",
  "Store.gs",
  "Style.html",
+ "Tableau.gs",
  "Tenants.gs",
  "appsscript.json"
 ]

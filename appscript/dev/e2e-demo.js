@@ -47,7 +47,7 @@ const slug = (s) => s.replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 50);
   // ================= connexion =================
   await step('Connexion : la page propose l\'essai demo / demo', async () => { await p.goto(URL); await wait(800); await voir(/Essai immédiat/); await voir(/demo/); });
   await step('Connexion : mauvais mot de passe refusé', async () => { await p.fill('input[autocomplete="username"]', 'demo'); await p.fill('input[type=password]', 'faux'); await p.keyboard.press('Enter'); await wait(); await voir(/incorrect/); });
-  await step('Connexion : demo / demo ouvre l\'espace administrateur', async () => { await seConnecter('demo', 'demo'); await voir(/Démonstration/); await voir(/Pointer un agent/); await shot('01-admin-pointer'); });
+  await step('Connexion : demo / demo ouvre l\'espace administrateur', async () => { await seConnecter('demo', 'demo'); await voir(/Démonstration/); await voir(/Tableau de bord/); await voir(/En poste/); await voir(/À traiter/); await voir(/Gestion/); await voir(/Présence des 14 derniers jours/); await sansErreurVisible(); await shot('01-admin-pointer'); });
 
   // ================= administrateur =================
   await step('Pointer : T sur une période pour un agent', async () => {
@@ -174,6 +174,7 @@ const slug = (s) => s.replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 50);
     const ref = p.getByRole('button', { name: 'Refuser' }).first(); if (await ref.count()) { await ref.click(); await wait(1300); }
     await p.getByRole('button', { name: /Envoyer à la direction/ }).first().click(); await wait(2200); await sansErreurVisible(); await shot('12-envoi-direction');
   });
+  await step('Responsable : « Mon espace » montre le tableau de bord de son équipe', async () => { await go('Mon espace'); await voir(/Tableau de bord/); await voir(/Votre équipe/); await voir(/À traiter/); const t = await texte(); if (/Fiches RH à compléter/.test(t)) throw new Error('bloc administrateur visible'); await sansErreurVisible(); });
   for (const t of ['Mon espace', 'Pointer', 'Mon groupe', 'Contrat', 'Agents', 'Documents', 'Exports', 'Aide']) {
     await step('Responsable → ' + t, async () => { await go(t); await sansErreurVisible(); });
   }
@@ -192,7 +193,7 @@ const slug = (s) => s.replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 50);
   await step('Agent : pointage 3 mois, 6 mois, 1 an', async () => { await go('Mon pointage'); for (const v of ['3 mois', '6 mois', '1 an']) { await p.getByRole('button', { name: v, exact: true }).first().click(); await wait(1000); await sansErreurVisible(); } });
 
   // ================= client =================
-  await step('Bascule vers le client', async () => { await profil('Client'); await voir(/Client/); await shot('15-client'); });
+  await step('Bascule vers le client : tableau de bord de consultation (sans « À traiter » ni « Gestion »)', async () => { await profil('Client'); await voir(/Client/); await go('Tableau de bord'); await wait(1200); await voir(/mis à votre disposition/); const t = await texte(); if (/À traiter|Gestion\n/.test(t)) throw new Error('le client voit des blocs réservés'); await sansErreurVisible(); await shot('15-client'); });
   await step('Client : laisser une remarque sur un jour', async () => {
     await go('Pointage'); await p.locator('tbody td').nth(50).click(); await wait(600); await p.locator('textarea').last().fill('Remarque de test'); await p.getByRole('button', { name: /Envoyer la remarque/ }).click(); await wait(1300); await sansErreurVisible();
   });

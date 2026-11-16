@@ -120,6 +120,23 @@
      "Green T = work day. Orange R = rest or leave. Red ABS = absence. Light shades are planned days (not counted yet). Algerian public holidays are marked in purple (national) and teal (religious).",
      "الأخضر T = يوم عمل. البرتقالي R = راحة أو إجازة. الأحمر ABS = غياب. الألوان الفاتحة أيام متوقّعة (لا تُحسب بعد). الأعياد الجزائرية بالبنفسجي (الوطنية) والفيروزي (الدينية)."
     ]
+   },
+   {
+    "t": [
+     "Le tableau de bord",
+     "The dashboard",
+     "لوحة المتابعة"
+    ],
+    "x": [
+     "À l'ouverture, l'administrateur, le responsable d'équipe et le client arrivent sur un tableau de bord adapté à leur rôle. Tous y voient, pour les agents qu'ils suivent : le personnel en poste, en repos, absent et non pointé aujourd'hui, le matériel en service, la présence des 14 derniers jours (graphique), le détail par fonction, l'effectif affecté et nécessaire de chaque contrat et sa date de fin. Le responsable et l'administrateur ont en plus « À traiter » : demandes, documents à vérifier, remarques ; un clic sur une case ouvre la page. L'administrateur voit aussi « Gestion » : agents sans responsable, fiches RH à compléter, attachement du mois précédent à valider, licence. Le responsable pointé garde sa situation personnelle en dessous.",
+     "On opening, the administrator, the team manager and the client land on a dashboard suited to their role. All see, for the agents they follow: staff on duty, resting, absent and not recorded today, equipment in service, attendance over the last 14 days (chart), detail by position, assigned and required workforce for each contract and its end date. The manager and the administrator also get \"To handle\": requests, documents to check, remarks; clicking a tile opens the page. The administrator also sees \"Management\": agents without a manager, HR sheets to complete, previous month's statement to validate, licence. A manager who is recorded keeps their personal situation below.",
+     "عند الفتح يصل المسؤول ومسؤول الفريق والعميل إلى لوحة متابعة تناسب دور كلٍّ منهم. يرى الجميع، للأعوان الذين يتابعونهم: الأفراد في العمل وفي الراحة والغائبين وغير المسجَّلين اليوم، العتاد في الخدمة، الحضور خلال آخر 14 يومًا (رسم بياني)، التفصيل حسب الوظيفة، التعداد المعيَّن واللازم لكل عقد وتاريخ نهايته. لمسؤول الفريق والمسؤول إضافةً «للمعالجة»: الطلبات، المستندات للتحقق، الملاحظات؛ والنقر على خانة يفتح الصفحة. ويرى المسؤول أيضًا «التسيير»: أعوان دون مسؤول، بطاقات موارد بشرية للإكمال، كشف الشهر السابق للمصادقة، الترخيص. ويحتفظ مسؤول الفريق المسجَّل بوضعيته الشخصية أسفلها."
+    ],
+    "roles": [
+     "chef",
+     "admin",
+     "client"
+    ]
    }
   ]
  },

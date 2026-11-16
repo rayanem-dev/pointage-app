@@ -7463,5 +7463,205 @@
   "Automatique : tous les agents du contrat choisi ci-dessus pour ce responsable, plus ceux qui lui sont rattachés ; sans contrat, les agents qui lui sont rattachés, ou à défaut ceux qui n’ont pas de responsable.",
   "Automatic: all agents of the contract chosen above for this manager, plus those attached to them; without a contract, the agents attached to them or, failing that, those who have no manager.",
   "تلقائي: كل أعوان العقد المختار أعلاه لهذا المسؤول، إضافة إلى المرتبطين به؛ بدون عقد، الأعوان المرتبطون به، وإن لم يوجدوا فالأعوان الذين ليس لهم مسؤول."
+ ],
+ [
+  "Tableau de bord",
+  "Dashboard",
+  "لوحة المتابعة"
+ ],
+ [
+  "Toute l’entreprise, aujourd’hui.",
+  "The whole company, today.",
+  "كل المؤسسة، اليوم."
+ ],
+ [
+  "Le personnel et le matériel mis à votre disposition, aujourd’hui.",
+  "The staff and equipment made available to you, today.",
+  "الأفراد والعتاد الموضوعون تحت تصرفكم، اليوم."
+ ],
+ [
+  "Votre équipe, aujourd’hui.",
+  "Your team, today.",
+  "فريقك، اليوم."
+ ],
+ [
+  "En poste",
+  "On duty",
+  "في العمل"
+ ],
+ [
+  "En repos",
+  "Resting",
+  "في راحة"
+ ],
+ [
+  "Absents",
+  "Absent",
+  "غائبون"
+ ],
+ [
+  "Non pointés",
+  "Not recorded",
+  "غير مسجَّلين"
+ ],
+ [
+  "Non pointés aujourd’hui",
+  "Not recorded today",
+  "غير مسجَّلين اليوم"
+ ],
+ [
+  "de l’effectif",
+  "of the workforce",
+  "من التعداد"
+ ],
+ [
+  "prévus",
+  "planned",
+  "متوقَّع"
+ ],
+ [
+  "tout le monde est pointé",
+  "everyone is recorded",
+  "الجميع مسجَّل"
+ ],
+ [
+  "Matériel en service",
+  "Equipment in service",
+  "العتاد في الخدمة"
+ ],
+ [
+  "Répartition du personnel",
+  "Staff breakdown",
+  "توزيع الأفراد"
+ ],
+ [
+  "À traiter",
+  "To handle",
+  "للمعالجة"
+ ],
+ [
+  "Demandes chez la direction",
+  "Requests with management",
+  "طلبات لدى الإدارة"
+ ],
+ [
+  "Demandes à clôturer",
+  "Requests to close",
+  "طلبات للإغلاق"
+ ],
+ [
+  "Documents à vérifier avant envoi",
+  "Documents to check before sending",
+  "مستندات للتحقق قبل الإرسال"
+ ],
+ [
+  "Remarques sans réponse",
+  "Unanswered remarks",
+  "ملاحظات دون رد"
+ ],
+ [
+  "Présence des 14 derniers jours",
+  "Attendance over the last 14 days",
+  "الحضور خلال آخر 14 يومًا"
+ ],
+ [
+  "Aujourd’hui, par fonction",
+  "Today, by position",
+  "اليوم، حسب الوظيفة"
+ ],
+ [
+  "Répartition",
+  "Breakdown",
+  "التوزيع"
+ ],
+ [
+  "Contrat terminé le",
+  "Contract ended on",
+  "انتهى العقد في"
+ ],
+ [
+  "Fin du contrat",
+  "Contract end",
+  "نهاية العقد"
+ ],
+ [
+  "jour(s) restant(s)",
+  "day(s) left",
+  "يوم متبقٍّ"
+ ],
+ [
+  "(matériel)",
+  "(equipment)",
+  "(عتاد)"
+ ],
+ [
+  "manque",
+  "short by",
+  "ينقص"
+ ],
+ [
+  "Aucune fonction définie pour ce contrat.",
+  "No position defined for this contract.",
+  "لا وظيفة معرّفة لهذا العقد."
+ ],
+ [
+  "Gestion",
+  "Management",
+  "التسيير"
+ ],
+ [
+  "Agents actifs",
+  "Active agents",
+  "الأعوان النشطون"
+ ],
+ [
+  "Responsables d’équipe",
+  "Team managers",
+  "مسؤولو الفرق"
+ ],
+ [
+  "Matériel",
+  "Equipment",
+  "العتاد"
+ ],
+ [
+  "Agents sans responsable",
+  "Agents without a manager",
+  "أعوان دون مسؤول"
+ ],
+ [
+  "Fiches RH à compléter",
+  "HR sheets to complete",
+  "بطاقات موارد بشرية للإكمال"
+ ],
+ [
+  "Attachement à valider",
+  "Statement to validate",
+  "كشف للمصادقة"
+ ],
+ [
+  "expirée",
+  "expired",
+  "منتهية"
+ ],
+ [
+  "Licence",
+  "Licence",
+  "الترخيص"
+ ],
+ [
+  "jusqu’au",
+  "until",
+  "إلى غاية"
+ ],
+ [
+  "Dernier attachement validé",
+  "Last validated statement",
+  "آخر كشف مصادَق عليه"
+ ],
+ [
+  "Voir le contrat et les attachements",
+  "See the contract and statements",
+  "عرض العقد والكشوف"
  ]
 ]

@@ -40,6 +40,7 @@ final class Rpc {
             'documentsLus' => ['roles' => $W, 'write' => true, 'fn' => fn($u) => Documents::marquerLus($u)],
             'params' => ['fn' => fn() => Params::pub(Params::get())],
             'passwordOwn' => ['write' => true, 'fn' => function ($u, $a) { Agents::changeOwnPassword($u, $a[0] ?? '', $a[1] ?? ''); return true; }],
+            'tableauBord' => ['roles' => ['admin', 'chef', 'client'], 'fn' => fn($u, $a) => Tableau::get($u)],
             'overview' => ['roles' => $W, 'fn' => function ($u, $a) {
                 $key = self::monthOrNow($a[0] ?? null); $ov = Pointage::overview($u); $g = Pointage::grid($key, [$u]);
                 $chef = $u['chef_id'] !== '' ? Agents::get($u['chef_id']) : null; $p = Params::get(); $rp = Agents::rotationParams($u, $p);

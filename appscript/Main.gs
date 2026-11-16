@@ -81,6 +81,7 @@ var HANDLERS = {
   demoStatus: { roles: ['admin'], fn: function (u) { Tenants.requireOwner(u); return Demo.status(); } },
   demoReset: { roles: ['admin'], fn: function (u) { Tenants.requireOwner(u); return Demo.reset(u); } },
   passwordOwn: { write: true, fn: function (u, a) { Agents.changeOwnPassword(u, a[0], a[1]); return true; } },
+  tableauBord: { roles: ['admin', 'chef', 'client'], fn: function (u) { return Tableau.get(u); } },
   overview: {
     roles: WORKERS,
     fn: function (u, a) {

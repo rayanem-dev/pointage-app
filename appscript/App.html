@@ -255,8 +255,8 @@ function forgotView() {
 var NAV = {
   agent: [['#/', 'Accueil'], ['#/groupe', 'Mon pointage'], ['#/demandes', 'Mes demandes'], ['#/documents', 'Mes documents'], ['#/aide', 'Aide']],
   chef: [['#/', 'Mon espace'], ['#/pointer', 'Pointer'], ['#/groupe', 'Mon groupe'], ['#/contrats', 'Contrat'], ['#/agents', 'Agents'], ['#/demandes', 'Demandes'], ['#/documents', 'Documents'], ['#/exports', 'Exports'], ['#/aide', 'Aide']],
-  client: [['#/groupe', 'Pointage'], ['#/contrats', 'Contrat et attachements'], ['#/aide', 'Aide']],
-  admin: [['#/pointer', 'Pointer'], ['#/groupe', 'Pointage global'], ['#/agents', 'Agents'], ['#/demandes', 'Demandes'], ['#/documents', 'Documents'], ['#/exports', 'Exports'], ['#/connexions', 'Connexions'], ['#/apropos', 'À propos'], ['#/aide', 'Aide']]
+  client: [['#/', 'Tableau de bord'], ['#/groupe', 'Pointage'], ['#/contrats', 'Contrat et attachements'], ['#/aide', 'Aide']],
+  admin: [['#/', 'Tableau de bord'], ['#/pointer', 'Pointer'], ['#/groupe', 'Pointage global'], ['#/agents', 'Agents'], ['#/demandes', 'Demandes'], ['#/documents', 'Documents'], ['#/exports', 'Exports'], ['#/connexions', 'Connexions'], ['#/apropos', 'À propos'], ['#/aide', 'Aide']]
 };
 // ---------- aide ----------
 var HELP_IMG = 'https://rayanem-dev.github.io/pointage-app/help/'; // captures d'écran de l'aide (entreprise fictive), servies par le site
@@ -280,7 +280,11 @@ function HelpPage() {
 }
 function applyColors() { Object.keys(S.params.colors).forEach(function (k) { document.documentElement.style.setProperty('--c-' + k, S.params.colors[k]); }); }
 var ROUTES = {
-  '/': function () { return S.user.role === 'admin' ? PointerPage() : S.user.role === 'client' ? GroupePage() : HomePage(); },
+  '/': function () { // accueil selon le rôle : tableau de bord (administrateur, client, personnel non pointé), tableau de bord + situation personnelle (responsable pointé), situation personnelle (agent)
+    if (S.user.role === 'agent') return HomePage();
+    if (S.user.role === 'chef' && !S.user.origine) return h('div', { style: 'display:grid;gap:16px' }, DashboardPage(), HomePage());
+    return DashboardPage();
+  },
   '/demandes': function () { return DemandesPage(); }, '/documents': function () { return DocumentsPage(); },
   '/pointer': function () { return PointerPage(); }, '/groupe': function () { return GroupePage(); },
   '/agents': function () { return AgentsPage(); }, '/setup': function () { return SetupPage(); },
@@ -356,7 +360,7 @@ function render() {
   if (S.owner) { links = links.filter(function (l) { return l[0] !== '#/apropos'; }); links.push(['#/clients', 'Clients'], ['#/prospects', 'Prospects'], ['#/version', 'Version']); } // l'éditeur n'a pas besoin de « À propos » // compte unique de l'éditeur : sa société + la console
   var path = S.path || (location.hash.replace(/^#/, '') || '/');
   var allowed = links.map(function (l) { return l[0].replace('#', ''); }).concat(['/motdepasse', '/nouveautes', '/confidentialite']);
-  if (allowed.indexOf(path) < 0) path = role === 'admin' ? '/pointer' : role === 'client' ? '/groupe' : '/';
+  if (allowed.indexOf(path) < 0) path = '/';
   S.path = path;
   var bar = h('header', { class: 'top' },
     h('span', { class: 'brandwrap' }, h('img', { src: LOGO, alt: '', width: 28, height: 28, class: 'logo' }), h('strong', { class: 'brand' }, S.params.prestataire || 'Sijil')),
@@ -531,6 +535,70 @@ function HomePage() {
     ];
   }
   load();
+  return wrap;
+}
+// ---------- tableau de bord (administrateur, responsable d'équipe, client) ----------
+function DashboardPage() {
+  var wrap = h('div', { style: 'display:grid;gap:16px' }, loading());
+  var COUL = { T: 'var(--c-T)', R: 'var(--c-R)', ABS: 'var(--c-ABS)', vide: 'var(--line)' };
+  var LIB = { T: 'En poste', R: 'En repos', ABS: 'Absents', vide: 'Non pointés' };
+  function lien(path, node) { return h('a', { class: 'card tile tb-kpi ' + (node.cls || ''), href: '#' + path, onclick: navClick(path) }, node.kids); }
+  function kpi(val, label, cls, sous) { return h('div', { class: 'card tb-kpi ' + (cls || '') }, h('b', null, String(val)), tr(label), sous ? h('small', { class: 'muted', style: 'display:block' }, sous) : null); }
+  function kpiLien(path, val, label, cls, sous) { return lien(path, { cls: cls, kids: [h('b', null, String(val)), tr(label), sous ? h('small', { class: 'muted', style: 'display:block' }, sous) : null] }); }
+  function barre(c, total) { return h('div', { class: 'tb-bar', role: 'img', 'aria-label': ['T', 'R', 'ABS', 'vide'].map(function (k) { return tr(LIB[k]) + ' : ' + c[k]; }).join(', ') }, ['T', 'R', 'ABS', 'vide'].map(function (k) { return c[k] ? h('span', { style: 'width:' + (c[k] / total * 100) + '%;background:' + COUL[k], title: tr(LIB[k]) + ' : ' + c[k] }) : null; })); }
+  function legende() { return h('div', { class: 'tb-leg' }, ['T', 'R', 'ABS', 'vide'].map(function (k) { return h('span', null, h('i', { style: 'background:' + COUL[k] }), tr(LIB[k])); })); }
+  function vue(d) {
+    var staff = d.role !== 'client'; var j = d.jour; var np = d.effectif.personnes; var out = [];
+    out.push(h('section', { class: 'card' }, h('h2', null, tr('Tableau de bord') + ' — ' + frDate(d.today)),
+      h('p', { class: 'muted' }, d.role === 'admin' ? 'Toute l’entreprise, aujourd’hui.' : d.role === 'client' ? 'Le personnel et le matériel mis à votre disposition, aujourd’hui.' : 'Votre équipe, aujourd’hui.')));
+    // 1. aujourd'hui
+    var prevu = j.vide ? (j.prevuT || j.prevuR ? tr('prévus') + ' : ' + j.prevuT + ' T · ' + j.prevuR + ' R' : '') : '';
+    out.push(h('div', { class: 'stats' }, kpi(j.T, 'En poste', 'k-T', np ? Math.round(j.T / np * 100) + ' % ' + tr('de l’effectif') : ''), kpi(j.R, 'En repos', 'k-R'), kpi(j.ABS, 'Absents', 'k-ABS'),
+      staff ? kpiLien('/pointer', j.vide, 'Non pointés aujourd’hui', j.vide ? 'k-alerte' : 'k-ok', prevu || (j.vide ? '' : tr('tout le monde est pointé'))) : kpi(j.vide, 'Non pointés aujourd’hui', j.vide ? 'k-alerte' : 'k-ok', prevu),
+      d.effectif.vehicules ? kpi(d.vehicules.T + ' / ' + d.effectif.vehicules, 'Matériel en service', 'k-T') : null));
+    if (np) out.push(h('section', { class: 'card' }, h('h3', null, tr('Répartition du personnel') + ' (' + np + ')'), barre(j, np), legende()));
+    // 2. à traiter
+    if (staff) {
+      var dm = d.demandes;
+      out.push(h('section', { class: 'card' }, h('h3', null, 'À traiter'), h('div', { class: 'stats' },
+        kpiLien('/demandes', dm.en_cours, 'Demandes à traiter', dm.en_cours ? 'k-alerte' : 'k-ok'), kpiLien('/demandes', dm.direction, 'Demandes chez la direction', ''), kpiLien('/demandes', dm.a_cloturer, 'Demandes à clôturer', dm.a_cloturer ? 'k-alerte' : 'k-ok'),
+        kpiLien('/documents', d.depots, 'Documents à vérifier avant envoi', d.depots ? 'k-alerte' : 'k-ok'), kpiLien('/groupe', d.remarques, 'Remarques sans réponse', d.remarques ? 'k-alerte' : 'k-ok'))));
+    }
+    // 3. tendance 14 jours
+    var max = Math.max.apply(null, d.tendance.map(function (t) { return t.T + t.R + t.ABS + t.vide; }).concat([1]));
+    out.push(h('section', { class: 'card' }, h('h3', null, 'Présence des 14 derniers jours'),
+      h('div', { class: 'tb-chart', role: 'img', 'aria-label': tr('Présence des 14 derniers jours') }, d.tendance.map(function (t) {
+        return h('div', { class: 'tb-col', title: frDate(t.date) + ' — ' + ['T', 'R', 'ABS', 'vide'].map(function (k) { return tr(LIB[k]) + ' : ' + t[k]; }).join(' · ') }, ['vide', 'ABS', 'R', 'T'].map(function (k) { return t[k] ? h('span', { style: 'height:' + (t[k] / max * 100) + '%;background:' + COUL[k] }) : null; }));
+      })),
+      h('div', { class: 'tb-axe' }, d.tendance.map(function (t) { return h('small', { class: t.date === d.today ? 'now' : '' }, t.date.slice(8, 10) + '/' + t.date.slice(5, 7)); })), legende()));
+    // 4. par fonction
+    if (d.fonctions.length) out.push(h('section', { class: 'card' }, h('h3', null, 'Aujourd’hui, par fonction'), h('div', { class: 'gridwrap' }, h('table', { class: 'table' },
+      h('thead', null, h('tr', null, ['Fonction', 'En poste', 'En repos', 'Absents', 'Non pointés', 'Répartition'].map(function (t) { return h('th', null, t); }))),
+      h('tbody', null, d.fonctions.map(function (f) { return h('tr', null, h('td', null, h('b', null, f.fonction)), h('td', null, f.T), h('td', null, f.R), h('td', null, f.ABS), h('td', null, f.vide), h('td', { style: 'min-width:160px' }, barre(f, f.total))); }))))));
+    // 5. contrats
+    d.contrats.forEach(function (c) {
+      var ech = c.jours_restants === null ? null : h('p', { class: c.jours_restants < 0 ? 'msg err' : c.jours_restants <= 60 ? 'msg warn' : 'muted' }, c.jours_restants < 0 ? tr('Contrat terminé le') + ' ' + frDate(c.date_fin) : tr('Fin du contrat') + ' : ' + frDate(c.date_fin) + ' — ' + c.jours_restants + ' ' + tr('jour(s) restant(s)'));
+      out.push(h('section', { class: 'card' }, h('h3', null, tr('Contrat') + ' ' + c.numero + (c.client ? ' — ' + c.client : '')), ech,
+        c.fonctions.length ? h('div', { style: 'display:grid;gap:10px' }, c.fonctions.map(function (f) {
+          var pct = f.besoin ? Math.min(100, f.affectes / f.besoin * 100) : 100; var manque = Math.max(0, f.besoin - f.affectes);
+          return h('div', null, h('div', { style: 'display:flex;justify-content:space-between;gap:10px' }, h('span', null, h('b', null, f.libelle), f.nature === 'vehicule' ? ' ' + tr('(matériel)') : ''), h('span', { class: manque ? '' : 'pos' }, f.affectes + ' / ' + f.besoin + (manque ? ' · ' + tr('manque') + ' ' + manque : ' ✓'))),
+            h('div', { class: 'tb-jauge' + (manque ? ' manque' : '') }, h('span', { style: 'width:' + pct + '%' })));
+        })) : h('p', { class: 'muted' }, 'Aucune fonction définie pour ce contrat.'),
+        c.fonctions.length ? h('p', { class: 'muted', style: 'margin-top:8px' }, tr('Effectif affecté / nécessaire') + ' : ' + c.affectes + ' / ' + c.besoin + ' (' + tr('rotation') + ' ' + d.rotation.travail + '/' + d.rotation.repos + ').') : null));
+    });
+    // 6. administrateur : comptes, RH, attachement, licence
+    if (d.role === 'admin') {
+      var k = d.comptes; var at = d.attachement;
+      out.push(h('section', { class: 'card' }, h('h3', null, 'Gestion'), h('div', { class: 'stats' },
+        kpiLien('/agents', k.agents, 'Agents actifs', ''), kpiLien('/agents', k.responsables, 'Responsables d’équipe', k.responsables ? '' : 'k-alerte'), k.vehicules ? kpiLien('/agents', k.vehicules, 'Matériel', '') : null,
+        kpiLien('/agents', k.sans_responsable, 'Agents sans responsable', k.sans_responsable ? 'k-alerte' : 'k-ok'), kpiLien('/agents', k.fiches_incompletes, 'Fiches RH à compléter', k.fiches_incompletes ? 'k-alerte' : 'k-ok'),
+        kpiLien('/exports', at.a_valider.length, 'Attachement à valider', at.a_valider.length ? 'k-alerte' : 'k-ok', tr('mois') + ' ' + at.mois.slice(5, 7) + '/' + at.mois.slice(0, 4)),
+        d.licence ? kpi(d.licence.restant < 0 ? tr('expirée') : d.licence.restant + ' j', 'Licence', d.licence.restant <= 15 ? 'k-alerte' : 'k-ok', tr('jusqu’au') + ' ' + frDate(d.licence.fin)) : null)));
+    }
+    if (d.role === 'client') out.push(h('section', { class: 'card' }, h('h3', null, 'Attachement'), d.dernier_attachement ? h('p', null, tr('Dernier attachement validé') + ' : n° ' + d.dernier_attachement.numero + ' — ' + d.dernier_attachement.mois.slice(5, 7) + '/' + d.dernier_attachement.mois.slice(0, 4) + '. ', h('a', { href: '#/contrats', onclick: navClick('/contrats') }, 'Voir le contrat et les attachements')) : h('p', { class: 'muted' }, 'Aucun attachement validé pour le moment.')));
+    return out;
+  }
+  call('tableauBord').then(function (d) { wrap.replaceChildren.apply(wrap, vue(d).filter(Boolean)); }).catch(function (e) { wrap.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
   return wrap;
 }
 function monthNav(month, onChange) {
