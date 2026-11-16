@@ -37,6 +37,18 @@ Dossiers d'écriture : `data/` (documents déposés, logos, sauvegardes) doit ê
 
 Extensions PHP nécessaires : `pdo_mysql`, `mbstring`, `zip`, `gd`, `intl` (recommandée). E-mails : `mail()` du serveur ; le domaine de `mail_from` doit avoir des enregistrements SPF/DKIM pour éviter les spams.
 
+## Envoi automatique par GitHub (FTP)
+
+Le dépôt contient `.github/workflows/deploy-php.yml` : GitHub envoie lui-même les fichiers sur l'hébergement (Actions → « Déployer Sijil (PHP / FTP) » → Run workflow).
+
+1. Dans le dépôt GitHub : Settings → Secrets and variables → Actions, créez les secrets `FTP_HOST`, `FTP_USER`, `FTP_PASSWORD`, `FTP_PUBLIC_DIR` (dossier publié, ex. `/public_html/sijil`), `FTP_APP_DIR` (dossier privé hors du site, ex. `/sijil-app`) et `SERVER_APP_PATH` (ce même dossier privé vu par PHP, ex. `/home/moncompte/sijil-app`).
+2. Première fois : lancez l'envoi en cochant « envoyer aussi install.php », créez `config.php` dans le dossier privé (modèle : `config.sample.php`), ouvrez `install.php` dans le navigateur, puis supprimez-le.
+3. Ensuite : relancez l'envoi à chaque mise à jour, ou créez la variable `SIJIL_PHP_AUTO = 1` pour qu'il parte seul à chaque changement de `php/`.
+
+L'envoi ne supprime rien et ne touche jamais `config.php` ni le contenu de `data/`. Le FTP chiffré (FTPS) est exigé ; si l'hébergeur ne le propose pas, créez la variable `FTP_SECURE = 0` (le mot de passe circule alors en clair).
+
+Vérification après les ajouts récents : `SIJIL_CONFIG=… php tests/smoke-recents.php` (tableau de bord, import d'agents, fiche RH, périmètre), sur la base de test remplie par `tests/parity.sh`.
+
 ## Mettre à jour depuis la version Apps Script
 
 Quand la version Apps Script change, lisez **`PORT.md`** : régénération de l'interface, du schéma et de la configuration (`node appscript/dev/gen-php.js`), liste des `.gs` modifiés depuis la dernière version portée, puis test de parité (`tests/parity.sh`) qui rejoue ≈180 appels sur les deux versions et compare les réponses.

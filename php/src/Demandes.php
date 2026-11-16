@@ -47,7 +47,7 @@ final class Demandes {
         $doc = $d['document_id'] !== '' ? ($ctx['docs'][$d['document_id']] ?? null) : null;
         $o['document'] = $doc ? ['id' => $doc['id'], 'nom' => $doc['nom_original'] ?: $doc['titre'], 'type' => $doc['type'], 'periode' => $doc['periode'] ?: ''] : null;
         $o['a_cloturer'] = in_array($d['statut'], self::REPONSES, true) && $d['date_cloture'] === '';
-        if ($o['a_cloturer']) $o['doc_propose'] = self::docPropose($d, $ctx);
+        if ($o['a_cloturer']) { $o['doc_propose'] = self::docPropose($d, $ctx); $o['modele'] = ''; } // modele : documents RH préremplis non portés en PHP (pas de bouton « Établir le document »)
         $hid = self::handlerId($a ?: null, $by); $o['responsable_nom'] = $hid === 'admin' ? '' : (($by[$hid]['nom'] ?? '') ?: '');
         return $o;
     }

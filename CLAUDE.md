@@ -48,4 +48,6 @@ Positionnement à reprendre partout : « Gestion du temps de travail qui prend e
 
 ## Version PHP / MySQL (`php/`)
 
+MariaDB s'installe dans le bac à sable (`apt-get update && apt-get install -y mariadb-server`, puis `mariadbd --user=mysql --bind-address=127.0.0.1 &`, base et utilisateur de test, `/tmp/sijil_test_config.php`). Après la parité, `php tests/smoke-recents.php` vérifie les modules que le scénario ne couvre pas. Envoi sur l'hébergement : `.github/workflows/deploy-php.yml` (FTP, secrets du dépôt ; ne jamais demander les accès dans la conversation).
+
 Reflète la version Apps Script : après chaque changement de `appscript/`, régénérer (`node appscript/dev/gen-php.js`), reporter à la main la logique dans `php/src/` et rejouer la parité (`SIJIL_CONFIG=/tmp/sijil_test_config.php sh php/tests/parity.sh`, MariaDB local à démarrer).

@@ -1,0 +1,103 @@
+# Envoi de la version PHP / MySQL de Sijil sur un hébergement web, par FTP.
+#
+# Lancement : à la main (Actions → « Déployer Sijil (PHP / FTP) » → Run workflow).
+# Envoi automatique à chaque mise à jour de php/ sur main : créer la VARIABLE du dépôt SIJIL_PHP_AUTO = 1.
+#
+# SECRETS du dépôt (Settings → Secrets and variables → Actions → New repository secret) :
+#   FTP_HOST          adresse du serveur FTP, ex. ftp.mondomaine.dz
+#   FTP_USER          identifiant FTP
+#   FTP_PASSWORD      mot de passe FTP
+#   FTP_PUBLIC_DIR    dossier PUBLIÉ où mettre l'application, vu depuis le FTP, ex. /public_html/sijil
+#   FTP_APP_DIR       dossier PRIVÉ (hors du site) pour le code et les données, vu depuis le FTP, ex. /sijil-app
+#   SERVER_APP_PATH   le même dossier privé, vu par PHP sur le serveur, ex. /home/moncompte/sijil-app
+# VARIABLE facultative : FTP_SECURE = 0 si le serveur n'accepte pas le FTP chiffré (FTPS) ; par défaut le chiffrement est exigé.
+#
+# Ce que l'envoi ne touche JAMAIS sur le serveur : config.php (mot de passe MySQL) et le contenu de data/ (documents, logos, sauvegardes).
+# Rien n'est supprimé sur le serveur. install.php n'est envoyé que si on le demande (première installation), puis il faut le supprimer.
+name: Déployer Sijil (PHP / FTP)
+
+on:
+  workflow_dispatch:
+    inputs:
+      avec_install:
+        description: "Première installation : envoyer aussi install.php (à supprimer ensuite)"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ['php/**']
+
+concurrency:
+  group: deploy-php
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || vars.SIJIL_PHP_AUTO == '1'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Vérifier les accès et le code
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PUBLIC_DIR: ${{ secrets.FTP_PUBLIC_DIR }}
+          FTP_APP_DIR: ${{ secrets.FTP_APP_DIR }}
+          SERVER_APP_PATH: ${{ secrets.SERVER_APP_PATH }}
+        run: |
+          for v in FTP_HOST FTP_USER FTP_PASSWORD FTP_PUBLIC_DIR FTP_APP_DIR SERVER_APP_PATH; do
+            eval "x=\${$v}"; [ -n "$x" ] || { echo "::error::Secret manquant : $v (voir l'en-tête de .github/workflows/deploy-php.yml)"; exit 1; }
+          done
+          case "$FTP_PUBLIC_DIR$FTP_APP_DIR$SERVER_APP_PATH" in *[!A-Za-z0-9/._~-]*) echo "::error::Les dossiers ne doivent contenir que lettres, chiffres, / . _ ~ -"; exit 1;; esac
+          for f in $(find php -name '*.php'); do php -l "$f" > /dev/null || { echo "::error::Erreur de syntaxe PHP : $f"; exit 1; }; done
+          echo "Code PHP vérifié."
+
+      - name: Préparer les fichiers
+        env:
+          SERVER_APP_PATH: ${{ secrets.SERVER_APP_PATH }}
+          AVEC_INSTALL: ${{ inputs.avec_install }}
+        run: |
+          mkdir -p out/app/data out/public
+          cp -r php/src out/app/src
+          cp php/schema.sql php/cron.php php/config.sample.php out/app/
+          cp php/data/.htaccess out/app/data/.htaccess
+          cp php/public/.htaccess php/public/_boot.php php/public/api.php php/public/app.html php/public/index.php out/public/
+          [ "$AVEC_INSTALL" = "true" ] && cp php/public/install.php out/public/ || true
+          printf '%s' "${SERVER_APP_PATH%/}" > out/public/base.txt
+          # le dossier privé ne doit jamais être servi, même s'il se retrouve par erreur sous le site
+          printf 'Require all denied\n' > out/app/.htaccess
+          find out -type f | sort
+
+      - name: Envoyer par FTP
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PUBLIC_DIR: ${{ secrets.FTP_PUBLIC_DIR }}
+          FTP_APP_DIR: ${{ secrets.FTP_APP_DIR }}
+          FTP_SECURE: ${{ vars.FTP_SECURE }}
+        run: |
+          sudo apt-get install -y -q lftp > /dev/null
+          if [ "$FTP_SECURE" = "0" ]; then SSL="set ftp:ssl-allow no"; echo "::warning::FTP non chiffré (FTP_SECURE=0) : le mot de passe circule en clair."; else SSL="set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate yes"; fi
+          # ni suppression, ni config.php, ni contenu de data/ : seuls les fichiers du code sont déposés
+          LFTP_PASSWORD="$FTP_PASSWORD" lftp --env-password -u "$FTP_USER" "$FTP_HOST" -e "
+            set cmd:fail-exit yes; set net:max-retries 3; set net:timeout 30; $SSL;
+            mkdir -p -f $FTP_APP_DIR; mkdir -p -f $FTP_PUBLIC_DIR;
+            mirror --reverse --verbose --no-perms --exclude-glob config.php out/app $FTP_APP_DIR;
+            mirror --reverse --verbose --no-perms out/public $FTP_PUBLIC_DIR;
+            bye"
+          echo "Envoi terminé."
+
+      - name: Suite
+        env:
+          AVEC_INSTALL: ${{ inputs.avec_install }}
+        run: |
+          echo "### Sijil (PHP) envoyé" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Première fois : créez \`config.php\` dans le dossier privé (modèle : \`config.sample.php\`), puis ouvrez \`install.php\` dans le navigateur et supprimez-le." >> "$GITHUB_STEP_SUMMARY"
+          echo "- Mise à jour : si \`php/PORT.md\` annonce une nouvelle table ou colonne, passez la commande SQL indiquée." >> "$GITHUB_STEP_SUMMARY"
+          [ "$AVEC_INSTALL" = "true" ] && echo "- **install.php a été envoyé : supprimez-le du serveur après l'installation.**" >> "$GITHUB_STEP_SUMMARY" || true

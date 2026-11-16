@@ -10,7 +10,7 @@ final class Params {
             $t('prestataire_nom', "Prestataire (société qui utilise l'application)", $P, 'text'),
             $t('prestataire_adresse', 'Adresse', $P, 'area'), $t('prestataire_activite', 'Activité', $P, 'text'), $t('prestataire_capital', 'Capital social', $P, 'text'),
             $t('prestataire_rc', 'RC N°', $P, 'text'), $t('prestataire_nis', 'NIS N°', $P, 'text'), $t('prestataire_nif', 'NIF N°', $P, 'text'), $t('prestataire_ai', 'A.I N°', $P, 'text'),
-            $t('prestataire_rib', 'RIB N°', $P, 'text'), $t('prestataire_banque', 'Banque', $P, 'text'), $t('prestataire_contact', 'Tél / Fax / Email', $P, 'text'), $t('prestataire_ville', 'Ville (« Fait à »)', $P, 'text'),
+            $t('prestataire_rib', 'RIB N°', $P, 'text'), $t('prestataire_banque', 'Banque', $P, 'text'), $t('prestataire_contact', 'Tél / Fax / Email', $P, 'text'), $t('prestataire_employeur', "N° d'employeur (documents RH)", $P, 'text'), $t('prestataire_ville', 'Ville (« Fait à »)', $P, 'text'),
             $t('logo_prestataire_id', 'Logo du prestataire', $P, 'logo'),
             $t('jours_travail', 'Jours de travail par shift', 'Rotation', 'number', '28'), $t('jours_repos', 'Jours de repos / récupération par shift', 'Rotation', 'number', '28'),
             $t('feries_perso', "Jours fériés : ajouts et corrections (une ligne par jour : « 2027-03-10 Aïd el-Fitr » ajoute, « - 2027-03-10 » retire). Les fêtes nationales sont fixes ; les fêtes religieuses sont estimées (écart possible d'un jour selon la lune).", 'Rotation', 'area'),
