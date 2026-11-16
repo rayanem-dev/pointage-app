@@ -7378,5 +7378,70 @@
   "À compléter : ",
   "To complete: ",
   "يجب إكمال: "
+ ],
+ [
+  "Droits de ce responsable d’équipe",
+  "This team manager's rights",
+  "صلاحيات مسؤول الفريق هذا"
+ ],
+ [
+  "✓ Inclus d’office : pointer son équipe, suivre et clôturer les demandes, déposer les documents, gérer ses agents, exporter la fiche de pointage.",
+  "✓ Always included: record attendance for their team, follow and close requests, upload documents, manage their agents, export the attendance sheet.",
+  "✓ مشمول تلقائيًا: تسجيل حضور فريقه، متابعة الطلبات وإغلاقها، إيداع المستندات، تسيير أعوانه، تصدير ورقة الحضور."
+ ],
+ [
+  " Établir les documents RH (certificat de travail, attestation de travail, titre de congé)",
+  " Draw up HR documents (work certificate, employment attestation, leave permit)",
+  " إعداد الوثائق الإدارية (شهادة عمل، شهادة توظيف، سند عطلة)"
+ ],
+ [
+  " Éditer l’attachement et la facture",
+  " Issue the statement and the invoice",
+  " إصدار الكشف والفاتورة"
+ ],
+ [
+  " — accordé à tous les responsables (Setup → Contrat)",
+  " — granted to all managers (Setup → Contract)",
+  " — ممنوح لكل المسؤولين (الإعداد ← العقد)"
+ ],
+ [
+  " — retiré à tous les responsables (Setup → Contrat)",
+  " — removed from all managers (Setup → Contract)",
+  " — مسحوب من كل المسؤولين (الإعداد ← العقد)"
+ ],
+ [
+  " Modifier les réglages (onglet Setup)",
+  " Change settings (Setup tab)",
+  " تعديل الإعدادات (تبويب الإعداد)"
+ ],
+ [
+  "documents RH",
+  "HR documents",
+  "الوثائق الإدارية"
+ ],
+ [
+  "attachement et facture",
+  "statement and invoice",
+  "الكشف والفاتورة"
+ ],
+ [
+  "réglages",
+  "settings",
+  "الإعدادات"
+ ],
+ [
+  "Il suit et pointe",
+  "They follow and record",
+  "يتابع ويسجّل حضور"
+ ],
+ [
+  "Seulement les agents qui lui sont rattachés",
+  "Only the agents attached to them",
+  "الأعوان المرتبطون به فقط"
+ ],
+ [
+  "Un agent lui est rattaché par la liste « Responsable d’équipe » de sa fiche.",
+  "An agent is attached to them through the \"Team manager\" list on the agent's form.",
+  "يُربط العون به عبر قائمة «مسؤول الفريق» في بطاقة العون."
  ]
 ]

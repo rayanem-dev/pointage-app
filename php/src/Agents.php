@@ -51,7 +51,7 @@ final class Agents {
             'id' => newId('A'), 'nom' => $nom, 'fonction' => $fonction, 'affectation' => trim((string)($data['affectation'] ?? '')),
             'contrat' => trim((string)($data['contrat'] ?? '')), 'email' => $email, 'role' => $role,
             'chef_id' => $isAdmin ? (string)($data['chef_id'] ?? '') : $user['id'], 'actif' => '1',
-            'acces_setup' => $isAdmin && $role === 'chef' && !empty($data['acces_setup']) ? '1' : '0', 'acces_exports' => $isAdmin && $role === 'chef' && !empty($data['acces_exports']) ? '1' : '0', 'acces_rh' => $isAdmin && $role === 'chef' && !empty($data['acces_rh']) ? '1' : '0',
+            'acces_setup' => $isAdmin && $role === 'chef' && !empty($data['acces_setup']) ? '1' : '0', 'acces_exports' => $isAdmin && $role === 'chef' && !empty($data['acces_exports']) ? '1' : '0', 'acces_rh' => $isAdmin && $role === 'chef' && !empty($data['acces_rh']) ? '1' : '0', 'portee' => $isAdmin && $role === 'chef' && ($data['portee'] ?? '') === 'tous' ? 'tous' : '',
             'password_hash' => $cred['password_hash'], 'salt' => $cred['salt'], 'date_entree' => (string)($data['date_entree'] ?? ''), 'type' => $type, 'rotation' => $isVh ? '' : self::normRotation($data['rotation'] ?? ''),
         ];
         Store::writeTable('Agents', array_merge($all, [$agent]));
@@ -102,12 +102,14 @@ final class Agents {
             if (isset($data['role']) && $a['type'] !== 'vehicule') {
                 if (!in_array($data['role'], CFG()['ROLES'], true)) throw httpErr('Rôle invalide');
                 if ($a['role'] === 'admin' && $data['role'] !== 'admin' && self::activeAdmins($all) < 2) throw httpErr('Il faut au moins un administrateur');
-                $a['role'] = $data['role'];
+                $promu = $data['role'] === 'chef' && $a['role'] !== 'chef'; $a['role'] = $data['role'];
+                if ($promu && !isset($data['portee']) && ($a['origine'] ?? '') === '') { $equipe = false; foreach ($all as $x) if ($x['chef_id'] === $a['id'] && $x['id'] !== $a['id']) $equipe = true; if (!$equipe) $a['portee'] = 'tous'; } // désigné sans équipe : il suit tous les agents
             }
+            if (isset($data['portee']) && ($a['origine'] ?? '') === '') $a['portee'] = $data['portee'] === 'tous' ? 'tous' : '';
             if (isset($data['acces_setup'])) $a['acces_setup'] = self::flag($data['acces_setup']);
             if (isset($data['acces_exports'])) $a['acces_exports'] = self::flag($data['acces_exports']);
             if (isset($data['acces_rh'])) $a['acces_rh'] = self::flag($data['acces_rh']);
-            if ($a['role'] !== 'chef') { $a['acces_setup'] = '0'; $a['acces_exports'] = '0'; $a['acces_rh'] = '0'; }
+            if ($a['role'] !== 'chef') { $a['acces_setup'] = '0'; $a['acces_exports'] = '0'; $a['acces_rh'] = '0'; if (($a['origine'] ?? '') === '') $a['portee'] = ''; }
         }
         if ($a['role'] !== 'admin' && $a['actif'] === '1' && ($a['contrat'] !== $before['contrat'] || $a['fonction'] !== $before['fonction'] || $before['actif'] !== '1')) $a['fonction'] = Contrats::checkAffectation($a, $a['id'], $all);
         $copy = $a; unset($a);

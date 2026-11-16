@@ -150,3 +150,21 @@ test('rôle en lot : l\'administrateur passe des agents en responsable d\'équip
   fail(call(T.admin, 'agentsUpdateMany', [a1.id], { role: 'admin' }), /Rien à modifier/);
   ok(call(T.admin, 'agentsUpdateMany', [a1.id], { role: 'agent' })); assert.strictEqual(ok(call(T.admin, 'agentsManage')).find((x) => x.id === a1.id).role, 'agent');
 });
+
+test('responsable désigné : sans équipe rattachée il suit tous les agents ; l\'administrateur peut le limiter à son équipe', () => {
+  const a = ok(call(T.admin, 'agentCreate', { nom: 'NOUVEAU CHEF', email: 'nc@t.fr', role: 'agent', password: 'agentpw123' })).agent;
+  ok(call(T.admin, 'agentUpdate', a.id, { role: 'chef' }));
+  const t = ok(call(null, 'login', 'nc@t.fr', 'agentpw123')).token;
+  const tousActifs = ok(call(T.admin, 'agentsVisible')).length;
+  assert.strictEqual(ok(call(T.admin, 'agentsManage')).find((x) => x.id === a.id).portee, 'tous');
+  assert.strictEqual(ok(call(t, 'agentsVisible')).length, tousActifs, 'il voit tous les agents au pointage');
+  // limité à son équipe : il ne voit plus que lui et ses agents rattachés
+  ok(call(T.admin, 'agentUpdate', a.id, { portee: '' }));
+  ok(call(T.admin, 'agentUpdate', T.id, { chef_id: a.id }));
+  assert.deepStrictEqual(ok(call(t, 'agentsVisible')).map((x) => x.id).sort(), [a.id, T.id].sort());
+  // un responsable qui a déjà une équipe garde son périmètre quand on le re-désigne ; redevenu agent, le périmètre est remis à zéro
+  ok(call(T.admin, 'agentUpdate', a.id, { role: 'agent' })); assert.strictEqual(ok(call(T.admin, 'agentsManage')).find((x) => x.id === a.id).portee, '');
+  ok(call(T.admin, 'agentUpdate', a.id, { role: 'chef' })); assert.strictEqual(ok(call(T.admin, 'agentsManage')).find((x) => x.id === a.id).portee, '', 'équipe déjà rattachée : périmètre inchangé');
+  // création directe avec le périmètre choisi dans le formulaire
+  assert.strictEqual(ok(call(T.admin, 'agentCreate', { nom: 'CHEF TOUS', email: 'ct@t.fr', role: 'chef', password: 'chefpw1234', portee: 'tous' })).agent.portee, 'tous');
+});
