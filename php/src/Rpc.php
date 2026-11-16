@@ -81,7 +81,7 @@ final class Rpc {
             'contratsLite' => ['roles' => $S, 'fn' => fn() => Contrats::effectifs()],
             'agentsManage' => ['roles' => $S, 'fn' => function ($u) {
                 $all = Agents::list();
-                if ($u['role'] !== 'admin') $all = array_values(array_filter($all, fn($x) => ($x['chef_id'] === $u['id'] || Agents::tous($u)) && $x['role'] === 'agent' && $x['origine'] === ''));
+                if ($u['role'] !== 'admin') $all = array_values(array_filter($all, fn($x) => Agents::suit($u, $x) && $x['role'] === 'agent' && $x['origine'] === ''));
                 return array_map([Agents::class, 'publicAgent'], Agents::alpha($all));
             }],
             'agentCreate' => ['roles' => $S, 'write' => true, 'fn' => fn($u, $a) => Agents::create($u, $a[0] ?? [])],

@@ -15,15 +15,27 @@ var Agents = (function () {
   // Personnel pointé : ni administrateurs ni comptes client (consultation).
   function isPerson(a) { return a.role !== 'admin' && a.role !== 'client' && !a.origine; } // ni administrateur, ni compte de consultation, ni personnel administratif du prestataire (non pointé)
   // Responsable pointage / staff avec droits : voit, pointe et traite les demandes de tous les agents.
-  function tous(u) { return !!u && u.role === 'chef' && u.portee === 'tous'; }
+  // Périmètre d'un responsable d'équipe, acquis dès sa désignation :
+  //  - « tous » : choisi par l'administrateur ;
+  //  - « libres » : responsable sans contrat ni agent rattaché : il suit les agents qui n'ont pas de responsable (jamais ceux d'un autre responsable) ;
+  //  - « contrat » : tous les agents du contrat auquel il est affecté, plus ceux qui lui sont rattachés un par un ;
+  //  - « rattaches » : sans contrat, seulement les agents qui lui sont rattachés.
+  function perimetre(u) {
+    if (!u || u.role !== 'chef') return '';
+    if (u.portee === 'tous') return 'tous';
+    if (u.portee === 'equipe') return 'rattaches'; // choisi par l'administrateur : seulement les agents rattachés
+    if (u.contrat) return 'contrat';
+    return list().some(function (a) { return a.chef_id === u.id && a.id !== u.id; }) ? 'rattaches' : 'libres';
+  }
+  function tous(u) { return perimetre(u) === 'tous'; }
+  function suit(u, a) { var m = perimetre(u); return !!m && !!a && (m === 'tous' || a.chef_id === u.id || (m === 'contrat' && a.contrat === u.contrat) || (m === 'libres' && !a.chef_id)); }
   function alpha(arr) { return arr.sort(function (a, b) { return String(a.nom).localeCompare(String(b.nom), 'fr', { sensitivity: 'base' }); }); }
   function visibleTo(user) { return alpha(visibleRaw(user)); }
   function visibleRaw(user) {
     var all = list().filter(function (a) { return a.actif === '1' && isPerson(a); });
     if (user.role === 'admin') return all;
     if (user.role === 'client') return user.contrat ? all.filter(function (a) { return a.contrat === user.contrat; }) : all; // le client suit le pointage (de son contrat)
-    if (tous(user)) return all;
-    if (user.role === 'chef') return all.filter(function (a) { return a.chef_id === user.id || a.id === user.id; });
+    if (user.role === 'chef') return all.filter(function (a) { return a.id === user.id || suit(user, a); });
     return all.filter(function (a) { return a.id === user.id; });
   }
   // Agents que l'utilisateur peut gérer (créer/modifier) : admin = tous, chef = les agents de son groupe.
@@ -42,7 +54,7 @@ var Agents = (function () {
     o.jours_travail = t[1]; o.jours_repos = t[2];
     return o;
   }
-  function manageable(user, a) { return user.role === 'admin' || (user.role === 'chef' && (a.chef_id === user.id || tous(user)) && a.role === 'agent' && !a.origine); }
+  function manageable(user, a) { return user.role === 'admin' || (user.role === 'chef' && suit(user, a) && a.role === 'agent' && !a.origine); }
 
   function create(user, data) {
     var nom = String(data.nom || '').trim();
@@ -64,7 +76,7 @@ var Agents = (function () {
       id: newId_('A'), nom: nom, fonction: fonction, affectation: String(data.affectation || '').trim(),
       contrat: String(data.contrat || '').trim(), email: email, role: role,
       chef_id: isAdmin ? String(data.chef_id || '') : user.id, actif: '1',
-      acces_setup: isAdmin && role === 'chef' && data.acces_setup ? '1' : '0', acces_exports: isAdmin && role === 'chef' && data.acces_exports ? '1' : '0', acces_rh: isAdmin && role === 'chef' && data.acces_rh ? '1' : '0', portee: isAdmin && role === 'chef' && data.portee === 'tous' ? 'tous' : '',
+      acces_setup: isAdmin && role === 'chef' && data.acces_setup ? '1' : '0', acces_exports: isAdmin && role === 'chef' && data.acces_exports ? '1' : '0', acces_rh: isAdmin && role === 'chef' && data.acces_rh ? '1' : '0', portee: isAdmin && role === 'chef' && (data.portee === 'tous' || data.portee === 'equipe') ? data.portee : '',
       password_hash: cred.password_hash, salt: cred.salt, date_entree: String(data.date_entree || ''), type: type, rotation: isVh ? '' : normRotation(data.rotation)
     };
     Store.writeTable('Agents', all.concat([agent]));
@@ -119,12 +131,9 @@ var Agents = (function () {
       if (data.role !== undefined && a.type !== 'vehicule') {
         if (CFG.ROLES.indexOf(data.role) < 0) throw httpErr_('Rôle invalide');
         if (a.role === 'admin' && data.role !== 'admin' && activeAdmins(all) < 2) throw httpErr_('Il faut au moins un administrateur');
-        var promu = data.role === 'chef' && a.role !== 'chef';
         a.role = data.role;
-        // Désigné responsable sans équipe rattachée : il suit tous les agents (sinon ses écrans de pointage seraient vides) ; l'administrateur peut le limiter à son équipe.
-        if (promu && data.portee === undefined && !a.origine && !all.some(function (x) { return x.chef_id === a.id && x.id !== a.id; })) a.portee = 'tous';
       }
-      if (data.portee !== undefined && !a.origine) a.portee = data.portee === 'tous' ? 'tous' : '';
+      if (data.portee !== undefined && !a.origine) a.portee = data.portee === 'tous' || data.portee === 'equipe' ? data.portee : '';
       if (data.acces_setup !== undefined) a.acces_setup = data.acces_setup === true || data.acces_setup === '1' || data.acces_setup === 1 ? '1' : '0';
       if (data.acces_exports !== undefined) a.acces_exports = data.acces_exports === true || data.acces_exports === '1' || data.acces_exports === 1 ? '1' : '0';
       if (data.acces_rh !== undefined) a.acces_rh = data.acces_rh === true || data.acces_rh === '1' || data.acces_rh === 1 ? '1' : '0';
@@ -184,5 +193,5 @@ var Agents = (function () {
     Store.writeTable('Agents', all.concat([admin]));
     return publicAgent(admin);
   }
-  return { tous: tous, alpha: alpha, sendAccess: sendAccess, sendAccessByEmail: sendAccessByEmail, list: list, get: get, publicAgent: publicAgent, visibleTo: visibleTo, manageable: manageable, create: create, update: update, isPerson: isPerson, updateMany: updateMany, rotationParams: rotationParams, normRotation: normRotation, setPassword: setPassword, changeOwnPassword: changeOwnPassword, ensureAdmin: ensureAdmin };
+  return { tous: tous, suit: suit, perimetre: perimetre, alpha: alpha, sendAccess: sendAccess, sendAccessByEmail: sendAccessByEmail, list: list, get: get, publicAgent: publicAgent, visibleTo: visibleTo, manageable: manageable, create: create, update: update, isPerson: isPerson, updateMany: updateMany, rotationParams: rotationParams, normRotation: normRotation, setPassword: setPassword, changeOwnPassword: changeOwnPassword, ensureAdmin: ensureAdmin };
 })();

@@ -151,20 +151,27 @@ test('rôle en lot : l\'administrateur passe des agents en responsable d\'équip
   ok(call(T.admin, 'agentsUpdateMany', [a1.id], { role: 'agent' })); assert.strictEqual(ok(call(T.admin, 'agentsManage')).find((x) => x.id === a1.id).role, 'agent');
 });
 
-test('responsable désigné : sans équipe rattachée il suit tous les agents ; l\'administrateur peut le limiter à son équipe', () => {
-  const a = ok(call(T.admin, 'agentCreate', { nom: 'NOUVEAU CHEF', email: 'nc@t.fr', role: 'agent', password: 'agentpw123' })).agent;
-  ok(call(T.admin, 'agentUpdate', a.id, { role: 'chef' }));
-  const t = ok(call(null, 'login', 'nc@t.fr', 'agentpw123')).token;
-  const tousActifs = ok(call(T.admin, 'agentsVisible')).length;
-  assert.strictEqual(ok(call(T.admin, 'agentsManage')).find((x) => x.id === a.id).portee, 'tous');
-  assert.strictEqual(ok(call(t, 'agentsVisible')).length, tousActifs, 'il voit tous les agents au pointage');
-  // limité à son équipe : il ne voit plus que lui et ses agents rattachés
-  ok(call(T.admin, 'agentUpdate', a.id, { portee: '' }));
-  ok(call(T.admin, 'agentUpdate', T.id, { chef_id: a.id }));
-  assert.deepStrictEqual(ok(call(t, 'agentsVisible')).map((x) => x.id).sort(), [a.id, T.id].sort());
-  // un responsable qui a déjà une équipe garde son périmètre quand on le re-désigne ; redevenu agent, le périmètre est remis à zéro
-  ok(call(T.admin, 'agentUpdate', a.id, { role: 'agent' })); assert.strictEqual(ok(call(T.admin, 'agentsManage')).find((x) => x.id === a.id).portee, '');
-  ok(call(T.admin, 'agentUpdate', a.id, { role: 'chef' })); assert.strictEqual(ok(call(T.admin, 'agentsManage')).find((x) => x.id === a.id).portee, '', 'équipe déjà rattachée : périmètre inchangé');
-  // création directe avec le périmètre choisi dans le formulaire
-  assert.strictEqual(ok(call(T.admin, 'agentCreate', { nom: 'CHEF TOUS', email: 'ct@t.fr', role: 'chef', password: 'chefpw1234', portee: 'tous' })).agent.portee, 'tous');
+test('périmètre du responsable d\'équipe : contrat, agents sans responsable, tous, ou seulement son équipe', () => {
+  run("Store.writeTable('Contrats', [{ numero: 'K-1', client: 'X' }, { numero: 'K-2', client: 'Y' }])");
+  const mk = (nom, email, extra = {}) => ok(call(T.admin, 'agentCreate', { nom, email, role: 'agent', password: 'agentpw123', ...extra })).agent;
+  const c1 = mk('RESP KUN', 'rk1@t.fr', { contrat: 'K-1' }); const c2 = mk('RESP KDEUX', 'rk2@t.fr', { contrat: 'K-2' }); const libre = mk('RESP LIBRE', 'rl@t.fr');
+  const a1 = mk('AGENT KUN', 'ak1@t.fr', { contrat: 'K-1' }); const a2 = mk('AGENT KDEUX', 'ak2@t.fr', { contrat: 'K-2' });
+  for (const c of [c1, c2, libre]) ok(call(T.admin, 'agentUpdate', c.id, { role: 'chef' }));
+  const tok = (email) => ok(call(null, 'login', email, 'agentpw123')).token; const vus = (t) => ok(call(t, 'agentsVisible')).map((x) => x.id);
+  const t1 = tok('rk1@t.fr'); const t2 = tok('rk2@t.fr'); const tl = tok('rl@t.fr');
+  // désigné sur un contrat : il suit d'office tous les agents de CE contrat, pas ceux de l'autre
+  assert.ok(vus(t1).includes(a1.id) && !vus(t1).includes(a2.id)); assert.ok(vus(t2).includes(a2.id) && !vus(t2).includes(a1.id));
+  ok(call(t1, 'pointer', { agent_id: a1.id, date: '2026-11-02', statut: 'T' })); fail(call(t1, 'pointer', { agent_id: a2.id, date: '2026-11-02', statut: 'T' }), /groupe/);
+  // les demandes de l'agent du contrat arrivent chez ce responsable
+  const d = ok(call(tok('ak1@t.fr'), 'demandeCreate', { type: 'attestation_travail' }));
+  assert.ok(ok(call(t1, 'demandesList')).toHandle.some((x) => x.id === d.id)); assert.ok(!ok(call(t2, 'demandesList')).toHandle.some((x) => x.id === d.id));
+  // sans contrat ni agent rattaché : les agents sans responsable (jamais ceux rattachés à un autre)
+  ok(call(T.admin, 'agentUpdate', a2.id, { chef_id: c2.id }));
+  assert.ok(vus(tl).includes(a1.id) && !vus(tl).includes(a2.id));
+  // choix de l'administrateur : tous, ou seulement les agents rattachés
+  ok(call(T.admin, 'agentUpdate', libre.id, { portee: 'tous' })); assert.ok(vus(tl).includes(a2.id));
+  ok(call(T.admin, 'agentUpdate', c1.id, { portee: 'equipe' })); assert.ok(!vus(t1).includes(a1.id));
+  ok(call(T.admin, 'agentUpdate', a1.id, { chef_id: c1.id })); assert.ok(vus(t1).includes(a1.id));
+  // redevenu agent : périmètre remis à zéro
+  ok(call(T.admin, 'agentUpdate', libre.id, { role: 'agent' })); assert.strictEqual(ok(call(T.admin, 'agentsManage')).find((x) => x.id === libre.id).portee, '');
 });

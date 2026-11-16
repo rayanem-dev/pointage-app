@@ -7443,5 +7443,25 @@
   "Un agent lui est rattaché par la liste « Responsable d’équipe » de sa fiche.",
   "An agent is attached to them through the \"Team manager\" list on the agent's form.",
   "يُربط العون به عبر قائمة «مسؤول الفريق» في بطاقة العون."
+ ],
+ [
+  " Tous les droits d’édition (comme l’administrateur)",
+  " All editing rights (like the administrator)",
+  " كل صلاحيات التحرير (مثل المسؤول)"
+ ],
+ [
+  "Les agents de son contrat (automatique)",
+  "The agents of their contract (automatic)",
+  "أعوان عقده (تلقائي)"
+ ],
+ [
+  "Tous les agents, tous contrats",
+  "All agents, all contracts",
+  "كل الأعوان، كل العقود"
+ ],
+ [
+  "Automatique : tous les agents du contrat choisi ci-dessus pour ce responsable, plus ceux qui lui sont rattachés ; sans contrat, les agents qui lui sont rattachés, ou à défaut ceux qui n’ont pas de responsable.",
+  "Automatic: all agents of the contract chosen above for this manager, plus those attached to them; without a contract, the agents attached to them or, failing that, those who have no manager.",
+  "تلقائي: كل أعوان العقد المختار أعلاه لهذا المسؤول، إضافة إلى المرتبطين به؛ بدون عقد، الأعوان المرتبطون به، وإن لم يوجدوا فالأعوان الذين ليس لهم مسؤول."
  ]
 ]

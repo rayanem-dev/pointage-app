@@ -16,10 +16,10 @@ final class Demandes {
     private static function masque($t): bool { return in_array($t, CFG()['TYPES_DEMANDE_MASQUES'], true) || in_array($t, self::cfgTypes()['off'], true); }
     private static function docDe($type): string { if (isset(self::DOC_DE[$type])) return self::DOC_DE[$type]; foreach (self::cfgTypes()['custom'] as $c) if ($c['cle'] === $type) return $c['doc'] ?? ''; return ''; }
     private static function byId(array $list): array { $m = []; foreach ($list as $x) $m[$x['id']] = $x; return $m; }
-    private static function handlerId(?array $agent, array $by): string { $chef = $agent && $agent['chef_id'] !== '' ? ($by[$agent['chef_id']] ?? null) : null; return $chef && $chef['actif'] === '1' ? $chef['id'] : 'admin'; }
+    private static function handlerId(?array $agent, array $by): string { $chef = $agent && $agent['chef_id'] !== '' ? ($by[$agent['chef_id']] ?? null) : null; if ($chef && $chef['actif'] === '1') return $chef['id']; if ($agent) foreach ($by as $x) if ($x['role'] === 'chef' && $x['actif'] === '1' && ($x['origine'] ?? '') === '' && $x['id'] !== $agent['id'] && Agents::suit($x, $agent)) return $x['id']; return 'admin'; }
     private static function canHandle(array $user, array $d, array $by): bool {
         if ($user['role'] === 'admin') return true;
-        return $user['role'] === 'chef' && $d['agent_id'] !== $user['id'] && (Agents::tous($user) || self::handlerId($by[$d['agent_id']] ?? null, $by) === $user['id']);
+        return $user['role'] === 'chef' && $d['agent_id'] !== $user['id'] && Agents::suit($user, $by[$d['agent_id']] ?? null);
     }
     private static function contexte(): array { $docs = Store::readTable('Documents'); $par = []; foreach ($docs as $x) $par[$x['agent_id']][] = $x; return ['envois' => self::byId(Store::readTable('Envois')), 'docs' => self::byId($docs), 'parAgent' => $par]; }
     // Document déjà transmis à l'agent pour cette demande (même type, déposé depuis la demande, le plus récent).

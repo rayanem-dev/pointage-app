@@ -42,7 +42,7 @@ test('setup : prestataire, rotation, contrats ; accès chef accordé par l\'admi
 
 test('création des agents : par l\'admin et par le responsable d’équipe', () => {
   const a = T.admin;
-  const chef = ok(call(a, 'agentCreate', { nom: 'CHEF UN', email: 'chef@test.local', role: 'chef', fonction: 'Technicien électricien', contrat: 'C1', password: 'chefpw12' }));
+  const chef = ok(call(a, 'agentCreate', { nom: 'CHEF UN', email: 'chef@test.local', role: 'chef', fonction: 'Technicien électricien', contrat: 'C1', password: 'chefpw12', portee: 'equipe' }));
   T.chefId = chef.agent.id;
   const chef2 = ok(call(a, 'agentCreate', { nom: 'CHEF DEUX', email: 'chef2@test.local', role: 'chef', password: 'chefpw22' }));
   T.chef2Id = chef2.agent.id;
@@ -129,7 +129,7 @@ test('demandes : 10 types, regroupement par thème par le chef, une seule demand
   assert.strictEqual(l.mine.length, 0);
   assert.strictEqual(l.toHandle.length, 5, 'le chef ne voit que son groupe');
   assert.ok(l.toHandle.every((d) => d.agent_nom && d.type_label));
-  assert.strictEqual(ok(call(T.chef2, 'demandesList')).toHandle.length, 0);
+  assert.strictEqual(ok(call(T.chef2, 'demandesList')).toHandle.length, 1, 'un responsable sans contrat ni équipe suit les agents sans responsable (ici SANS CHEF), jamais ceux d\'un autre');
   assert.strictEqual(ok(call(T.admin, 'demandesList')).toHandle.length, 6);
   fail(call(T.chef2, 'demandeRepondre', d1.id, 'acceptee'), /accessible/);
   // une demande refusée directement ne part pas à la direction

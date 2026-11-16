@@ -8,15 +8,24 @@ final class Agents {
     private static function randomPassword(): string { return substr(uuid(), 0, 10); }
     /** Ni administrateur, ni compte de consultation, ni personnel administratif du prestataire (non pointé). */
     public static function isPerson(array $a): bool { return $a['role'] !== 'admin' && $a['role'] !== 'client' && $a['origine'] === ''; }
-    public static function tous(?array $u): bool { return $u && $u['role'] === 'chef' && $u['portee'] === 'tous'; }
+    /** Périmètre d'un responsable : « tous », « contrat » (agents de son contrat + rattachés), « rattaches », « libres » (sans contrat ni agent rattaché : les agents sans responsable). */
+    public static function perimetre(?array $u): string {
+        if (!$u || $u['role'] !== 'chef') return '';
+        if (($u['portee'] ?? '') === 'tous') return 'tous';
+        if (($u['portee'] ?? '') === 'equipe') return 'rattaches';
+        if (($u['contrat'] ?? '') !== '') return 'contrat';
+        foreach (self::list() as $a) if ($a['chef_id'] === $u['id'] && $a['id'] !== $u['id']) return 'rattaches';
+        return 'libres'; // sans contrat ni agent rattaché : les agents qui n'ont pas de responsable
+    }
+    public static function tous(?array $u): bool { return self::perimetre($u) === 'tous'; }
+    public static function suit(?array $u, ?array $a): bool { $m = self::perimetre($u); return $m !== '' && $a !== null && ($m === 'tous' || $a['chef_id'] === $u['id'] || ($m === 'contrat' && $a['contrat'] === $u['contrat']) || ($m === 'libres' && $a['chef_id'] === '')); }
     public static function alpha(array $arr): array { usort($arr, fn($a, $b) => strcmp(Format::norm($a['nom']), Format::norm($b['nom'])) ?: strcmp((string)$a['nom'], (string)$b['nom'])); return $arr; }
     public static function visibleTo(array $user): array { return self::alpha(self::visibleRaw($user)); }
     private static function visibleRaw(array $user): array {
         $all = array_values(array_filter(self::list(), fn($a) => $a['actif'] === '1' && self::isPerson($a)));
         if ($user['role'] === 'admin') return $all;
         if ($user['role'] === 'client') return $user['contrat'] !== '' ? array_values(array_filter($all, fn($a) => $a['contrat'] === $user['contrat'])) : $all;
-        if (self::tous($user)) return $all;
-        if ($user['role'] === 'chef') return array_values(array_filter($all, fn($a) => $a['chef_id'] === $user['id'] || $a['id'] === $user['id']));
+        if ($user['role'] === 'chef') return array_values(array_filter($all, fn($a) => $a['id'] === $user['id'] || self::suit($user, $a)));
         return array_values(array_filter($all, fn($a) => $a['id'] === $user['id']));
     }
     public static function normRotation($v): string {
@@ -29,7 +38,7 @@ final class Agents {
         if ($a && ($a['rotation'] ?? '') !== '' && preg_match('/^(\d+)\/(\d+)$/', $a['rotation'], $t)) { $params['jours_travail'] = $t[1]; $params['jours_repos'] = $t[2]; }
         return $params;
     }
-    public static function manageable(array $user, array $a): bool { return $user['role'] === 'admin' || ($user['role'] === 'chef' && ($a['chef_id'] === $user['id'] || self::tous($user)) && $a['role'] === 'agent' && $a['origine'] === ''); }
+    public static function manageable(array $user, array $a): bool { return $user['role'] === 'admin' || ($user['role'] === 'chef' && self::suit($user, $a) && $a['role'] === 'agent' && $a['origine'] === ''); }
     private static function flag($v): string { return $v === true || $v === '1' || $v === 1 ? '1' : '0'; }
 
     public static function create(array $user, array $data): array {
@@ -51,7 +60,7 @@ final class Agents {
             'id' => newId('A'), 'nom' => $nom, 'fonction' => $fonction, 'affectation' => trim((string)($data['affectation'] ?? '')),
             'contrat' => trim((string)($data['contrat'] ?? '')), 'email' => $email, 'role' => $role,
             'chef_id' => $isAdmin ? (string)($data['chef_id'] ?? '') : $user['id'], 'actif' => '1',
-            'acces_setup' => $isAdmin && $role === 'chef' && !empty($data['acces_setup']) ? '1' : '0', 'acces_exports' => $isAdmin && $role === 'chef' && !empty($data['acces_exports']) ? '1' : '0', 'acces_rh' => $isAdmin && $role === 'chef' && !empty($data['acces_rh']) ? '1' : '0', 'portee' => $isAdmin && $role === 'chef' && ($data['portee'] ?? '') === 'tous' ? 'tous' : '',
+            'acces_setup' => $isAdmin && $role === 'chef' && !empty($data['acces_setup']) ? '1' : '0', 'acces_exports' => $isAdmin && $role === 'chef' && !empty($data['acces_exports']) ? '1' : '0', 'acces_rh' => $isAdmin && $role === 'chef' && !empty($data['acces_rh']) ? '1' : '0', 'portee' => $isAdmin && $role === 'chef' && in_array($data['portee'] ?? '', ['tous', 'equipe'], true) ? $data['portee'] : '',
             'password_hash' => $cred['password_hash'], 'salt' => $cred['salt'], 'date_entree' => (string)($data['date_entree'] ?? ''), 'type' => $type, 'rotation' => $isVh ? '' : self::normRotation($data['rotation'] ?? ''),
         ];
         Store::writeTable('Agents', array_merge($all, [$agent]));
@@ -102,10 +111,9 @@ final class Agents {
             if (isset($data['role']) && $a['type'] !== 'vehicule') {
                 if (!in_array($data['role'], CFG()['ROLES'], true)) throw httpErr('Rôle invalide');
                 if ($a['role'] === 'admin' && $data['role'] !== 'admin' && self::activeAdmins($all) < 2) throw httpErr('Il faut au moins un administrateur');
-                $promu = $data['role'] === 'chef' && $a['role'] !== 'chef'; $a['role'] = $data['role'];
-                if ($promu && !isset($data['portee']) && ($a['origine'] ?? '') === '') { $equipe = false; foreach ($all as $x) if ($x['chef_id'] === $a['id'] && $x['id'] !== $a['id']) $equipe = true; if (!$equipe) $a['portee'] = 'tous'; } // désigné sans équipe : il suit tous les agents
+                $a['role'] = $data['role'];
             }
-            if (isset($data['portee']) && ($a['origine'] ?? '') === '') $a['portee'] = $data['portee'] === 'tous' ? 'tous' : '';
+            if (isset($data['portee']) && ($a['origine'] ?? '') === '') $a['portee'] = in_array($data['portee'], ['tous', 'equipe'], true) ? $data['portee'] : '';
             if (isset($data['acces_setup'])) $a['acces_setup'] = self::flag($data['acces_setup']);
             if (isset($data['acces_exports'])) $a['acces_exports'] = self::flag($data['acces_exports']);
             if (isset($data['acces_rh'])) $a['acces_rh'] = self::flag($data['acces_rh']);

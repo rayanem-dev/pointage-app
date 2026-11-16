@@ -1277,8 +1277,8 @@ function AgentsPage() {
   var eff = { contrats: [], strict: true, rotation: {} }; var agents = []; var editing = null; var flash = null; var accessSend = true; var lastAccess = null; // accessSend : envoyer les accès par e-mail à la création ; lastAccess : dernier compte créé
   var st = blank();
   var formHost = h('div'); var listHost = h('div');
-  function blank() { return { type: 'personne', nom: '', email: '', role: 'agent', fonction: '', affectation: '', contrat: S.user.role === 'chef' ? (S.user.contrat || '') : '', chef_id: '', acces_setup: false, acces_exports: false, acces_rh: false, portee: 'tous', password: '', rotation: '' }; }
-  function fromAgent(a) { return { type: a.type === 'vehicule' ? 'vehicule' : 'personne', nom: a.nom, email: a.email, role: a.role, fonction: a.fonction, affectation: a.affectation, contrat: a.contrat, chef_id: a.chef_id, acces_setup: a.acces_setup === '1', acces_exports: a.acces_exports === '1', acces_rh: a.acces_rh === '1', portee: a.role === 'chef' ? (a.portee === 'tous' ? 'tous' : '') : 'tous', password: '', rotation: a.rotation || '' }; }
+  function blank() { return { type: 'personne', nom: '', email: '', role: 'agent', fonction: '', affectation: '', contrat: S.user.role === 'chef' ? (S.user.contrat || '') : '', chef_id: '', acces_setup: false, acces_exports: false, acces_rh: false, portee: '', password: '', rotation: '' }; }
+  function fromAgent(a) { return { type: a.type === 'vehicule' ? 'vehicule' : 'personne', nom: a.nom, email: a.email, role: a.role, fonction: a.fonction, affectation: a.affectation, contrat: a.contrat, chef_id: a.chef_id, acces_setup: a.acces_setup === '1', acces_exports: a.acces_exports === '1', acces_rh: a.acces_rh === '1', portee: a.role === 'chef' ? (a.portee || '') : '', password: '', rotation: a.rotation || '' }; }
   function load() {
     Promise.all([call('agentsManage'), call('contratsLite')]).then(function (r) { agents = r[0]; eff = r[1]; drawForm(); drawList(); if (isAdmin && !importHost.firstChild) importHost.replaceChildren(importCard()); })
       .catch(function (e) { listHost.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
@@ -1349,11 +1349,16 @@ function AgentsPage() {
       (isAdmin && !vh && st.role === 'chef') ? (function () {
         // Responsable d'équipe : le pointage de son équipe et le suivi des demandes sont inclus d'office ; seuls les droits d'édition se cochent.
         var mode = (S.params && S.params.chef_exports) || 'individuel'; if (mode !== 'individuel') { exps.checked = mode === 'tous'; exps.disabled = true; }
-        var perim = h('select', { disabled: !!(editing && editing.origine) }, h('option', { value: 'tous' }, 'Tous les agents'), h('option', { value: '' }, 'Seulement les agents qui lui sont rattachés')); perim.value = st.portee; perim.onchange = function () { st.portee = perim.value; };
+        var perim = h('select', { disabled: !!(editing && editing.origine) }, h('option', { value: '' }, 'Les agents de son contrat (automatique)'), h('option', { value: 'tous' }, 'Tous les agents, tous contrats'), h('option', { value: 'equipe' }, 'Seulement les agents qui lui sont rattachés')); perim.value = st.portee; perim.onchange = function () { st.portee = perim.value; };
         return h('fieldset', null, h('legend', null, 'Droits de ce responsable d’équipe'),
-          h('div', { class: 'row' }, field('Il suit et pointe', perim, null, 'Un agent lui est rattaché par la liste « Responsable d’équipe » de sa fiche.')),
+          h('div', { class: 'row' }, field('Il suit et pointe', perim, null, 'Automatique : tous les agents du contrat choisi ci-dessus pour ce responsable, plus ceux qui lui sont rattachés ; sans contrat, les agents qui lui sont rattachés, ou à défaut ceux qui n’ont pas de responsable.')),
           h('p', { class: 'muted', style: 'margin:0 0 6px' }, '✓ Inclus d’office : pointer son équipe, suivre et clôturer les demandes, déposer les documents, gérer ses agents, exporter la fiche de pointage.'),
           h('div', { style: 'display:grid;gap:6px' },
+            (function () { // une seule case pour tout accorder (ou tout retirer) : mêmes droits d'édition que l'administrateur
+              var tout = h('input', { type: 'checkbox', checked: st.acces_rh && st.acces_setup && (exps.disabled ? exps.checked : st.acces_exports) });
+              tout.onchange = function () { st.acces_rh = rhs.checked = tout.checked; st.acces_setup = setup.checked = tout.checked; if (!exps.disabled) st.acces_exports = exps.checked = tout.checked; };
+              return h('label', { class: 'inline' }, tout, h('b', null, ' Tous les droits d’édition (comme l’administrateur)'));
+            })(),
             h('label', { class: 'inline' }, rhs, ' Établir les documents RH (certificat de travail, attestation de travail, titre de congé)'),
             h('label', { class: 'inline' }, exps, ' Éditer l’attachement et la facture' + (mode === 'individuel' ? '' : tr(mode === 'tous' ? ' — accordé à tous les responsables (Setup → Contrat)' : ' — retiré à tous les responsables (Setup → Contrat)'))),
             h('label', { class: 'inline' }, setup, ' Modifier les réglages (onglet Setup)')));

@@ -22,11 +22,14 @@ var Demandes = (function () {
   // Qui traite la demande d'un agent : son responsable d’équipe actif, sinon l'admin.
   function handlerId(agent, agentsById) {
     var chef = agent && agent.chef_id && agentsById[agent.chef_id];
-    return chef && chef.actif === '1' ? chef.id : 'admin';
+    if (chef && chef.actif === '1') return chef.id;
+    // pas de responsable rattaché : le responsable d'équipe qui suit cet agent (même contrat, ou agents sans responsable)
+    var duContrat = agent ? Object.keys(agentsById).map(function (k) { return agentsById[k]; }).filter(function (x) { return x.role === 'chef' && x.actif === '1' && !x.origine && x.id !== agent.id && Agents.suit(x, agent); })[0] : null;
+    return duContrat ? duContrat.id : 'admin';
   }
   function canHandle(user, demande, agentsById) {
     if (user.role === 'admin') return true;
-    return user.role === 'chef' && demande.agent_id !== user.id && (Agents.tous(user) || handlerId(agentsById[demande.agent_id], agentsById) === user.id);
+    return user.role === 'chef' && demande.agent_id !== user.id && Agents.suit(user, agentsById[demande.agent_id]);
   }
   var REPONSES = ['acceptee', 'refusee', 'traitee'];
   // Contexte de lecture (envois et documents) : lu une fois pour toute une liste.

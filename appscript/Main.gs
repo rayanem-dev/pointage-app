@@ -148,7 +148,7 @@ var HANDLERS = {
     roles: STAFF,
     fn: function (u) {
       var all = Agents.list();
-      if (u.role !== 'admin') all = all.filter(function (x) { return (x.chef_id === u.id || Agents.tous(u)) && x.role === 'agent' && !x.origine; });
+      if (u.role !== 'admin') all = all.filter(function (x) { return Agents.suit(u, x) && x.role === 'agent' && !x.origine; });
       return Agents.alpha(all).map(Agents.publicAgent);
     }
   },
