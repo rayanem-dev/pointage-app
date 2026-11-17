@@ -85,6 +85,14 @@ jobs:
           FTP_SECURE: ${{ vars.FTP_SECURE }}
         run: |
           sudo apt-get install -y -q lftp > /dev/null
+          # Adresse du serveur : on retire ce qui est souvent collé avec (ftp://, espaces, / final, dossier) et on vérifie qu'elle existe
+          HOTE=$(printf '%s' "$FTP_HOST" | tr -d ' \t\r\n' | sed -E 's#^[a-zA-Z]+://##; s#/.*$##')
+          NOM=${HOTE%%:*}
+          if ! getent hosts "$NOM" > /dev/null; then
+            echo "::error::Le secret FTP_HOST ne correspond à aucun serveur connu (nom introuvable). Mettez seulement le nom du serveur FTP donné par l'hébergeur, par exemple ftp.mondomaine.com ou mondomaine.com : sans ftp://, sans dossier, sans espace. Une adresse IP convient aussi."
+            exit 1
+          fi
+          FTP_HOST="$HOTE"
           if [ "$FTP_SECURE" = "0" ]; then SSL="set ftp:ssl-allow no"; echo "::warning::FTP non chiffré (FTP_SECURE=0) : le mot de passe circule en clair."; else SSL="set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate yes"; fi
           # ni suppression, ni config.php, ni contenu de data/ : seuls les fichiers du code sont déposés
           LFTP_PASSWORD="$FTP_PASSWORD" lftp --env-password -u "$FTP_USER" "$FTP_HOST" -e "
