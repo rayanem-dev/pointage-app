@@ -142,4 +142,18 @@ final class AgentsImport {
         if (!empty($o['envoyer'])) foreach ($crees as &$c) { try { Agents::sendAccess($user, $c['id'], $c['password']); $c['mail'] = 'envoyé'; } catch (Throwable $e) { $c['mail'] = 'non envoyé : ' . $e->getMessage(); } } unset($c);
         return ['crees' => $crees, 'completes' => $completes, 'erreurs' => $erreurs];
     }
+    /** Export Excel de la liste des agents (mêmes en-têtes que l'import), fiche RH comprise. Administrateur seulement. */
+    public static function exporter(array $user): array {
+        self::exiger($user);
+        $fiches = []; foreach (Store::readTable('FichesRH') as $f) $fiches[$f['agent_id']] = $f;
+        $cles = array_merge(['nom', 'email', 'fonction', 'affectation', 'date_entree'], self::FICHE);
+        $rows = [array_merge(array_map(fn($k) => self::LIBELLES[$k] ?? $k, $cles), ['Contrat', 'Type', 'Actif'])];
+        $liste = array_values(array_filter(Agents::list(), fn($a) => in_array($a['role'], ['agent', 'chef'], true)));
+        usort($liste, fn($a, $b) => strcmp($a['nom'], $b['nom']));
+        foreach ($liste as $a) {
+            $f = $fiches[$a['id']] ?? [];
+            $rows[] = array_merge(array_map(fn($k) => in_array($k, self::FICHE, true) ? ($f[$k] ?? '') : ($a[$k] ?? ''), $cles), [$a['contrat'] ?? '', ($a['type'] ?? '') === 'vehicule' ? 'matériel' : 'personne', $a['actif'] === '1' ? 'oui' : 'non']);
+        }
+        return Export::renderBook([['name' => 'Agents', 'rows' => $rows, 'header' => true, 'text' => true]], 'Agents_' . Dates::today());
+    }
 }

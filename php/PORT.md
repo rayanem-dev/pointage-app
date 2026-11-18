@@ -51,3 +51,8 @@ Nouvelle table (fiche RH confidentielle des agents) : sur une installation exist
 ## Plusieurs sociétés dans la même base
 
 Aucune migration : l'installation existante est l'espace principal (tables sans préfixe). La table commune `clients` (annuaire) existe déjà dans `schema.sql`. Après la mise à jour, créez les sociétés depuis la console (« Clients »). Les tables d'une société sont créées automatiquement ; chaque mise à jour qui ajoute une table ou une colonne doit alors être passée sur l'espace principal **et** sur chaque société (préfixe `c_<code>_`) : à l'ouverture d'une société, le bouton Setup → Maintenance « Réparer la structure » crée les tables manquantes.
+
+## Sauvegarde en fichier et export des agents (3.52.0)
+- `Sauvegarde.php` (miroir de `Sauvegarde.gs`) : `backupExport` / `backupImport` échangent un fichier `.json` de format `sijil-sauvegarde` (tables, pointage jour par jour, documents et logos au choix). Un fichier fait par une version se restaure dans l'autre.
+- Mots de passe : Apps Script → PHP, les comptes gardent leur mot de passe ; PHP → Apps Script, les mots de passe bcrypt ne sont pas lisibles : les comptes gardent leur mot de passe actuel (celui de l'administrateur qui restaure pour un compte inconnu).
+- `AgentsImport::exporter` (`agentsExport`) : classeur Excel de la liste des agents avec la fiche RH, relisible par l'import.

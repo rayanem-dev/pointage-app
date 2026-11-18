@@ -165,5 +165,17 @@ var AgentsImport = (function () {
     if (o.envoyer) crees.forEach(function (c) { try { Agents.sendAccess(user, c.id, c.password); c.mail = 'envoyé'; } catch (e) { c.mail = 'non envoyé : ' + e.message; } });
     return { crees: crees, completes: completes, erreurs: erreurs };
   }
-  return { analyser: analyser, appliquer: appliquer, ficheGet: ficheGet, ficheSave: ficheSave, classer: classer, dateIso: dateIso, proposerFonction: proposerFonction, FICHE: FICHE, LIBELLES: LIBELLES };
+  // Export Excel de la liste des agents (mêmes en-têtes que l'import : le fichier peut être réimporté). Administrateur seulement ; fiche RH incluse.
+  function exporter(u) {
+    if (!u || u.role !== 'admin') throw httpErr_('Accès refusé', 'FORBIDDEN');
+    var fiches = {}; Store.readTable('FichesRH').forEach(function (f) { fiches[f.agent_id] = f; });
+    var cles = ['nom', 'email', 'fonction', 'affectation', 'date_entree'].concat(FICHE);
+    var rows = [cles.map(function (k) { return LIBELLES[k] || k; }).concat(['Contrat', 'Type', 'Actif'])];
+    Agents.list().filter(function (a) { return a.role === 'agent' || a.role === 'chef'; }).sort(function (a, b) { return a.nom < b.nom ? -1 : 1; }).forEach(function (a) {
+      var f = fiches[a.id] || {};
+      rows.push(cles.map(function (k) { return FICHE.indexOf(k) >= 0 ? (f[k] || '') : (a[k] || ''); }).concat([a.contrat || '', a.type === 'vehicule' ? 'matériel' : 'personne', a.actif === '1' ? 'oui' : 'non']));
+    });
+    return Export.renderBook([{ name: 'Agents', rows: rows, header: true, text: true }], 'Agents_' + Dates.today());
+  }
+  return { exporter: exporter, analyser: analyser, appliquer: appliquer, ficheGet: ficheGet, ficheSave: ficheSave, classer: classer, dateIso: dateIso, proposerFonction: proposerFonction, FICHE: FICHE, LIBELLES: LIBELLES };
 })();

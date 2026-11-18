@@ -600,6 +600,10 @@ var Documents = (function () {
     Store.writeTable('Depots', Store.readTable('Depots').filter(function (x) { return !gone[x.id]; }));
     return { retires: Object.keys(gone).length };
   }
-  return { marquerLus: marquerLus, nouveaux: nouveaux, list: list, upload: upload, update: update, download: download, remove: remove, count: count, purgeFiles: purgeFiles, analyse: function (t) { var ty = detectType(t); return { type: ty, champs: ty ? extract(ty, t) : null }; }, fileName: fileName, nameFor: nameFor, detectType: detectType, extract: extract,
+  // Sauvegarde complète : lecture d'un fichier rangé, recréation sous l'agent, présence.
+  function lireFichier(id) { try { var b = DriveApp.getFileById(id).getBlob(); return { nom: b.getName(), mime: b.getContentType(), bytes: b.getBytes() }; } catch (e) { return null; } }
+  function fichierExiste(id) { try { DriveApp.getFileById(id); return true; } catch (e) { return false; } }
+  function recreerFichier(agent, nom, mime, bytes) { return agentFolder(agent).createFile(Utilities.newBlob(bytes, mime || 'application/octet-stream', nom || 'document')).getId(); }
+  return { lireFichier: lireFichier, fichierExiste: fichierExiste, recreerFichier: recreerFichier, marquerLus: marquerLus, nouveaux: nouveaux, list: list, upload: upload, update: update, download: download, remove: remove, count: count, purgeFiles: purgeFiles, analyse: function (t) { var ty = detectType(t); return { type: ty, champs: ty ? extract(ty, t) : null }; }, fileName: fileName, nameFor: nameFor, detectType: detectType, extract: extract,
     imageToPdf: imageToPdf, depotAdd: depotAdd, depotRelire: depotRelire, depotList: depotList, depotUpdate: depotUpdate, depotValider: depotValider, depotApercu: depotApercu, depotRejeter: depotRejeter, depotVider: depotVider, purgerAnciens: purgerAnciens};
 })();

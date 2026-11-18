@@ -1508,6 +1508,7 @@ function AgentsPage() {
   var FICHE_LIB = [['nom_ar', 'Nom (arabe)'], ['prenom_ar', 'Prénom (arabe)'], ['telephone', 'Téléphone'], ['date_naissance', 'Date de naissance'], ['lieu_naissance', 'Lieu de naissance'], ['pere', 'Père'], ['mere', 'Mère'], ['adresse', 'Adresse'], ['nin', 'N° carte d’identité / NIN'], ['nss', 'N° sécurité sociale (CNAS)'], ['ccp', 'N° CCP / RIB'], ['situation', 'Situation familiale']];
   function importCard() {
     var file = h('input', { type: 'file', accept: '.xlsx,.xls,.csv', hidden: true }); var pick = h('button', { type: 'button', class: 'primary' }, 'Choisir le fichier des agents'); pick.onclick = function () { file.click(); };
+    var exp = h('button', { type: 'button', title: 'Télécharger la liste des agents (avec la fiche RH) en Excel : le fichier se réimporte tel quel' }, 'Exporter les agents (Excel)');
     var box = msgBox(); var zone = h('div'); var dernier = null; // dernier fichier lu (pour relire avec un autre contrat)
     var contrat = h('select', null, h('option', { value: '' }, '— sans contrat —'), eff.contrats.map(function (c) { return h('option', { value: c.numero }, c.numero + (c.client ? ' — ' + c.client : '')); }));
     var chefs = agents.filter(function (x) { return x.role === 'chef' && x.actif === '1'; });
@@ -1516,6 +1517,7 @@ function AgentsPage() {
       if (!dernier) return; zone.replaceChildren(loading()); box.hide();
       call('agentsImportAnalyser', { nom: dernier.nom, mime: dernier.mime, base64: dernier.base64, contrat: contrat.value }).then(montrer).catch(function (e) { zone.replaceChildren(); box.show(e.message, false); });
     }
+    exp.onclick = function () { act(exp, box, function () { return call('agentsExport').then(saveFile); }, 'Fichier généré'); };
     file.onchange = function () { var f = file.files[0]; if (!f) return; fileToBase64(f).then(function (b64) { dernier = { nom: f.name, mime: f.type, base64: b64 }; file.value = ''; lireFichier(); }).catch(function (e) { box.show(e.message, false); }); };
     contrat.onchange = lireFichier;
     function montrer(r) {
@@ -1551,7 +1553,7 @@ function AgentsPage() {
     }
     return h('section', { class: 'card compact' }, h('h2', null, 'Importer des agents (Excel ou CSV)'),
       h('p', { class: 'muted' }, 'Déposez votre fiche RH des agents : Sijil lit le nom, l’e-mail, la fonction et les renseignements RH, vous montre le résultat, et ne crée les comptes qu’après votre validation. Les renseignements RH (naissance, identité, sécurité sociale, CCP…) restent confidentiels : seul l’administrateur les voit.'),
-      h('div', { class: 'row' }, field('N° contrat de prestation', contrat), field('Responsable d’équipe', chef)), h('div', { class: 'sendbar' }, pick, file), box, zone);
+      h('div', { class: 'row' }, field('N° contrat de prestation', contrat), field('Responsable d’équipe', chef)), h('div', { class: 'sendbar' }, pick, exp, file), box, zone);
   }
   // Fiche RH d'un agent (administrateur) : affichée sous le formulaire de modification.
   function ficheRhBloc(a) {
@@ -2211,6 +2213,23 @@ function importCard() {
   start();
   return card;
 }
+// Sauvegarde en fichier : téléchargeable sur le poste et restaurable depuis un fichier (identique sur la version PHP / MySQL).
+function fichierBloc() {
+  var box = msgBox(); var docs = h('input', { type: 'checkbox' }); var conf = h('input', { placeholder: 'Tapez RESTAURER pour confirmer' });
+  var dl = h('button', { type: 'button', class: 'primary' }, 'Télécharger la sauvegarde complète');
+  dl.onclick = function () { act(dl, box, function () { return call('backupExport', { documents: docs.checked }).then(function (r) { saveFile(r); var x = r.resume || {}; box.show(tr('Sauvegarde téléchargée') + ' : ' + x.agents + ' ' + tr('agents') + ', ' + x.pointage + ' ' + tr('jours de pointage') + (x.fichiers ? ', ' + x.fichiers + ' ' + tr('documents') : '') + (x.fichiers_omis ? ' (' + x.fichiers_omis + ' ' + tr('documents non inclus (taille limite)') + ')' : '') + '.', true); }); }); };
+  var file = h('input', { type: 'file', accept: '.json,application/json', hidden: true });
+  var up = h('button', { type: 'button', class: 'danger' }, 'Restaurer depuis un fichier'); up.onclick = function () { if (!conf.value.trim()) { box.show('Tapez RESTAURER pour confirmer', false); return; } file.click(); };
+  file.onchange = function () {
+    var f = file.files[0]; if (!f) return;
+    if (!window.confirm(tr('Remplacer toutes les données actuelles par celles du fichier') + ' « ' + f.name + ' » ? ' + tr('Une sauvegarde de sécurité sera faite avant.'))) { file.value = ''; return; }
+    fileToBase64(f).then(function (b64) { file.value = ''; return act(up, box, function () { return call('backupImport', { nom: f.name, base64: b64, confirm: conf.value.trim() }).then(function (r) { conf.value = ''; box.show(tr('Sauvegarde restaurée') + ' : ' + r.tables + ' ' + tr('tables') + ', ' + r.pointage + ' ' + tr('jours de pointage') + ', ' + r.fichiers + ' ' + tr('documents') + '. ' + tr('Rechargez la page.'), true); }); }); }).catch(function (e) { box.show(e.message, false); });
+  };
+  return h('div', { class: 'theme', style: 'margin-top:14px' }, h('h3', null, 'Sauvegarde en fichier'),
+    h('p', { class: 'muted' }, "Un seul fichier (.json) à garder sur votre poste ou à envoyer ailleurs : toutes les données (agents, pointage, contrats, paramètres, comptes) et, si vous cochez la case, les documents et logos. Il se restaure ici, ou dans la version PHP / MySQL de Sijil. Le fichier contient les comptes (mots de passe chiffrés) : gardez-le en lieu sûr."),
+    h('label', { class: 'inline' }, docs, ' Inclure les documents et les logos (fichier plus volumineux)'),
+    h('div', { class: 'sendbar' }, dl), h('div', { class: 'row' }, field('Confirmation avant de restaurer', conf)), h('div', { class: 'sendbar' }, up, file), box);
+}
 function backupCard() {
   var host = h('section', { class: 'card' }, h('h2', null, 'Sauvegarde et restauration'), loading());
   var box = msgBox();
@@ -2231,7 +2250,7 @@ function backupCard() {
       host.replaceChildren.apply(host, [h('h2', null, 'Sauvegarde et restauration'),
         h('p', { class: 'muted' }, "Une sauvegarde est une copie complète du classeur (agents, pointages, contrats, paramètres) rangée dans le dossier « Sauvegardes » de Drive, à côté du classeur. Les documents des agents restent dans leur dossier Drive."),
         mk, list.length ? h('div', { class: 'gridwrap' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, h('th', null, 'Sauvegarde'), h('th', null, ''))), h('tbody', null, rows))) : h('p', { class: 'muted' }, 'Aucune sauvegarde pour le moment.'),
-        list.length ? h('div', { class: 'row' }, field('Confirmation avant de restaurer', conf)) : null, box].filter(Boolean));
+        list.length ? h('div', { class: 'row' }, field('Confirmation avant de restaurer', conf)) : null, box, fichierBloc()].filter(Boolean));
     }).catch(function (e) { host.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
   }
   load();

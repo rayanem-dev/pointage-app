@@ -264,5 +264,5 @@ var Pointage = (function () {
     }
     return { cumul: cumul, mois: Cycle.totalsOf(one, agent.id), month: key, cycle: Cycle.cycleOf(tl, params), aujourdhui: info, soldeChange: soldeChange, today: Dates.today() };
   }
-  return { completer: completer, importEntries: importEntries, setStatus: setStatus, grid: grid, timeline: timeline, overview: overview, loadAllMonths: loadAllMonths, writeGlobal: writeGlobal, parseMonthTab: parseMonthTab };
+  return { completer: completer, importEntries: importEntries, setStatus: setStatus, grid: grid, timeline: timeline, overview: overview, loadAllMonths: loadAllMonths, writeMonths: writeMonths, writeGlobal: writeGlobal, parseMonthTab: parseMonthTab };
 })();

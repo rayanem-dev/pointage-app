@@ -215,6 +215,9 @@ final class Rpc {
             }],
             'backupCreate' => ['roles' => $A, 'write' => true, 'fn' => fn($u) => Setup::backup($u)],
             'backupList' => ['roles' => $A, 'fn' => fn() => Setup::listBackups()],
+            'backupExport' => ['roles' => $A, 'fn' => fn($u, $a) => Sauvegarde::exporter($u, $a[0] ?? [])],
+            'backupImport' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => Sauvegarde::importer($u, $a[0] ?? [])],
+            'agentsExport' => ['roles' => $A, 'fn' => fn($u) => AgentsImport::exporter($u)],
             'backupRestore' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => Setup::restore($u, $a[0] ?? '', $a[1] ?? '')],
             'backupDelete' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => Setup::removeBackup($a[0] ?? '')],
         ];

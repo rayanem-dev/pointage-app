@@ -7663,5 +7663,95 @@
   "Voir le contrat et les attachements",
   "See the contract and statements",
   "عرض العقد والكشوف"
+ ],
+ [
+  "Fichier trop volumineux (40 Mo maximum)",
+  "File too large (40 MB maximum)",
+  "الملف كبير جدا (الحد الأقصى 40 ميغابايت)"
+ ],
+ [
+  "Sauvegarde faite par une version plus récente de Sijil : mettez l'application à jour avant de la restaurer",
+  "Backup made by a newer version of Sijil: update the application before restoring it",
+  "النسخة الاحتياطية من إصدار أحدث من Sijil: حدّث التطبيق قبل استعادتها"
+ ],
+ [
+  "Sauvegarde refusée : elle ne contient aucun administrateur actif (vous ne pourriez plus vous connecter)",
+  "Backup refused: it contains no active administrator (you could no longer sign in)",
+  "تم رفض النسخة الاحتياطية: لا تحتوي على أي مسؤول نشط (لن تتمكن من تسجيل الدخول)"
+ ],
+ [
+  "Exporter les agents (Excel)",
+  "Export agents (Excel)",
+  "تصدير الأعوان (Excel)"
+ ],
+ [
+  "Télécharger la liste des agents (avec la fiche RH) en Excel : le fichier se réimporte tel quel",
+  "Download the agents list (with HR records) as Excel: the file can be re-imported as is",
+  "تنزيل قائمة الأعوان (مع ملف الموارد البشرية) بصيغة Excel: يمكن إعادة استيراد الملف كما هو"
+ ],
+ [
+  "Sauvegarde en fichier",
+  "Backup file",
+  "نسخة احتياطية في ملف"
+ ],
+ [
+  "Télécharger la sauvegarde complète",
+  "Download the full backup",
+  "تنزيل النسخة الاحتياطية الكاملة"
+ ],
+ [
+  "Restaurer depuis un fichier",
+  "Restore from a file",
+  "استعادة من ملف"
+ ],
+ [
+  "Inclure les documents et les logos (fichier plus volumineux)",
+  "Include documents and logos (larger file)",
+  "تضمين الوثائق والشعارات (ملف أكبر)"
+ ],
+ [
+  "Sauvegarde téléchargée",
+  "Backup downloaded",
+  "تم تنزيل النسخة الاحتياطية"
+ ],
+ [
+  "jours de pointage",
+  "days of attendance",
+  "أيام الحضور"
+ ],
+ [
+  "documents non inclus (taille limite)",
+  "documents not included (size limit)",
+  "وثائق غير مضمّنة (حد الحجم)"
+ ],
+ [
+  "Remplacer toutes les données actuelles par celles du fichier",
+  "Replace all current data with the contents of the file",
+  "استبدال جميع البيانات الحالية بمحتوى الملف"
+ ],
+ [
+  "Une sauvegarde de sécurité sera faite avant.",
+  "A safety backup will be made first.",
+  "ستُنشأ نسخة احتياطية احترازية أولا."
+ ],
+ [
+  "Sauvegarde restaurée",
+  "Backup restored",
+  "تمت استعادة النسخة الاحتياطية"
+ ],
+ [
+  "tables",
+  "tables",
+  "جداول"
+ ],
+ [
+  "Rechargez la page.",
+  "Reload the page.",
+  "أعد تحميل الصفحة."
+ ],
+ [
+  "Un seul fichier (.json) à garder sur votre poste ou à envoyer ailleurs : toutes les données (agents, pointage, contrats, paramètres, comptes) et, si vous cochez la case, les documents et logos. Il se restaure ici, ou dans la version PHP / MySQL de Sijil. Le fichier contient les comptes (mots de passe chiffrés) : gardez-le en lieu sûr.",
+  "A single file (.json) to keep on your computer or store elsewhere: all the data (agents, attendance, contracts, settings, accounts) and, if you tick the box, documents and logos. It can be restored here, or in the PHP / MySQL version of Sijil. The file contains the accounts (encrypted passwords): keep it safe.",
+  "ملف واحد (.json) تحتفظ به على حاسوبك أو تحفظه في مكان آخر: جميع البيانات (الأعوان، الحضور، العقود، الإعدادات، الحسابات) ومع تحديد الخانة الوثائق والشعارات. يمكن استعادته هنا أو في نسخة PHP / MySQL من Sijil. يحتوي الملف على الحسابات (كلمات مرور مشفّرة): احتفظ به في مكان آمن."
  ]
 ]

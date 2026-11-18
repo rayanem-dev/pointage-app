@@ -306,6 +306,9 @@ var HANDLERS = {
   clientUpdate: { roles: ['admin'], write: true, fn: function (u, a) { return Tenants.update(u, a[0], a[1] || {}); } },
   backupCreate: { roles: ['admin'], write: true, fn: function (u) { return Setup.backup(u); } },
   backupList: { roles: ['admin'], fn: function () { return Setup.listBackups(); } },
+  backupExport: { roles: ['admin'], fn: function (u, a) { return Sauvegarde.exporter(u, a[0] || {}); } },
+  backupImport: { roles: ['admin'], write: true, fn: function (u, a) { return Sauvegarde.importer(u, a[0] || {}); } },
+  agentsExport: { roles: ['admin'], fn: function (u) { return AgentsImport.exporter(u); } },
   backupRestore: { roles: ['admin'], write: true, fn: function (u, a) { return Setup.restore(u, a[0], a[1]); } },
   backupDelete: { roles: ['admin'], write: true, fn: function (u, a) { return Setup.removeBackup(a[0]); } }
 };

@@ -29,5 +29,21 @@ if ($an['ok']) {
         Rpc::call($ta, 'agentUpdate', [$id, ['actif' => '0']]);
     }
 }
+// Sauvegarde complète en fichier et export des agents
+$tcx = $log('karim@demo.local', 'demo1234')['data']['token'] ?? '';
+verif(!Rpc::call($tcx, 'backupExport', [[]])['ok'] && !Rpc::call($tcx, 'agentsExport', [])['ok'], 'export refusé au responsable');
+$ex = Rpc::call($ta, 'agentsExport', []); verif($ex['ok'] && preg_match('/^Agents_.*\.xlsx$/', $ex['data']['nom']) === 1 && substr(base64_decode($ex['data']['base64']), 0, 2) === 'PK', 'export des agents' . ($ex['ok'] ? '' : ' : ' . $ex['error']));
+$bk = Rpc::call($ta, 'backupExport', [['documents' => true]]); verif($bk['ok'], 'sauvegarde exportée' . ($bk['ok'] ? '' : ' : ' . $bk['error']));
+if ($bk['ok']) {
+    $nbAgents = count(Agents::list()); $nbDoc = count(Store::readTable('Documents'));
+    $jf = json_decode(base64_decode($bk['data']['base64']), true); verif(($jf['format'] ?? '') === 'sijil-sauvegarde' && !isset($jf['tables']['Clients']), 'format de la sauvegarde');
+    Rpc::call($ta, 'agentCreate', [['nom' => 'AJOUTE APRES SAUVEGARDE', 'email' => 'apres.sauv@test.local', 'role' => 'agent', 'password' => 'apres12345']]);
+    verif(!Rpc::call($ta, 'backupImport', [['base64' => $bk['data']['base64'], 'confirm' => 'oui']])['ok'], 'confirmation exigée');
+    verif(!Rpc::call($ta, 'backupImport', [['base64' => base64_encode('nimporte quoi'), 'confirm' => 'RESTAURER']])['ok'], 'fichier invalide refusé');
+    verif(!Rpc::call($tcx, 'backupImport', [['base64' => $bk['data']['base64'], 'confirm' => 'RESTAURER']])['ok'], 'restauration refusée au responsable');
+    $ri = Rpc::call($ta, 'backupImport', [['base64' => $bk['data']['base64'], 'confirm' => 'RESTAURER']]);
+    verif($ri['ok'] && count(Agents::list()) === $nbAgents && count(Store::readTable('Documents')) === $nbDoc, 'restauration depuis le fichier' . ($ri['ok'] ? '' : ' : ' . $ri['error']));
+    verif(Rpc::call($ta, 'tableauBord', [])['ok'], 'application utilisable après restauration');
+}
 $md = Rpc::call($ta, 'modeleDonnees', [['type' => 'titre_conge']]); verif(!$md['ok'] && strpos($md['error'], 'pas encore disponible') !== false, 'documents RH : message clair');
 echo "modules récents : $ok vérifications réussies, $ko échec(s)\n"; exit($ko ? 1 : 0);

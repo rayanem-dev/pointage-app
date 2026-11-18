@@ -17,7 +17,7 @@ var Demo = (function () {
     'demo-agent': { role: 'agent', label: 'Agent' },
     'demo-client': { role: 'client', label: 'Client' }
   };
-  var BLOQUE = ['passwordOwn', 'agentPassword', 'vider', 'backupRestore', 'backupCreate'];
+  var BLOQUE = ['passwordOwn', 'agentPassword', 'vider', 'backupRestore', 'backupCreate', 'backupImport'];
   var MAX_BYTES = 2 * 1024 * 1024; // 2 Mo par fichier déposé
   var MAX_DEPOTS = 60;             // dépôts par heure, tous visiteurs confondus
 

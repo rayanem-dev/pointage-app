@@ -118,5 +118,6 @@ var Params = (function () {
   // Onglet du Setup où s'affiche chaque groupe de champs.
   var TABS = { 'Prestataire': 'prestataire', 'Responsable pointage (prestataire)': 'prestataire', 'Personnel administratif (prestataire)': 'prestataire', 'Client': 'client', 'Rotation': 'rotation', 'Couleurs': 'rotation', 'Attachement': 'contrat' };
   function defsForClient() { return DEFS.filter(function (d) { return d.type !== 'hidden'; }).map(function (d) { return { key: d.key, label: d.label, group: d.group, type: d.type, n: d.n, hint: d.hint, options: d.options, tab: TABS[d.group] || 'prestataire' }; }); }
-  return { parseStaff: parseStaff, DEFS: DEFS, DEFAULTS: DEFAULTS, get: get, set: set, pub: pub, defsForClient: defsForClient, logoUpload: logoUpload, logoRemove: logoRemove, logoView: logoView };
+  function recreerLogo(cle, mime, bytes) { var ext = mime === 'image/png' ? 'png' : mime === 'image/gif' ? 'gif' : 'jpg'; return logoFolder().createFile(Utilities.newBlob(bytes, mime, cle.replace('_id', '') + '.' + ext)).getId(); }
+  return { recreerLogo: recreerLogo, parseStaff: parseStaff, DEFS: DEFS, DEFAULTS: DEFAULTS, get: get, set: set, pub: pub, defsForClient: defsForClient, logoUpload: logoUpload, logoRemove: logoRemove, logoView: logoView };
 })();
