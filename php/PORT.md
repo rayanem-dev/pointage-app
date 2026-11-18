@@ -46,3 +46,8 @@ Nouvelle table (fiche RH confidentielle des agents) : sur une installation exist
 
 - Nouvelle colonne `acces_rh` dans la table `Agents` : `ALTER TABLE` à passer sur une installation existante (voir `schema.sql`).
 - Non porté : `Modeles.gs` (certificat de travail, attestation de travail, titre de congé en PDF). La version Apps Script convertit une page HTML en PDF par un service Google ; la version PHP n'a pas d'équivalent. Les appels `modele*` renvoient un message clair. À faire : mise en page avec le générateur PDF de `SheetPdf.php` ou une bibliothèque HTML → PDF.
+
+
+## Plusieurs sociétés dans la même base
+
+Aucune migration : l'installation existante est l'espace principal (tables sans préfixe). La table commune `clients` (annuaire) existe déjà dans `schema.sql`. Après la mise à jour, créez les sociétés depuis la console (« Clients »). Les tables d'une société sont créées automatiquement ; chaque mise à jour qui ajoute une table ou une colonne doit alors être passée sur l'espace principal **et** sur chaque société (préfixe `c_<code>_`) : à l'ouverture d'une société, le bouton Setup → Maintenance « Réparer la structure » crée les tables manquantes.

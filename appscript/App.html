@@ -1625,6 +1625,7 @@ function ClientsPage() {
   function demoCard(note) {
     var card = h('section', { class: 'card' }, h('h2', null, 'Démonstration'), loading());
     call('demoStatus').then(function (st) {
+      if (st.disponible === false) { card.hidden = true; return; } // version PHP : pas d'entreprise de démonstration
       var box = msgBox(); var btn = h('button', { class: 'primary', type: 'button' }, st.existe ? 'Remettre à zéro maintenant' : 'Créer l’entreprise de démonstration');
       btn.onclick = function () {
         if (st.existe && !window.confirm(tr('Remettre la démonstration à zéro ? Les ajouts des visiteurs sont effacés.'))) return;

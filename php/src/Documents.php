@@ -284,7 +284,7 @@ final class Documents {
         elseif ($type !== $d['type']) $f = self::adapt($type, $f);
         $who = self::whoOf($agent) . '_'; $reste = preg_replace('/\.[a-z0-9]{1,8}$/i', '', (string)$d['nom_original']);
         $name = self::fileName($type, $agent, $f, self::extOf($d['nom_original']), strpos($reste, $who) === 0 ? substr($reste, strlen($who)) : self::stemOf($reste));
-        if ($name !== $d['nom_original']) { $name = self::uniqueName($agent['id'], $name); Store::pdo()->prepare('UPDATE fichiers SET nom=? WHERE id=?')->execute([$name, $d['file_id']]); }
+        if ($name !== $d['nom_original']) { $name = self::uniqueName($agent['id'], $name); Store::pdo()->prepare('UPDATE ' . Store::t('fichiers') . ' SET nom=? WHERE id=?')->execute([$name, $d['file_id']]); }
         $d['type'] = $type; $d['code'] = self::CODES[$type] ?? ''; $d['periode'] = self::periodeOf($type, $f); $d['champs'] = json_encode($f, JSON_UNESCAPED_UNICODE); $d['nom_original'] = $name; $d['titre'] = preg_replace('/\.[a-z0-9]{1,8}$/i', '', $name);
         $copy = $d; unset($d);
         Store::writeTable('Documents', $all);
@@ -426,8 +426,8 @@ final class Documents {
                 $name = self::uniqueName($agent['id'], $pubr['nom_final']);
                 if ($r['convertir'] === '1') {
                     try { $bytes = Files::bytes($fileId); $pdf = $bytes !== null ? Pdf::fromImage($bytes) : null; if ($pdf === null) throw new RuntimeException('conversion impossible'); $nf = Files::put($name, 'application/pdf', $pdf); Files::delete($fileId); $fileId = $nf; }
-                    catch (Throwable $ce) { $name = self::uniqueName($agent['id'], preg_replace('/\.pdf$/i', '.' . ($r['ext_orig'] ?: 'jpg'), $name)); Store::pdo()->prepare('UPDATE fichiers SET nom=? WHERE id=?')->execute([$name, $fileId]); }
-                } else Store::pdo()->prepare('UPDATE fichiers SET nom=? WHERE id=?')->execute([$name, $fileId]);
+                    catch (Throwable $ce) { $name = self::uniqueName($agent['id'], preg_replace('/\.pdf$/i', '.' . ($r['ext_orig'] ?: 'jpg'), $name)); Store::pdo()->prepare('UPDATE ' . Store::t('fichiers') . ' SET nom=? WHERE id=?')->execute([$name, $fileId]); }
+                } else Store::pdo()->prepare('UPDATE ' . Store::t('fichiers') . ' SET nom=? WHERE id=?')->execute([$name, $fileId]);
                 $d = self::docRow($user, $agent, $r['type'], self::champsOf($r), $name, $fileId, $r['empreinte']); $docs[] = $d; $done[$id] = true;
                 $parAgent[$agent['id']]['agent'] = $agent; $parAgent[$agent['id']]['docs'][] = $d;
             } catch (Throwable $e) { $erreurs[] = ['id' => $id, 'nom' => $r['nom_original'], 'message' => $e->getMessage()]; }

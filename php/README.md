@@ -1,7 +1,7 @@
 # Sijil — version PHP / MySQL
 
 Même application que la version Google Apps Script (mêmes écrans, mêmes droits, mêmes règles), pour un hébergement classique :
-**PHP 8.1+ et MySQL / MariaDB** (cPanel, o2switch, OVH, serveur dédié…). Une installation = une société.
+**PHP 8.1+ et MySQL / MariaDB** (cPanel, o2switch, OVH, serveur dédié…). Une installation peut héberger une ou plusieurs sociétés dans la même base MySQL.
 
 L'interface (`public/app.html`) est **générée à partir de la version Apps Script** : elle parle à `api.php` avec exactement les mêmes appels (`login`, `pointer`, `demandesList`…) que sur Google. Le serveur est réécrit en PHP, module par module (un fichier `.gs` ↔ un fichier `.php`).
 
@@ -20,7 +20,8 @@ L'interface (`public/app.html`) est **générée à partir de la version Apps Sc
 | Export / import d'un pointage Excel avec ses dépendances, lecture du bordereau (Excel, CSV, PDF/image si OCR) | ✅ |
 | Remarques du client, nouveautés, charte, aide, 3 langues, mode sombre | ✅ |
 | Sauvegarde / restauration (fichiers JSON dans `data/backups`), remise à zéro | ✅ |
-| Console éditeur multi-clients, demandes d'essai, licences | ❌ (une installation = une société) |
+| Plusieurs sociétés dans la même base (un jeu de tables par société), code entreprise à la connexion, console de l'éditeur (créer / suspendre / supprimer une société, licences, accès support), licence : consultation seule 30 jours puis blocage | ✅ |
+| Démonstration publique, demandes d'essai | ❌ |
 
 ## Installation (hébergement mutualisé, cPanel)
 
@@ -36,6 +37,16 @@ L'interface (`public/app.html`) est **générée à partir de la version Apps Sc
 Dossiers d'écriture : `data/` (documents déposés, logos, sauvegardes) doit être inscriptible par PHP et **jamais publié** (il contient `.htaccess` qui refuse tout accès). `config.php` ne doit pas être lisible depuis le web.
 
 Extensions PHP nécessaires : `pdo_mysql`, `mbstring`, `zip`, `gd`, `intl` (recommandée). E-mails : `mail()` du serveur ; le domaine de `mail_from` doit avoir des enregistrements SPF/DKIM pour éviter les spams.
+
+## Plusieurs sociétés dans la même base
+
+Tant que l'annuaire est vide, Sijil fonctionne comme avant : une seule société, sans code. Dès que l'éditeur crée une société (console « Clients », compte administrateur de l'espace principal, connexion avec le code **ADMIN**), l'écran de connexion demande le code entreprise.
+
+- Chaque société a son propre jeu de tables dans la même base (`c_<code>_agents`, `c_<code>_pointage`…) et son dossier de fichiers (`data/files/c_<code>/`). L'espace principal garde les tables sans préfixe : une installation existante devient l'espace principal sans rien migrer.
+- L'annuaire (table commune `clients`) donne le statut et la fin de licence de chaque société. Licence expirée : consultation seule 30 jours (lecture et exports, rien à modifier), puis accès bloqué ; société suspendue : accès refusé.
+- Lien d'invitation : `https://votre-domaine/sijil/?c=CODE` (le code est proposé à la connexion). `owner_emails` dans `config.php` (facultatif) limite la console à certaines adresses.
+- La tâche planifiée (`cron.php`) parcourt chaque société active.
+- Test : `SIJIL_CONFIG=… php tests/multi.php` (base de TEST vidée) : isolation des données, licences, sessions, cron, suppression.
 
 ## Envoi automatique par GitHub (FTP)
 

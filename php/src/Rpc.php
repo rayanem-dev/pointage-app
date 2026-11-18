@@ -1,6 +1,7 @@
 <?php
 /** Dispatcher RPC (équivalent de Main.gs) : contrôle des droits puis appel du module. */
 final class Rpc {
+    const LECTURE_OK = ['logout', 'passwordOwn', 'documentsLus', 'passwordReset', 'resume', 'forget'];
     const STAFF = ['chef', 'admin']; const WORKERS = ['agent', 'chef', 'admin']; const VIEWERS = ['chef', 'admin', 'client'];
     private static function monthOrNow($m): string { return Dates::isMonthKey($m) ? $m : substr(Dates::today(), 0, 7); }
     private static function clientScope(array $u, $numero): void { if ($u['role'] === 'client' && $u['contrat'] !== '' && $u['contrat'] !== $numero) throw httpErr('Contrat non autorisé', 'FORBIDDEN'); }
@@ -19,9 +20,12 @@ final class Rpc {
         $S = self::STAFF; $W = self::WORKERS; $V = self::VIEWERS; $A = ['admin'];
         return $H = [
             // ----- public -----
+            // Avec plusieurs sociétés : sans code, aucune information sur une société ; avec un code, le nom de la société pour l'écran de connexion.
             'appInfo' => ['pub' => true, 'fn' => function ($u, $a) {
-                $p = Params::get();
-                return ['multi' => false, 'version' => CFG()['VERSION'], 'copyright' => CFG()['COPYRIGHT'], 'shell' => Mail::shell(), 'installed' => Setup::hasAdmin(), 'prestataire' => $p['prestataire_nom'], 'code' => ''];
+                $multi = Tenants::multi(); $base = ['multi' => $multi, 'version' => CFG()['VERSION'], 'copyright' => CFG()['COPYRIGHT'], 'shell' => Mail::shell(), 'demo' => false];
+                if ($multi && empty($a[0])) return $base + ['installed' => true, 'prestataire' => ''];
+                Tenants::use($a[0] ?? ''); $p = Params::get();
+                return $base + ['installed' => Setup::hasAdmin(), 'prestataire' => $p['prestataire_nom'], 'code' => Tenants::code()];
             }],
             'charte' => ['pub' => true, 'fn' => function () { $c = $GLOBALS['SIJIL_GEN']['charte']; return ['editeur' => CFG()['EDITEUR'], 'copyright' => CFG()['COPYRIGHT'], 'maj' => $c['maj'], 'sections' => $c['sections']]; }],
             'changelog' => ['pub' => true, 'fn' => fn() => ['version' => CFG()['VERSION'], 'copyright' => CFG()['COPYRIGHT'], 'versions' => Changelog::view(false)]],
@@ -33,7 +37,7 @@ final class Rpc {
             'passwordReset' => ['pub' => true, 'write' => true, 'fn' => fn($u, $a) => Auth::resetPassword($a[0] ?? '', $a[1] ?? '', $a[2] ?? '', $a[3] ?? '')],
             // ----- tout utilisateur connecté -----
             'logout' => ['fn' => function ($u, $a, $token) { Auth::logout($token); return true; }],
-            'me' => ['fn' => fn($u) => ['owner' => false, 'code' => '', 'user' => Agents::publicAgent($u), 'canSetup' => Auth::canSetup($u), 'params' => Params::pub(Params::get()), 'rotations' => CFG()['ROTATIONS'], 'demo' => null, 'licence' => null]], // ni démonstration ni licence : une installation = une société
+            'me' => ['fn' => fn($u) => ['owner' => Tenants::isOwner($u), 'code' => Tenants::code(), 'user' => Agents::publicAgent($u), 'canSetup' => Auth::canSetup($u), 'params' => Params::pub(Params::get()), 'rotations' => CFG()['ROTATIONS'], 'demo' => null, 'licence' => Tenants::licence()]], // pas de démonstration en PHP
             'remarqueAdd' => ['roles' => ['client', 'agent'], 'write' => true, 'fn' => fn($u, $a) => Remarques::add($u, $a[0] ?? [])],
             'remarqueTraiter' => ['roles' => $S, 'write' => true, 'fn' => fn($u, $a) => Remarques::traiter($u, $a[0] ?? '', $a[1] ?? [])],
             'badges' => ['fn' => fn($u) => ['now' => nowIso(), 'documents' => Documents::nouveaux($u), 'demandes' => $u['role'] === 'agent' ? 0 : Demandes::counts($u)['a_traiter'], 'remarques' => Remarques::countNew($u)]],
@@ -168,7 +172,7 @@ final class Rpc {
                 $d = DocData::factureData($o['month'] ?? '', $o['contrat'] ?? '');
                 return Export::render('facture', $d, $o['format'] ?? 'xlsx', 'Facture_' . preg_replace('/[^\w-]+/', '_', (string)($d['facture_numero'] ?: ($o['month'] ?? ''))));
             }],
-            'connexions' => ['roles' => $A, 'fn' => fn() => ['maintenant' => nowIso(), 'gens' => Auth::activity()]],
+            'connexions' => ['roles' => $A, 'fn' => function ($u) { $o = ['maintenant' => nowIso()]; if (Tenants::isOwner($u)) { $o['entreprises'] = Tenants::activityAll($u); $o['journal'] = Auth::journal(); } else $o['gens'] = Auth::activity(); return $o; }], // l'éditeur voit toutes les sociétés
             'cacheVider' => ['roles' => $A, 'fn' => function () { Store::reset(); return ['ok' => true, 'at' => nowIso()]; }],
             'repairStructure' => ['roles' => $A, 'write' => true, 'fn' => fn() => Setup::repairStructure()],
             'vider' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => Setup::vider($a[0] ?? '', $a[1] ?? '')],
@@ -177,13 +181,29 @@ final class Rpc {
             'modeleDonnees' => ['roles' => $S, 'fn' => fn($u, $a) => self::nonPorte()],
             'modeleApercu' => ['roles' => $S, 'fn' => fn($u, $a) => self::nonPorte()],
             'modeleGenerer' => ['roles' => $S, 'write' => true, 'fn' => fn($u, $a) => self::nonPorte()],
+            // ----- console de l'éditeur : sociétés, licences (plusieurs sociétés dans la même base) -----
+            'clients' => ['roles' => $A, 'fn' => fn($u) => Tenants::clients($u)],
+            'clientCreate' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => Tenants::create($u, $a[0] ?? [])],
+            'clientUpdate' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => Tenants::update($u, $a[0] ?? '', $a[1] ?? [])],
+            'clientDelete' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => Tenants::remove($u, $a[0] ?? '', $a[1] ?? '')],
+            'clientAcces' => ['roles' => $A, 'fn' => fn($u, $a) => Tenants::access($u, $a[0] ?? '', $a[1] ?? '')],
+            'clientUtilisateurs' => ['roles' => $A, 'fn' => fn($u, $a) => Tenants::users($u, $a[0] ?? '')],
+            'clientAdmins' => ['roles' => $A, 'fn' => fn($u, $a) => Tenants::admins($u, $a[0] ?? '')],
+            'clientAdminUpdate' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => Tenants::adminUpdate($u, $a[0] ?? '', $a[1] ?? [])],
+            'clientAdminAcces' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => Tenants::adminSendAccess($u, $a[0] ?? '', $a[1] ?? '')],
+            'editeurContact' => ['roles' => $A, 'fn' => function ($u) { Tenants::requireOwner($u); return Tenants::contact(); }],
+            'editeurContactSave' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => Tenants::setContact($u, $a[0] ?? [])],
+            'clientEnvoyer' => ['roles' => $A, 'fn' => fn($u, $a) => Tenants::envoyerMessage($u, $a[0] ?? '', $a[1] ?? '', $a[2] ?? '')],
+            'demoStatus' => ['roles' => $A, 'fn' => function ($u) { Tenants::requireOwner($u); return ['existe' => false, 'disponible' => false]; }], // pas d'entreprise de démonstration en PHP
+            'prospects' => ['roles' => $A, 'fn' => function ($u) { Tenants::requireOwner($u); return []; }], // demandes d'essai : pas portées en PHP
+            'clientTest' => ['roles' => $A, 'fn' => fn($u, $a) => Tenants::test($u, $a[0] ?? '')],
             'agentsImportAnalyser' => ['roles' => $A, 'fn' => fn($u, $a) => AgentsImport::analyser($u, $a[0] ?? [])],
             'agentsImportAppliquer' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => AgentsImport::appliquer($u, $a[0] ?? [])],
             'ficheRhGet' => ['roles' => $A, 'fn' => fn($u, $a) => AgentsImport::ficheGet($u, $a[0] ?? '')],
             'ficheRhSave' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => AgentsImport::ficheSave($u, $a[0] ?? '', $a[1] ?? [])],
             'pointageImportAnalyser' => ['roles' => $A, 'fn' => fn($u, $a) => PointageImport::analyser($a[0] ?? [])],
             'pointageImportAppliquer' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => PointageImport::appliquer($u, $a[0] ?? [])],
-            'apropos' => ['roles' => $A, 'fn' => function () { $c = conf('editeur', []); return ['societe' => Params::get()['prestataire_nom'], 'code' => '', 'licence' => ['statut' => 'actif', 'fin' => '', 'jours' => null, 'illimitee' => true], 'editeur' => ['nom' => $c['nom'] ?? CFG()['EDITEUR'], 'email' => $c['email'] ?? '', 'tel' => $c['tel'] ?? ''], 'version' => CFG()['VERSION'], 'copyright' => CFG()['COPYRIGHT']]; }],
+            'apropos' => ['roles' => $A, 'fn' => function () { $c = Tenants::contact(); $l = Tenants::licence(); return ['societe' => Params::get()['prestataire_nom'], 'code' => Tenants::code(), 'licence' => ['statut' => 'actif', 'fin' => $l['fin'] ?? '', 'jours' => $l['restant'] ?? null, 'illimitee' => !$l], 'editeur' => ['nom' => $c['nom'] ?? CFG()['EDITEUR'], 'email' => $c['email'] ?? '', 'tel' => $c['tel'] ?? ''], 'version' => CFG()['VERSION'], 'copyright' => CFG()['COPYRIGHT']]; }],
             'commentaire' => ['roles' => $A, 'write' => true, 'fn' => function ($u, $a) {
                 $o = $a[0] ?? []; $sujet = mb_substr(trim((string)($o['sujet'] ?? '')), 0, 120); $message = mb_substr(trim((string)($o['message'] ?? '')), 0, 4000);
                 if (mb_strlen($message) < 5) throw httpErr('Écrivez votre commentaire');
@@ -205,7 +225,9 @@ final class Rpc {
         try {
             $h = self::handlers()[$name] ?? null;
             if (!$h) throw httpErr('Fonction inconnue : ' . $name);
+            Tenants::useSans(); // chaque appel repart de l'espace principal ; la session désigne ensuite la société
             $user = !empty($h['pub']) ? null : Auth::userFromToken($token);
+            if ($user && !empty($h['write']) && Tenants::lectureSeule() && !in_array($name, self::LECTURE_OK, true)) { $li = Tenants::licence(); throw httpErr('Licence expirée le ' . implode('/', array_reverse(explode('-', $li['fin']))) . ' : consultation seule (blocage dans ' . $li['blocage_dans'] . ' jour(s)). Contactez l\'éditeur pour renouveler.', 'LECTURE_SEULE'); }
             if (!empty($h['roles']) && !in_array($user['role'], $h['roles'], true)) throw httpErr('Accès refusé', 'FORBIDDEN');
             if (!empty($h['setup']) && !Auth::canSetup($user)) throw httpErr("Accès au Setup non autorisé (demandez-le à l'administrateur)", 'FORBIDDEN');
             $run = fn() => $h['fn']($user, is_array($args) ? $args : [], $token);

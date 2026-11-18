@@ -63,14 +63,15 @@ final class Auth {
     public static function login($email, $password, $code = '', $remember = false): array {
         $email = mb_strtolower(trim((string)$email));
         if ($email === '') throw httpErr('Email ou mot de passe incorrect');
-        $key = 'L_' . $email; $tries = (int)(Cache::get($key) ?? 0);
+        $tenant = Tenants::use($code); // société du client (ou société unique sans annuaire)
+        $key = 'L_' . $tenant['code'] . '_' . $email; $tries = (int)(Cache::get($key) ?? 0);
         if ($tries >= 8) throw httpErr('Trop de tentatives, réessayez dans 15 minutes');
         $agent = null;
         foreach (Agents::list() as $a) if (mb_strtolower($a['email']) === $email && $a['actif'] === '1') { $agent = $a; break; }
         if (!self::check($agent, $password)) { Cache::put($key, (string)($tries + 1), 900); throw httpErr('Email ou mot de passe incorrect'); }
         Cache::remove($key);
         $token = self::newToken();
-        Cache::put(self::skey($token), '|' . $agent['id'], CFG()['SESSION_SECONDS']);
+        Cache::put(self::skey($token), $tenant['code'] . '|' . $agent['id'], CFG()['SESSION_SECONDS']);
         self::noteLogin($agent);
         $out = ['token' => $token, 'user' => Agents::publicAgent($agent)];
         if ($remember) $out['remember'] = self::issueRemember($agent['id']);
@@ -85,32 +86,39 @@ final class Auth {
         }
         usort($mine, fn($x, $y) => $x['e'] <=> $y['e']);
         while (count($mine) >= 3) Props::delete(array_shift($mine)['k']);
-        $token = self::newToken();
-        Props::set(self::rmKey($token), json_encode(['c' => '', 'a' => $agentId, 'e' => $now + CFG()['REMEMBER_DAYS'] * 86400]));
+        $token = (Tenants::code() !== '' ? Tenants::code() . '.' : '') . self::newToken(); // le jeton porte le code de la société : il permet de retrouver ses tables
+        Props::set(self::rmKey($token), json_encode(['c' => Tenants::code(), 'a' => $agentId, 'e' => $now + CFG()['REMEMBER_DAYS'] * 86400]));
         return $token;
     }
+    /** Choisit la société portée par un jeton « CODE.xxxx » (ou la société unique). */
+    private static function societeDuJeton($jeton): void {
+        $j = (string)$jeton; $p = strpos($j, '.');
+        try { Tenants::use($p === false ? '' : substr($j, 0, $p)); } catch (SijilError $e) { throw httpErr('Session expirée', 'SESSION'); }
+    }
     public static function resume($rmToken): array {
+        self::societeDuJeton($rmToken);
         $key = self::rmKey((string)($rmToken ?: 'x')); $raw = Props::get($key); $v = $raw ? json_decode($raw, true) : null;
         if (!$v || $v['e'] < time()) { if ($raw) Props::delete($key); throw httpErr('Session expirée', 'SESSION'); }
         $agent = Agents::get($v['a']);
         if (!$agent || $agent['actif'] !== '1') { Props::delete($key); throw httpErr('Session expirée', 'SESSION'); }
         Props::delete($key);
         $token = self::newToken();
-        Cache::put(self::skey($token), '|' . $agent['id'], CFG()['SESSION_SECONDS']);
+        Cache::put(self::skey($token), Tenants::code() . '|' . $agent['id'], CFG()['SESSION_SECONDS']);
         self::noteLogin($agent);
         return ['token' => $token, 'user' => Agents::publicAgent($agent), 'remember' => self::issueRemember($agent['id'])];
     }
-    public static function forget($rmToken): bool { if ($rmToken) Props::delete(self::rmKey((string)$rmToken)); return true; }
+    public static function forget($rmToken): bool { if ($rmToken) { try { self::societeDuJeton($rmToken); Props::delete(self::rmKey((string)$rmToken)); } catch (SijilError $e) { /* déjà expiré */ } } return true; }
     public static function revokeAll(string $code, string $agentId): void {
         foreach (Props::prefix('RM_') as $k => $raw) { $v = json_decode($raw, true); if (!$v || $v['a'] === $agentId) Props::delete($k); }
     }
 
     // ----- Mot de passe oublié : code à 6 chiffres envoyé par e-mail (30 min, 5 essais) -----
-    private static function forgotKey(string $email): string { return 'P_' . $email; }
+    private static function forgotKey(string $email): string { return 'P_' . Tenants::code() . '_' . $email; }
     public static function forgot($email, $code = ''): array {
         $email = mb_strtolower(trim((string)$email));
+        try { Tenants::use($code); } catch (SijilError $e) { return ['envoye' => true]; } // code inconnu : même réponse (ne révèle pas les sociétés)
         if (Format::validEmail($email)) {
-            $rl = 'F_' . $email; $n = (int)(Cache::get($rl) ?? 0);
+            $rl = 'F_' . Tenants::code() . '_' . $email; $n = (int)(Cache::get($rl) ?? 0);
             if ($n >= 3) throw httpErr('Trop de demandes pour cette adresse, réessayez dans une heure');
             if (!Format::allow('F_ALL', 40, 3600)) throw httpErr('Trop de demandes en ce moment, réessayez plus tard');
             Cache::put($rl, (string)($n + 1), 3600);
@@ -120,13 +128,14 @@ final class Auth {
                 $secret = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
                 Cache::put(self::forgotKey($email), json_encode(['h' => self::secretHash($secret, $email), 'n' => 0]), 1800);
                 try {
-                    Mail::send(['to' => $email, 'subject' => 'Votre code de réinitialisation Sijil', 'code' => $secret, 'cta' => ['label' => 'Ouvrir Sijil', 'url' => Mail::shell()], 'body' => 'Bonjour ' . $agent['nom'] . ",\n\nVotre code de réinitialisation du mot de passe Sijil : " . $secret . "\n\nIl est valable 30 minutes. Saisissez-le sur la page de connexion, avec votre nouveau mot de passe.\n\nSi vous n'avez rien demandé, ignorez ce message : votre mot de passe reste inchangé."]);
+                    Mail::send(['to' => $email, 'subject' => 'Votre code de réinitialisation Sijil', 'code' => $secret, 'cta' => ['label' => 'Ouvrir Sijil', 'url' => Tenants::lien(Tenants::codeActuel())], 'body' => 'Bonjour ' . $agent['nom'] . ",\n\nVotre code de réinitialisation du mot de passe Sijil : " . $secret . "\n\nIl est valable 30 minutes. Saisissez-le sur la page de connexion, avec votre nouveau mot de passe.\n\nSi vous n'avez rien demandé, ignorez ce message : votre mot de passe reste inchangé."]);
                 } catch (Throwable $e) { error_log('Code non envoyé : ' . $e->getMessage()); }
             }
         }
         return ['envoye' => true];
     }
     public static function resetPassword($email, $secret, $newPassword, $code = ''): array {
+        try { Tenants::use($code); } catch (SijilError $e) { throw httpErr('Code invalide ou expiré'); }
         $email = mb_strtolower(trim((string)$email)); $key = self::forgotKey($email);
         $raw = Cache::get($key); $st = $raw ? json_decode($raw, true) : null;
         if (!$st) throw httpErr('Code invalide ou expiré');
@@ -137,15 +146,22 @@ final class Auth {
         foreach ($all as $i => $a) if (mb_strtolower($a['email']) === $email && $a['actif'] === '1') { $all[$i]['password_hash'] = $cred['password_hash']; $all[$i]['salt'] = $cred['salt']; $found = $all[$i]; break; }
         if (!$found) throw httpErr('Code invalide ou expiré');
         Store::writeTable('Agents', $all);
-        Cache::remove($key); Cache::remove('L_' . $email); self::revokeAll('', $found['id']);
+        Cache::remove($key); Cache::remove('L_' . Tenants::code() . '_' . $email); self::revokeAll('', $found['id']);
         return ['ok' => true];
     }
     public static function logout(?string $token): void { if ($token) Cache::remove(self::skey($token)); }
+    /** Ouvre une session sans mot de passe (accès support de l'éditeur à l'espace d'un client). */
+    public static function openSession(string $code, array $agent): array {
+        $token = self::newToken(); Cache::put(self::skey($token), $code . '|' . $agent['id'], CFG()['SESSION_SECONDS']);
+        return ['token' => $token, 'user' => Agents::publicAgent($agent)];
+    }
     public static function userFromToken($token): array {
         if (!$token) throw httpErr('Session expirée', 'SESSION');
         $v = Cache::get(self::skey((string)$token));
         $i = $v !== null ? strpos($v, '|') : false;
         $id = $v === null ? '' : ($i === false ? $v : substr($v, $i + 1));
+        $code = $v === null || $i === false ? '' : substr($v, 0, $i);
+        if ($v !== null) { if ($code !== '') Tenants::use($code); else { Store::setPrefix(''); Tenants::useSans(); } } // refuse une société suspendue ou à licence expirée
         $agent = $id !== '' ? Agents::get($id) : null;
         if (!$agent || $agent['actif'] !== '1') throw httpErr('Session expirée', 'SESSION');
         self::touch($agent['id']);

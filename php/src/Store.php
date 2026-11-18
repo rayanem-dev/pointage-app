@@ -3,6 +3,17 @@
 final class Store {
     private static ?PDO $pdo = null;
     private static array $memo = [];
+    /** Préfixe des tables de la société courante (« c_acme_ ») ; vide = tables de l'espace principal (installation historique). */
+    private static string $prefix = '';
+    /** Tables communes à toutes les sociétés (annuaire des clients, demandes d'essai). */
+    const GLOBALES = ['clients', 'prospects', 'cache'];
+    public static function prefix(): string { return self::$prefix; }
+    public static function setPrefix(string $p): void { if (!preg_match('/^(c_[a-z0-9_-]{2,20}_)?$/', $p)) throw new InvalidArgumentException('Préfixe invalide'); if ($p !== self::$prefix) { self::$prefix = $p; self::$memo = []; } }
+    /** Nom SQL (entre apostrophes inverses) d'une table, avec le préfixe de la société courante. */
+    public static function t(string $name): string {
+        $n = strtolower($name);
+        return '`' . (in_array($n, self::GLOBALES, true) ? '' : self::$prefix) . $n . '`';
+    }
 
     public static function pdo(): PDO {
         if (!self::$pdo) {
@@ -14,9 +25,11 @@ final class Store {
         return self::$pdo;
     }
     public static function reset(): void { self::$memo = []; }
+    /** Exécute fn avec un autre préfixe de tables, puis revient à l'ancien. */
+    public static function withPrefixe(string $p, callable $fn) { $old = self::$prefix; self::setPrefix($p); try { return $fn(); } finally { self::setPrefix($old); } }
     private static function table(string $name): string {
         if (!isset(CFG()['TABLES'][$name])) throw new InvalidArgumentException("Table inconnue : $name");
-        return '`' . strtolower($name) . '`';
+        return self::t($name);
     }
     /** Lignes de la table sous forme de tableaux associatifs de chaînes (comme Store.readTable). */
     public static function readTable(string $name): array {
@@ -50,7 +63,7 @@ final class Store {
                     $st->execute(array_merge(...$chunk));
                 }
             }
-            if ($own) $pdo->commit();
+            if ($own && $pdo->inTransaction()) $pdo->commit();
         } catch (Throwable $e) { if ($own && $pdo->inTransaction()) $pdo->rollBack(); self::$memo = []; throw $e; }
         self::$memo[$name] = array_map(function ($r) use ($cols) { return array_combine($cols, $r); }, $new);
     }
@@ -61,7 +74,7 @@ final class Store {
         $ok = $pdo->query("SELECT GET_LOCK('sijil_write', 25)")->fetchColumn();
         if (!$ok) throw httpErr("Le serveur est occupé, réessayez dans un instant");
         $pdo->beginTransaction();
-        try { $r = $fn(); $pdo->commit(); return $r; }
+        try { $r = $fn(); if ($pdo->inTransaction()) $pdo->commit(); return $r; } // la création / suppression de tables (DDL) valide d'elle-même la transaction en cours
         catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); self::$memo = []; throw $e; }
         finally { $pdo->query("DO RELEASE_LOCK('sijil_write')"); }
     }

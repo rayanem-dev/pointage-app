@@ -46,7 +46,7 @@ final class DocData {
         if ($contrat['ref_mois'] !== '') return $contrat['ref_mois'];
         $ids = array_map(fn($a) => $a['id'], array_values(array_filter(Agents::list(), fn($a) => $a['contrat'] === $contrat['numero'])));
         $first = null;
-        if ($ids) { $st = Store::pdo()->prepare('SELECT MIN(DATE_FORMAT(jour, "%Y-%m")) FROM pointage WHERE agent_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')'); $st->execute($ids); $first = $st->fetchColumn() ?: null; }
+        if ($ids) { $st = Store::pdo()->prepare('SELECT MIN(DATE_FORMAT(jour, "%Y-%m")) FROM ' . Store::t('pointage') . ' WHERE agent_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')'); $st->execute($ids); $first = $st->fetchColumn() ?: null; }
         return $first && $first <= $key ? $first : $key;
     }
     public static function validation($numero, $key): ?array { foreach (Store::readTable('AttachementsValides') as $v) if ($v['contrat'] === $numero && $v['mois'] === $key) return $v; return null; }

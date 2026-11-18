@@ -7,7 +7,7 @@ final class Pointage {
     public static function loadMonths(?array $ids = null): array {
         $months = [];
         if ($ids !== null && !$ids) return $months;
-        $sql = 'SELECT agent_id, DATE_FORMAT(jour, "%Y-%m") AS m, DAY(jour) AS d, statut FROM pointage';
+        $sql = 'SELECT agent_id, DATE_FORMAT(jour, "%Y-%m") AS m, DAY(jour) AS d, statut FROM ' . Store::t('pointage');
         $args = [];
         if ($ids !== null) { $sql .= ' WHERE agent_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')'; $args = array_values($ids); }
         $st = Store::pdo()->prepare($sql); $st->execute($args);
@@ -19,11 +19,11 @@ final class Pointage {
         return $months;
     }
     public static function loadAllMonths(): array { return ['months' => self::loadMonths(), 'agents' => Agents::list()]; }
-    public static function monthsWithData(): array { return Store::pdo()->query('SELECT DISTINCT DATE_FORMAT(jour, "%Y-%m") AS m FROM pointage ORDER BY m')->fetchAll(PDO::FETCH_COLUMN); }
+    public static function monthsWithData(): array { return Store::pdo()->query('SELECT DISTINCT DATE_FORMAT(jour, "%Y-%m") AS m FROM ' . Store::t('pointage') . ' ORDER BY m')->fetchAll(PDO::FETCH_COLUMN); }
 
     private static function put(string $agentId, string $date, string $statut): void {
-        if ($statut === '') Store::pdo()->prepare('DELETE FROM pointage WHERE agent_id=? AND jour=?')->execute([$agentId, $date]);
-        else Store::pdo()->prepare('INSERT INTO pointage (agent_id, jour, statut) VALUES (?,?,?) ON DUPLICATE KEY UPDATE statut=VALUES(statut)')->execute([$agentId, $date, $statut]);
+        if ($statut === '') Store::pdo()->prepare('DELETE FROM ' . Store::t('pointage') . ' WHERE agent_id=? AND jour=?')->execute([$agentId, $date]);
+        else Store::pdo()->prepare('INSERT INTO ' . Store::t('pointage') . ' (agent_id, jour, statut) VALUES (?,?,?) ON DUPLICATE KEY UPDATE statut=VALUES(statut)')->execute([$agentId, $date, $statut]);
     }
     public static function setStatus($agentId, $from, $to, $statut): array {
         $end = $to ?: $from;

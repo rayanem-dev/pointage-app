@@ -1,0 +1,92 @@
+<?php
+// Plusieurs sociétés dans la même base : isolation, licences, console de l'éditeur, sessions, cron.
+// SIJIL_CONFIG=/chemin/config-test.php php tests/multi.php   (la base de TEST est vidée !)
+declare(strict_types=1);
+require __DIR__ . '/../src/bootstrap.php';
+$pdo = Store::pdo(); $pdo->exec('SET FOREIGN_KEY_CHECKS=0');
+foreach ($pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN) as $t) $pdo->exec('DROP TABLE `' . $t . '`');
+$ok = 0; $ko = 0;
+function verif(bool $c, string $quoi) { global $ok, $ko; if ($c) $ok++; else { $ko++; fwrite(STDERR, "ECHEC : $quoi\n"); } }
+function appel($t, string $n, array $a = []) { return Rpc::call($t, $n, $a); }
+function donnees($r, string $quoi) { if (!$r['ok']) { fwrite(STDERR, "ERREUR ($quoi) : " . $r['error'] . "\n"); return null; } return $r['data']; }
+function refuse(array $r, string $re): bool { return !$r['ok'] && preg_match($re, $r['error']) === 1; }
+$tables = fn(string $p) => array_values(array_filter($pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN), fn($t) => strpos($t, $p) === 0));
+
+// 1. installation historique : une seule société, sans code
+Setup::install('editeur@t.fr', 'editeurpw1', 'Editeur'); Params::set(['prestataire_nom' => 'MON ESPACE']);
+verif(donnees(appel(null, 'appInfo', ['']), 'appInfo')['multi'] === false, 'une seule société tant que l\'annuaire est vide');
+$e = donnees(appel(null, 'login', ['editeur@t.fr', 'editeurpw1', '']), 'login éditeur'); $te = $e['token'];
+verif(donnees(appel($te, 'me'), 'me')['owner'] === true, 'l\'administrateur de l\'espace principal est l\'éditeur');
+
+// 2. création de deux sociétés
+$a = donnees(appel($te, 'clientCreate', [['code' => 'acme', 'nom' => 'ACME SARL', 'admin_email' => 'admin@acme.fr', 'admin_password' => 'acmepw123', 'fin_licence' => '']]), 'create ACME');
+$b = donnees(appel($te, 'clientCreate', [['code' => 'BETA', 'nom' => 'BETA SPA', 'admin_email' => 'admin@beta.fr', 'admin_password' => 'betapw123', 'statut' => 'essai']]), 'create BETA');
+verif($a && $a['client']['code'] === 'ACME' && strpos($a['message'], 'Code entreprise : ACME') !== false, 'société créée avec son code');
+verif(count($tables('c_acme_')) >= 15 && count($tables('c_beta_')) >= 15, 'chaque société a son jeu de tables');
+verif(refuse(appel($te, 'clientCreate', [['code' => 'ACME', 'nom' => 'X', 'admin_email' => 'x@x.fr']]), '/existe déjà/'), 'code en double refusé');
+verif(refuse(appel($te, 'clientCreate', [['code' => 'ADMIN', 'nom' => 'X', 'admin_email' => 'x@x.fr']]), '/Code : 2 à 20/'), 'code réservé refusé');
+$liste = donnees(appel($te, 'clients'), 'clients'); verif(count($liste['clients']) === 2, 'la liste ne montre que les sociétés clientes (pas l\'espace principal)');
+verif(Tenants::multi(), 'l\'annuaire est actif');
+
+// 3. connexion par code
+verif(donnees(appel(null, 'appInfo', ['']), 'appInfo')['multi'] === true, 'plusieurs sociétés : l\'accueil demande un code');
+verif(donnees(appel(null, 'appInfo', ['ACME']), 'appInfo ACME')['prestataire'] === 'ACME SARL', 'le code donne le nom de la société');
+verif(refuse(appel(null, 'login', ['admin@acme.fr', 'acmepw123', '']), '/Code entreprise requis/'), 'connexion sans code refusée');
+verif(refuse(appel(null, 'login', ['admin@acme.fr', 'acmepw123', 'BETA']), '/incorrect/'), 'un compte ACME ne se connecte pas chez BETA');
+verif(refuse(appel(null, 'login', ['admin@acme.fr', 'acmepw123', 'INCONNU']), '/Code entreprise inconnu/'), 'code inconnu refusé');
+$ta = donnees(appel(null, 'login', ['admin@acme.fr', 'acmepw123', 'acme', true]), 'login ACME'); $tb = donnees(appel(null, 'login', ['admin@beta.fr', 'betapw123', 'BETA']), 'login BETA');
+verif(donnees(appel($ta['token'], 'me'), 'me ACME')['code'] === 'ACME' && donnees(appel($ta['token'], 'me'), 'me')['owner'] === false, 'session ACME : code ACME, pas éditeur');
+verif(refuse(appel($ta['token'], 'clients'), '/éditeur/'), 'la console est réservée à l\'éditeur');
+
+// 4. isolation des données
+$ag = donnees(appel($ta['token'], 'agentCreate', [['nom' => 'AGENT ACME', 'email' => 'ag@acme.fr', 'role' => 'agent', 'password' => 'agentpw123']]), 'agent ACME');
+donnees(appel($tb['token'], 'agentCreate', [['nom' => 'AGENT BETA', 'email' => 'ag@beta.fr', 'role' => 'agent', 'password' => 'agentpw123']]), 'agent BETA');
+donnees(appel($tb['token'], 'agentCreate', [['nom' => 'MEME MAIL', 'email' => 'commun@t.fr', 'role' => 'agent', 'password' => 'betapw456']]), 'agent BETA commun');
+donnees(appel($ta['token'], 'agentCreate', [['nom' => 'MEME MAIL', 'email' => 'commun@t.fr', 'role' => 'agent', 'password' => 'acmepw456']]), 'même e-mail dans ACME (autorisé : sociétés séparées)');
+$noms = fn($t) => array_map(fn($x) => $x['nom'], donnees(appel($t, 'agentsManage'), 'agentsManage') ?? []);
+verif(in_array('AGENT ACME', $noms($ta['token']), true) && !in_array('AGENT BETA', $noms($ta['token']), true), 'ACME ne voit pas les agents de BETA');
+verif(in_array('AGENT BETA', $noms($tb['token']), true) && !in_array('AGENT ACME', $noms($tb['token']), true), 'BETA ne voit pas les agents d\'ACME');
+verif(!in_array('AGENT ACME', $noms($te), true) && !in_array('AGENT BETA', $noms($te), true), 'l\'espace principal ne voit aucune société cliente');
+verif(donnees(appel(null, 'login', ['commun@t.fr', 'acmepw456', 'ACME']), 'même mail ACME') !== null && refuse(appel(null, 'login', ['commun@t.fr', 'acmepw456', 'BETA']), '/incorrect/'), 'même e-mail dans deux sociétés : chacun entre dans la sienne');
+donnees(appel($ta['token'], 'pointer', [['agent_id' => $ag['agent']['id'], 'date' => Dates::today(), 'statut' => 'T']]), 'pointage ACME');
+verif((int)$pdo->query('SELECT COUNT(*) FROM `c_acme_pointage`')->fetchColumn() === 1 && (int)$pdo->query('SELECT COUNT(*) FROM `c_beta_pointage`')->fetchColumn() === 0, 'le pointage n\'est que dans les tables d\'ACME');
+verif(donnees(appel($ta['token'], 'documentUpload', [['agent_id' => $ag['agent']['id'], 'type' => 'ats', 'nom' => 'a.pdf', 'base64' => base64_encode('%PDF-1.4 essai')]]), 'document ACME') !== null && is_dir(rtrim((string)conf('data_dir'), '/') . '/files/c_acme'), 'les fichiers d\'ACME sont dans leur dossier');
+Store::setPrefix(''); verif(count(Agents::list()) === 1, 'l\'espace principal ne contient que son administrateur');
+
+// 5. « rester connecté » retrouve la bonne société
+$r = donnees(appel(null, 'resume', [$ta['remember']]), 'resume'); verif($r && strpos($ta['remember'], 'ACME.') === 0 && donnees(appel($r['token'], 'me'), 'me')['code'] === 'ACME', 'le jeton « rester connecté » rouvre la société ACME');
+verif(refuse(appel(null, 'resume', ['BETA.' . substr($ta['remember'], 5)]), '/Session expirée/'), 'jeton rattaché à une autre société refusé');
+
+// 6. licences : consultation seule 30 jours, puis blocage ; suspension
+$hier = Dates::addDays(Dates::today(), -3);
+donnees(appel($te, 'clientUpdate', ['ACME', ['fin_licence' => $hier]]), 'licence expirée');
+$tl = donnees(appel(null, 'login', ['admin@acme.fr', 'acmepw123', 'ACME']), 'login en consultation seule');
+verif(donnees(appel($tl['token'], 'agentsManage'), 'lecture') !== null, 'consultation seule : la lecture reste possible');
+verif(refuse(appel($tl['token'], 'agentCreate', [['nom' => 'X', 'email' => 'x@acme.fr', 'role' => 'agent']]), '/consultation seule/'), 'consultation seule : aucune modification');
+verif(donnees(appel($tl['token'], 'me'), 'me')['licence']['lecture_seule'] === true, 'la licence est signalée à l\'interface');
+verif(donnees(appel($tb['token'], 'agentsManage'), 'BETA intacte') !== null, 'l\'autre société n\'est pas touchée');
+donnees(appel($te, 'clientUpdate', ['ACME', ['fin_licence' => Dates::addDays(Dates::today(), -40)]]), 'licence bloquée');
+verif(refuse(appel(null, 'login', ['admin@acme.fr', 'acmepw123', 'ACME']), '/Licence expirée/'), 'après 30 jours : connexion bloquée');
+verif(refuse(appel($ta['token'], 'agentsManage'), '/Licence expirée/'), 'après 30 jours : sessions ouvertes bloquées');
+donnees(appel($te, 'clientUpdate', ['ACME', ['fin_licence' => '', 'statut' => 'suspendu']]), 'suspension');
+verif(refuse(appel(null, 'login', ['admin@acme.fr', 'acmepw123', 'ACME']), '/suspendu/'), 'société suspendue : connexion refusée');
+donnees(appel($te, 'clientUpdate', ['ACME', ['statut' => 'actif']]), 'réactivation');
+verif(donnees(appel(null, 'login', ['admin@acme.fr', 'acmepw123', 'ACME']), 'login après réactivation') !== null, 'réactivée : connexion rétablie');
+
+// 7. accès support de l'éditeur
+$ac = donnees(appel($te, 'clientAcces', ['BETA']), 'clientAcces'); verif($ac && donnees(appel($ac['token'], 'me'), 'me support')['code'] === 'BETA', 'l\'éditeur ouvre l\'espace de BETA sans mot de passe');
+verif(count(donnees(appel($te, 'clientUtilisateurs', ['BETA']), 'utilisateurs')) >= 3 && count(donnees(appel($te, 'clientAdmins', ['BETA']), 'admins')) === 1, 'utilisateurs et administrateurs d\'une société');
+$mj = donnees(appel($te, 'clientAdminUpdate', ['BETA', ['id' => donnees(appel($te, 'clientAdmins', ['BETA']), 'a')[0]['id'], 'reinit' => true]]), 'reinit'); verif($mj && strlen($mj['password']) >= 8 && donnees(appel(null, 'login', ['admin@beta.fr', $mj['password'], 'BETA']), 'login nouveau mot de passe') !== null, 'mot de passe du gérant réinitialisé');
+verif(count(donnees(appel($te, 'connexions'), 'connexions')['entreprises']) === 3, 'l\'éditeur voit l\'activité de toutes les sociétés');
+
+// 8. tâche planifiée : chaque société, une par une
+$vus = []; Tenants::pourChaque(function ($code) use (&$vus) { $vus[] = [$code, Store::prefix()]; return 1; });
+verif(count($vus) === 3 && in_array(['ACME', 'c_acme_'], $vus, true) && in_array(['BETA', 'c_beta_'], $vus, true), 'le cron parcourt l\'espace principal et chaque société');
+donnees(appel($te, 'clientUpdate', ['BETA', ['statut' => 'suspendu']]), 'suspendre BETA'); $vus = []; Tenants::pourChaque(function ($code) use (&$vus) { $vus[] = $code; return 1; });
+verif(!in_array('BETA', $vus, true), 'le cron saute une société suspendue');
+donnees(appel($te, 'clientUpdate', ['BETA', ['statut' => 'actif']]), 'réactiver BETA');
+
+// 9. suppression
+verif(refuse(appel($te, 'clientDelete', ['BETA', 'FAUX']), '/Confirmation incorrecte/'), 'suppression : code de confirmation exigé');
+verif(donnees(appel($te, 'clientDelete', ['BETA', 'BETA']), 'suppression')['supprime'] === 'BETA' && $tables('c_beta_') === [] && count($tables('c_acme_')) >= 15, 'supprimer BETA efface ses tables et seulement les siennes');
+echo "multi-sociétés : $ok vérifications réussies, $ko échec(s)\n"; exit($ko ? 1 : 0);

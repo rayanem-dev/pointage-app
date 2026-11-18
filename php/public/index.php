@@ -11,4 +11,6 @@ header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
 if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') header('Strict-Transport-Security: max-age=31536000');
 if (is_file(__DIR__ . '/install.php')) { header('X-Sijil-Alerte: install.php-present'); }
 header('Referrer-Policy: same-origin');
-readfile($f);
+// Code entreprise du lien d'invitation (?c=CODE) : transmis à la page, qui le propose à la connexion
+$code = preg_replace('/[^A-Z0-9_-]/', '', strtoupper((string)($_GET['c'] ?? '')));
+echo str_replace('window.__CODE = "";', 'window.__CODE = ' . json_encode($code) . ';', (string)file_get_contents($f));
