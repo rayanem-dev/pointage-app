@@ -55,6 +55,14 @@ test('titre de congé : dates reprises de la demande, reprise et jours calculés
   assert.strictEqual(ok(call(T.tc, 'demandesList')).toHandle.find((x) => x.id === dem.id).doc_propose.id, r.document.id, 'le titre établi est proposé à la clôture');
 });
 
+test('titre de congé : la fin et la reprise se déduisent du départ + nombre de jours, ou de la reprise', () => {
+  const base = { nom: 'DURAND', prenom: 'Marc', fonction: 'X', ville: 'Alger', date_doc: '2026-09-20', signataire: 'LA DIRECTION', date_debut: '2026-11-17', jours: '28', date_fin: '', reprise: '' };
+  let h = ok(call(T.tc, 'modeleApercu', { agent_id: T.ag.id, type: 'titre_conge', champs: base })).html;
+  for (const t of ['17/11/2026', '14/12/2026', '15/12/2026']) assert.ok(h.includes(t), t); // fin = départ + 27 j, reprise = fin + 1
+  h = ok(call(T.tc, 'modeleApercu', { agent_id: T.ag.id, type: 'titre_conge', champs: { ...base, jours: '', reprise: '2026-12-15' } })).html;
+  for (const t of ['14/12/2026', '15/12/2026', '>28<']) assert.ok(h.includes(t), t); // reprise saisie en premier : fin et nombre de jours calculés
+});
+
 test('droits : responsable sans la case, agent, et agent d\'une autre équipe refusés', () => {
   for (const fn of ['modeleDonnees', 'modeleApercu', 'modeleGenerer']) { fail(call(T.tc2, fn, { agent_id: T.autre.id, type: 'attestation_travail', champs: {} }), /Réservé/); fail(call(T.ta, fn, { agent_id: T.ag.id, type: 'attestation_travail' }), /./); }
   fail(call(T.tc, 'modeleDonnees', { agent_id: T.autre.id, type: 'attestation_travail' }), /pas dans votre groupe/);

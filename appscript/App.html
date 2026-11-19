@@ -824,9 +824,15 @@ function modeleForm(agentId, type, demandeId, onDone) {
       var el = k === 'civilite' ? h('select', null, h('option', { value: 'Monsieur' }, 'Monsieur'), h('option', { value: 'Madame' }, 'Madame')) : h('input', { type: DATES.indexOf(k) >= 0 ? 'date' : NB.indexOf(k) >= 0 ? 'number' : 'text' });
       el.value = r.champs[k] || ''; ins[k] = el; return field(lib(k), el, /fonction|lieu|destination|transport|nature/.test(k) ? 'grow2' : '');
     });
-    if (type === 'titre_conge') { // la reprise et le nombre de jours suivent les dates
-      var suit = function () { var a = ins.date_debut.value, b = ins.date_fin.value; if (a && b && b >= a) { ins.jours.value = Math.round((new Date(b) - new Date(a)) / 86400000) + 1; var d = new Date(b + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); ins.reprise.value = d.toISOString().slice(0, 10); } };
-      ins.date_debut.onchange = suit; ins.date_fin.onchange = suit;
+    if (type === 'titre_conge') { // départ, nombre de jours, dernier jour et reprise se calculent entre eux, dans le sens où l'on saisit
+      var jour = function (iso, n) { var d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+      var nbj = function (a, b) { return Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 86400000); };
+      var depuisFin = function () { var a = ins.date_debut.value, b = ins.date_fin.value; ins.reprise.value = b ? jour(b, 1) : ''; if (a && b && b >= a) ins.jours.value = nbj(a, b) + 1; };
+      var depuisJours = function () { var a = ins.date_debut.value, n = Number(ins.jours.value); if (a && n >= 1) { ins.date_fin.value = jour(a, n - 1); ins.reprise.value = jour(a, n); } };
+      ins.date_fin.onchange = depuisFin; ins.jours.oninput = depuisJours;
+      ins.date_debut.onchange = function () { if (Number(ins.jours.value) >= 1) depuisJours(); else if (ins.date_fin.value) depuisFin(); else if (ins.reprise.value) { ins.date_fin.value = jour(ins.reprise.value, -1); depuisFin(); } };
+      ins.reprise.onchange = function () { var r = ins.reprise.value; if (!r) return; ins.date_fin.value = jour(r, -1); depuisFin(); };
+      if (!ins.reprise.value && ins.date_debut.value && Number(ins.jours.value) >= 1) depuisJours(); // jours connus (rotation) : la fin et la reprise suivent le départ
     }
     var valeurs = function () { var o = {}; Object.keys(ins).forEach(function (k) { o[k] = ins[k].value; }); return { agent_id: agentId, type: type, champs: o }; };
     var voir = h('button', { type: 'button' }, 'Aperçu'); var go = h('button', { type: 'button', class: 'primary' }, 'Générer et ranger dans l’espace de l’agent'); var non = h('button', { type: 'button' }, 'Annuler');

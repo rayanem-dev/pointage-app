@@ -104,7 +104,7 @@ var Modeles = (function () {
     var m = [];
     if (!c.nom) m.push('nom'); if (!c.date_doc) m.push('date du document'); if (!c.ville) m.push('ville');
     if (type !== 'titre_conge') { if (!c.fonction) m.push('fonction'); if (!c.date_debut) m.push("date d'entrée"); if (type === 'certificat_travail' && !c.date_fin) m.push('date de fin'); if (c.date_fin && c.date_fin < c.date_debut) throw httpErr_('La date de fin précède la date de début'); }
-    else { if (!c.date_debut) m.push('date de départ'); if (!c.date_fin) m.push('date de fin du congé'); if (c.date_fin && c.date_fin < c.date_debut) throw httpErr_('La date de fin précède la date de départ'); if (!c.reprise && c.date_fin) c.reprise = Dates.addDays(c.date_fin, 1); if (!c.jours && c.date_debut && c.date_fin) c.jours = String(Dates.diffDays(c.date_debut, c.date_fin) + 1); }
+    else { if (!c.date_fin && c.date_debut && Number(c.jours) >= 1) c.date_fin = Dates.addDays(c.date_debut, Number(c.jours) - 1); if (!c.date_fin && c.reprise) c.date_fin = Dates.addDays(c.reprise, -1); if (!c.date_debut) m.push('date de départ'); if (!c.date_fin) m.push('date de fin du congé'); if (c.date_fin && c.date_fin < c.date_debut) throw httpErr_('La date de fin précède la date de départ'); if (!c.reprise && c.date_fin) c.reprise = Dates.addDays(c.date_fin, 1); if (!c.jours && c.date_debut && c.date_fin) c.jours = String(Dates.diffDays(c.date_debut, c.date_fin) + 1); }
     if (m.length) throw httpErr_('À compléter : ' + m.join(', '));
   }
   function nomFichier(type, c) {

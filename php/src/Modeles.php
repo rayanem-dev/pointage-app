@@ -99,6 +99,8 @@ final class Modeles {
             if (!$c['fonction']) $m[] = 'fonction'; if (!$c['date_debut']) $m[] = "date d'entrée"; if ($type === 'certificat_travail' && !$c['date_fin']) $m[] = 'date de fin';
             if ($c['date_fin'] && $c['date_fin'] < $c['date_debut']) throw httpErr('La date de fin précède la date de début');
         } else {
+            if (!$c['date_fin'] && $c['date_debut'] && (int)$c['jours'] >= 1) $c['date_fin'] = Dates::addDays($c['date_debut'], (int)$c['jours'] - 1);
+            if (!$c['date_fin'] && $c['reprise']) $c['date_fin'] = Dates::addDays($c['reprise'], -1);
             if (!$c['date_debut']) $m[] = 'date de départ'; if (!$c['date_fin']) $m[] = 'date de fin du congé';
             if ($c['date_fin'] && $c['date_fin'] < $c['date_debut']) throw httpErr('La date de fin précède la date de départ');
             if (!$c['reprise'] && $c['date_fin']) $c['reprise'] = Dates::addDays($c['date_fin'], 1);
