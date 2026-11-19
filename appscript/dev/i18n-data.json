@@ -7753,5 +7753,15 @@
   "Un seul fichier (.json) à garder sur votre poste ou à envoyer ailleurs : toutes les données (agents, pointage, contrats, paramètres, comptes) et, si vous cochez la case, les documents et logos. Il se restaure ici, ou dans la version PHP / MySQL de Sijil. Le fichier contient les comptes (mots de passe chiffrés) : gardez-le en lieu sûr.",
   "A single file (.json) to keep on your computer or store elsewhere: all the data (agents, attendance, contracts, settings, accounts) and, if you tick the box, documents and logos. It can be restored here, or in the PHP / MySQL version of Sijil. The file contains the accounts (encrypted passwords): keep it safe.",
   "ملف واحد (.json) تحتفظ به على حاسوبك أو تحفظه في مكان آخر: جميع البيانات (الأعوان، الحضور، العقود، الإعدادات، الحسابات) ومع تحديد الخانة الوثائق والشعارات. يمكن استعادته هنا أو في نسخة PHP / MySQL من Sijil. يحتوي الملف على الحسابات (كلمات مرور مشفّرة): احتفظ به في مكان آمن."
+ ],
+ [
+  "Détail calcul du droit de congé (facultatif)",
+  "Leave entitlement calculation details (optional)",
+  "تفاصيل حساب حق العطلة (اختياري)"
+ ],
+ [
+  "Dernier jour de congé (Au)",
+  "Last day of leave (To)",
+  "آخر يوم في العطلة (إلى)"
  ]
 ]

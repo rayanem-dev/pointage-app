@@ -820,10 +820,20 @@ function modeleForm(agentId, type, demandeId, onDone) {
   call('modeleDonnees', { agent_id: agentId, type: type, demande_id: demandeId || '' }).then(function (r) {
     var ins = {}; var m = msgBox(); var DATES = ['date_naissance', 'date_debut', 'date_fin', 'reprise', 'date_doc', 'derniere_reprise', 'expiration']; var NB = ['jours', 'jours_presence', 'droit', 'relicat'];
     var lib = function (k) { return type === 'titre_conge' && k === 'date_debut' ? 'Date de départ en congé' : type === 'titre_conge' && k === 'fonction' ? 'Fonction' : MODELE_LIB[k]; };
-    var champs = Object.keys(r.champs).map(function (k) {
+    // Ordre du document (et non celui reçu du serveur) ; pour le titre de congé, le calcul du droit de congé forme un bloc à part.
+    var ORDRE = { certificat_travail: ['civilite', 'nom', 'prenom', 'date_naissance', 'lieu_naissance', 'nss', 'fonction', 'date_debut', 'date_fin', 'qualite', 'ville', 'date_doc', 'signataire', 'numero'],
+      attestation_travail: ['civilite', 'nom', 'prenom', 'date_naissance', 'lieu_naissance', 'nss', 'fonction', 'date_debut', 'ville', 'date_doc', 'signataire', 'numero'],
+      titre_conge: ['nom', 'prenom', 'fonction', 'destination', 'nature', 'date_debut', 'jours', 'date_fin', 'reprise', 'transport', 'ville', 'date_doc', 'signataire', 'numero'] };
+    var DETAIL = ['derniere_reprise', 'expiration', 'jours_presence', 'droit', 'relicat'];
+    var cles = (ORDRE[type] || []).concat(type === 'titre_conge' ? DETAIL : []).filter(function (k) { return k in r.champs; });
+    Object.keys(r.champs).forEach(function (k) { if (cles.indexOf(k) < 0) cles.push(k); });
+    var lib2 = function (k) { return type === 'titre_conge' && k === 'date_fin' ? 'Dernier jour de congé (Au)' : type === 'titre_conge' && k === 'jours' ? 'Nombre de jours de congé' : lib(k); };
+    var fabrique = cles.map(function (k) {
       var el = k === 'civilite' ? h('select', null, h('option', { value: 'Monsieur' }, 'Monsieur'), h('option', { value: 'Madame' }, 'Madame')) : h('input', { type: DATES.indexOf(k) >= 0 ? 'date' : NB.indexOf(k) >= 0 ? 'number' : 'text' });
-      el.value = r.champs[k] || ''; ins[k] = el; return field(lib(k), el, /fonction|lieu|destination|transport|nature/.test(k) ? 'grow2' : '');
+      el.value = r.champs[k] || ''; ins[k] = el; return [k, field(lib2(k), el, /fonction|lieu|destination|transport|nature/.test(k) ? 'grow2' : '')];
     });
+    var champs = fabrique.filter(function (x) { return DETAIL.indexOf(x[0]) < 0 || type !== 'titre_conge'; }).map(function (x) { return x[1]; });
+    var detailChamps = fabrique.filter(function (x) { return type === 'titre_conge' && DETAIL.indexOf(x[0]) >= 0; }).map(function (x) { return x[1]; });
     if (type === 'titre_conge') { // départ, nombre de jours, dernier jour et reprise se calculent entre eux, dans le sens où l'on saisit
       var jour = function (iso, n) { var d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
       var nbj = function (a, b) { return Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 86400000); };
@@ -842,7 +852,7 @@ function modeleForm(agentId, type, demandeId, onDone) {
     host.replaceChildren(h('h3', null, tr(r.titre) + ' — ' + r.agent.nom),
       r.manque.length ? h('p', { class: 'msg warn' }, tr('Non renseigné dans la fiche de l’agent') + ' : ' + r.manque.map(function (x) { return tr(x); }).join(', ') + '. ' + tr('Complétez ci-dessous (ou dans la fiche RH de l’agent pour les prochaines fois).')) : null,
       !r.societe.employeur || !r.societe.adresse ? h('p', { class: 'muted' }, tr('En-tête du document : renseignez l’adresse et le n° d’employeur dans Setup → Prestataire.')) : null,
-      h('div', { class: 'row' }, champs), type === 'titre_conge' ? h('p', { class: 'muted' }, 'Le cadre « Détail calcul du droit de congé » n’apparaît que si vous remplissez les jours de présence, le droit ou le reliquat ; le total et le reste sont calculés.') : null,
+      h('div', { class: 'row' }, champs), type === 'titre_conge' ? h('h4', { style: 'margin:14px 0 4px' }, tr('Détail calcul du droit de congé (facultatif)')) : null, detailChamps.length ? h('div', { class: 'row' }, detailChamps) : null, type === 'titre_conge' ? h('p', { class: 'muted' }, 'Le cadre « Détail calcul du droit de congé » n’apparaît que si vous remplissez les jours de présence, le droit ou le reliquat ; le total et le reste sont calculés.') : null,
       m, h('div', { class: 'sendbar' }, go, voir, non));
   }).catch(function (e) { host.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
   return host;
