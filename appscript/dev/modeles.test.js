@@ -63,6 +63,17 @@ test('titre de congé : la fin et la reprise se déduisent du départ + nombre d
   for (const t of ['14/12/2026', '15/12/2026', '>28<']) assert.ok(h.includes(t), t); // reprise saisie en premier : fin et nombre de jours calculés
 });
 
+test('dates de contrat de l\'agent : enregistrées, vérifiées, reprises dans le titre de congé et l\'import', () => {
+  ok(call(T.admin, 'agentUpdate', T.ag.id, { contrat_debut: '2026-01-05', contrat_fin: '2027-03-31', date_entree: '2025-12-01' }));
+  fail(call(T.admin, 'agentUpdate', T.ag.id, { contrat_debut: '2027-05-01', contrat_fin: '2027-03-31' }), /précède/);
+  const a = run(`Agents.get('${T.ag.id}')`); assert.deepStrictEqual([a.contrat_debut, a.contrat_fin, a.date_entree], ['2026-01-05', '2027-03-31', '2025-12-01']);
+  assert.strictEqual(run(`JSON.stringify(Agents.contratDates(Agents.get('${T.ag.id}')))`), JSON.stringify({ debut: '2026-01-05', fin: '2027-03-31' }));
+  const d = ok(call(T.admin, 'modeleDonnees', { agent_id: T.ag.id, type: 'titre_conge' }));
+  assert.strictEqual(d.champs.expiration, '2027-03-31', 'expiration = fin du contrat de l\'agent');
+  const AI = (t) => run(`AgentsImport.classer(${JSON.stringify(t)})`);
+  assert.deepStrictEqual(['Début du contrat', 'Fin du contrat', 'Date d\'expiration du contrat', 'Date d\'entrée'].map(AI), ['contrat_debut', 'contrat_fin', 'contrat_fin', 'date_entree']);
+});
+
 test('droits : responsable sans la case, agent, et agent d\'une autre équipe refusés', () => {
   for (const fn of ['modeleDonnees', 'modeleApercu', 'modeleGenerer']) { fail(call(T.tc2, fn, { agent_id: T.autre.id, type: 'attestation_travail', champs: {} }), /Réservé/); fail(call(T.ta, fn, { agent_id: T.ag.id, type: 'attestation_travail' }), /./); }
   fail(call(T.tc, 'modeleDonnees', { agent_id: T.autre.id, type: 'attestation_travail' }), /pas dans votre groupe/);

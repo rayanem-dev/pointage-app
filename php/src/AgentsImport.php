@@ -5,7 +5,7 @@
  */
 final class AgentsImport {
     const FICHE = ['nom_ar', 'prenom_ar', 'telephone', 'date_naissance', 'lieu_naissance', 'pere', 'mere', 'adresse', 'nin', 'nss', 'ccp', 'situation'];
-    const LIBELLES = ['nom' => 'Nom et prénom', 'prenom' => 'Prénom', 'email' => 'E-mail', 'fonction' => 'Fonction', 'affectation' => 'Affectation', 'date_entree' => "Date d'entrée", 'nom_ar' => 'Nom (arabe)', 'prenom_ar' => 'Prénom (arabe)', 'telephone' => 'Téléphone',
+    const LIBELLES = ['nom' => 'Nom et prénom', 'prenom' => 'Prénom', 'email' => 'E-mail', 'fonction' => 'Fonction', 'affectation' => 'Affectation', 'date_entree' => "Date d'entrée", 'contrat_debut' => 'Début du contrat', 'contrat_fin' => 'Fin du contrat', 'nom_ar' => 'Nom (arabe)', 'prenom_ar' => 'Prénom (arabe)', 'telephone' => 'Téléphone',
         'date_naissance' => 'Date de naissance', 'lieu_naissance' => 'Lieu de naissance', 'pere' => 'Père', 'mere' => 'Mère', 'adresse' => 'Adresse', 'nin' => "N° carte d'identité / NIN", 'nss' => 'N° sécurité sociale (CNAS)', 'ccp' => 'N° CCP / RIB', 'situation' => 'Situation familiale'];
 
     public static function classer($h): string {
@@ -13,6 +13,8 @@ final class AgentsImport {
         if (preg_match('/arabe/', $t)) return preg_match('/prenom/', $t) ? 'prenom_ar' : (preg_match('/nom/', $t) ? 'nom_ar' : '');
         if (preg_match('/date.*naissance|ne\(?e?\)? le/', $t)) return 'date_naissance';
         if (preg_match('/lieu.*naissance/', $t)) return 'lieu_naissance';
+        if (preg_match('/contrat/', $t) && preg_match('/(fin|expir|echeance|terme)/', $t)) return 'contrat_fin';
+        if (preg_match('/contrat/', $t) && preg_match('/(debut|commenc|effet)/', $t)) return 'contrat_debut';
         if (preg_match('/date.*(entree|recrutement|embauche)/', $t)) return 'date_entree';
         if (preg_match('/securite sociale|cnas|\bnss\b|assure/', $t)) return 'nss';
         if (preg_match('/identite|\bnin\b|\bcni\b/', $t)) return 'nin';
@@ -83,7 +85,7 @@ final class AgentsImport {
             if ($nom === '' || !preg_match('/[A-Za-zÀ-ÿ\x{0600}-\x{06ff}]{2}/u', $nom)) continue;
             $email = mb_strtolower(self::texte($val('email'))); $fiche = [];
             foreach (self::FICHE as $k) $fiche[$k] = $k === 'date_naissance' ? self::dateIso($val($k)) : self::texte($val($k));
-            $l = ['ligne' => $trouve['e']['ligne'] + 2 + $i, 'nom' => $nom, 'email' => $email, 'fonction_lue' => self::texte($val('fonction')), 'affectation' => self::texte($val('affectation')), 'date_entree' => self::dateIso($val('date_entree')), 'fiche' => $fiche, 'etat' => 'nouveau', 'message' => '', 'agent_id' => ''];
+            $l = ['ligne' => $trouve['e']['ligne'] + 2 + $i, 'nom' => $nom, 'email' => $email, 'fonction_lue' => self::texte($val('fonction')), 'affectation' => self::texte($val('affectation')), 'date_entree' => self::dateIso($val('date_entree')), 'contrat_debut' => self::dateIso($val('contrat_debut')), 'contrat_fin' => self::dateIso($val('contrat_fin')), 'fiche' => $fiche, 'etat' => 'nouveau', 'message' => '', 'agent_id' => ''];
             $l['fonction'] = $contrat !== '' ? self::proposerFonction($l['fonction_lue'], $funcs) : $l['fonction_lue'];
             $ex = ($email !== '' && isset($parMail[$email])) ? $parMail[$email] : ($parNom[Format::norm($nom)] ?? null);
             $memeNom = function ($x) use ($nom) { $t = explode(' ', Format::norm($x['nom'])); foreach (explode(' ', Format::norm($nom)) as $w) if (strlen($w) >= 4 && in_array($w, $t, true)) return true; return false; };
@@ -132,8 +134,12 @@ final class AgentsImport {
         foreach ($lignes as $l) {
             $nom = self::texte($l['nom'] ?? '');
             try {
-                if (!empty($l['agent_id'])) { if (!Agents::get($l['agent_id'])) throw httpErr('Agent introuvable'); self::ecrire($fiches, $user, $l['agent_id'], $l['fiche'] ?? [], true); $completes++; continue; }
-                $r = Agents::create($user, ['nom' => $nom, 'email' => self::texte($l['email'] ?? ''), 'role' => 'agent', 'fonction' => self::texte($l['fonction'] ?? ''), 'contrat' => $contrat, 'affectation' => self::texte($l['affectation'] ?? ''), 'chef_id' => self::texte($o['chef_id'] ?? ''), 'date_entree' => self::dateIso($l['date_entree'] ?? '')]);
+                if (!empty($l['agent_id'])) {
+                    $ex = Agents::get($l['agent_id']); if (!$ex) throw httpErr('Agent introuvable');
+                    $maj = []; foreach (['contrat_debut', 'contrat_fin', 'date_entree'] as $k) if (empty($ex[$k]) && self::dateIso($l[$k] ?? '')) $maj[$k] = self::dateIso($l[$k]);
+                    if ($maj) Agents::update($user, $l['agent_id'], $maj);
+                    self::ecrire($fiches, $user, $l['agent_id'], $l['fiche'] ?? [], true); $completes++; continue; }
+                $r = Agents::create($user, ['nom' => $nom, 'email' => self::texte($l['email'] ?? ''), 'role' => 'agent', 'fonction' => self::texte($l['fonction'] ?? ''), 'contrat' => $contrat, 'affectation' => self::texte($l['affectation'] ?? ''), 'chef_id' => self::texte($o['chef_id'] ?? ''), 'date_entree' => self::dateIso($l['date_entree'] ?? ''), 'contrat_debut' => self::dateIso($l['contrat_debut'] ?? ''), 'contrat_fin' => self::dateIso($l['contrat_fin'] ?? '')]);
                 self::ecrire($fiches, $user, $r['agent']['id'], $l['fiche'] ?? [], false);
                 $crees[] = ['id' => $r['agent']['id'], 'nom' => $r['agent']['nom'], 'email' => $r['agent']['email'], 'password' => $r['password'], 'mail' => ''];
             } catch (Throwable $e) { $erreurs[] = ['nom' => $nom, 'message' => $e->getMessage()]; }
@@ -146,7 +152,7 @@ final class AgentsImport {
     public static function exporter(array $user): array {
         self::exiger($user);
         $fiches = []; foreach (Store::readTable('FichesRH') as $f) $fiches[$f['agent_id']] = $f;
-        $cles = array_merge(['nom', 'email', 'fonction', 'affectation', 'date_entree'], self::FICHE);
+        $cles = array_merge(['nom', 'email', 'fonction', 'affectation', 'date_entree', 'contrat_debut', 'contrat_fin'], self::FICHE);
         $rows = [array_merge(array_map(fn($k) => self::LIBELLES[$k] ?? $k, $cles), ['Contrat', 'Type', 'Actif'])];
         $liste = array_values(array_filter(Agents::list(), fn($a) => in_array($a['role'], ['agent', 'chef'], true)));
         usort($liste, fn($a, $b) => strcmp($a['nom'], $b['nom']));

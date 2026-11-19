@@ -7,7 +7,7 @@
  */
 var AgentsImport = (function () {
   var FICHE = ['nom_ar', 'prenom_ar', 'telephone', 'date_naissance', 'lieu_naissance', 'pere', 'mere', 'adresse', 'nin', 'nss', 'ccp', 'situation'];
-  var LIBELLES = { nom: 'Nom et prénom', prenom: 'Prénom', email: 'E-mail', fonction: 'Fonction', affectation: 'Affectation', date_entree: "Date d'entrée", nom_ar: 'Nom (arabe)', prenom_ar: 'Prénom (arabe)', telephone: 'Téléphone',
+  var LIBELLES = { nom: 'Nom et prénom', prenom: 'Prénom', email: 'E-mail', fonction: 'Fonction', affectation: 'Affectation', date_entree: "Date d'entrée", contrat_debut: 'Début du contrat', contrat_fin: 'Fin du contrat', nom_ar: 'Nom (arabe)', prenom_ar: 'Prénom (arabe)', telephone: 'Téléphone',
     date_naissance: 'Date de naissance', lieu_naissance: 'Lieu de naissance', pere: 'Père', mere: 'Mère', adresse: 'Adresse', nin: "N° carte d'identité / NIN", nss: 'N° sécurité sociale (CNAS)', ccp: 'N° CCP / RIB', situation: 'Situation familiale' };
   // Colonne reconnue d'après son en-tête (le plus précis d'abord : « Nom (arabe) » avant « Nom »).
   function classer(h) {
@@ -15,6 +15,8 @@ var AgentsImport = (function () {
     if (/arabe/.test(t)) return /prenom/.test(t) ? 'prenom_ar' : (/nom/.test(t) ? 'nom_ar' : '');
     if (/date.*naissance|ne\(?e?\)? le/.test(t)) return 'date_naissance';
     if (/lieu.*naissance/.test(t)) return 'lieu_naissance';
+    if (/contrat/.test(t) && /(fin|expir|echeance|terme)/.test(t)) return 'contrat_fin';
+    if (/contrat/.test(t) && /(debut|commenc|effet)/.test(t)) return 'contrat_debut';
     if (/date.*(entree|recrutement|embauche)/.test(t)) return 'date_entree';
     if (/securite sociale|cnas|\bnss\b|assure/.test(t)) return 'nss';
     if (/identite|\bnin\b|\bcni\b/.test(t)) return 'nin';
@@ -96,7 +98,7 @@ var AgentsImport = (function () {
       if (!nom || !/[A-Za-zÀ-ÿ؀-ۿ]{2}/.test(nom)) return;
       var email = texte(val('email')).toLowerCase(); var fiche = {};
       FICHE.forEach(function (k) { fiche[k] = k === 'date_naissance' ? dateIso(val(k)) : texte(val(k)); });
-      var l = { ligne: trouve.e.ligne + 2 + i, nom: nom, email: email, fonction_lue: texte(val('fonction')), affectation: texte(val('affectation')), date_entree: dateIso(val('date_entree')), fiche: fiche, etat: 'nouveau', message: '', agent_id: '' };
+      var l = { ligne: trouve.e.ligne + 2 + i, nom: nom, email: email, fonction_lue: texte(val('fonction')), affectation: texte(val('affectation')), date_entree: dateIso(val('date_entree')), contrat_debut: dateIso(val('contrat_debut')), contrat_fin: dateIso(val('contrat_fin')), fiche: fiche, etat: 'nouveau', message: '', agent_id: '' };
       l.fonction = contrat ? proposerFonction(l.fonction_lue, funcs) : l.fonction_lue;
       var ex = (email && parMail[email]) || parNom[Format.norm(nom)];
       var memeNom = function (x) { var t = Format.norm(x.nom).split(' '); return Format.norm(nom).split(' ').some(function (w) { return w.length >= 4 && t.indexOf(w) >= 0; }); };
@@ -154,9 +156,11 @@ var AgentsImport = (function () {
       try {
         if (l.agent_id) { // déjà dans Sijil : la fiche RH est complétée, le compte n'est pas touché
           if (!Agents.get(l.agent_id)) throw httpErr_('Agent introuvable');
+          var ex = Agents.get(l.agent_id); var maj = {}; if (!ex.contrat_debut && dateIso(l.contrat_debut)) maj.contrat_debut = dateIso(l.contrat_debut); if (!ex.contrat_fin && dateIso(l.contrat_fin)) maj.contrat_fin = dateIso(l.contrat_fin); if (!ex.date_entree && dateIso(l.date_entree)) maj.date_entree = dateIso(l.date_entree);
+          if (Object.keys(maj).length) Agents.update(user, l.agent_id, maj);
           ecrire(fiches, user, l.agent_id, l.fiche, true); completes += 1; return;
         }
-        var r = Agents.create(user, { nom: nom, email: texte(l.email), role: 'agent', fonction: texte(l.fonction), contrat: contrat, affectation: texte(l.affectation), chef_id: texte(o.chef_id), date_entree: dateIso(l.date_entree) });
+        var r = Agents.create(user, { nom: nom, email: texte(l.email), role: 'agent', fonction: texte(l.fonction), contrat: contrat, affectation: texte(l.affectation), chef_id: texte(o.chef_id), date_entree: dateIso(l.date_entree), contrat_debut: dateIso(l.contrat_debut), contrat_fin: dateIso(l.contrat_fin) });
         ecrire(fiches, user, r.agent.id, l.fiche, false);
         crees.push({ id: r.agent.id, nom: r.agent.nom, email: r.agent.email, password: r.password, mail: '' });
       } catch (e) { erreurs.push({ nom: nom, message: e.message }); }
@@ -169,7 +173,7 @@ var AgentsImport = (function () {
   function exporter(u) {
     if (!u || u.role !== 'admin') throw httpErr_('Accès refusé', 'FORBIDDEN');
     var fiches = {}; Store.readTable('FichesRH').forEach(function (f) { fiches[f.agent_id] = f; });
-    var cles = ['nom', 'email', 'fonction', 'affectation', 'date_entree'].concat(FICHE);
+    var cles = ['nom', 'email', 'fonction', 'affectation', 'date_entree', 'contrat_debut', 'contrat_fin'].concat(FICHE);
     var rows = [cles.map(function (k) { return LIBELLES[k] || k; }).concat(['Contrat', 'Type', 'Actif'])];
     Agents.list().filter(function (a) { return a.role === 'agent' || a.role === 'chef'; }).sort(function (a, b) { return a.nom < b.nom ? -1 : 1; }).forEach(function (a) {
       var f = fiches[a.id] || {};

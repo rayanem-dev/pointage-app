@@ -20,6 +20,12 @@ var Agents = (function () {
   //  - « libres » : responsable sans contrat ni agent rattaché : il suit les agents qui n'ont pas de responsable (jamais ceux d'un autre responsable) ;
   //  - « contrat » : tous les agents du contrat auquel il est affecté, plus ceux qui lui sont rattachés un par un ;
   //  - « rattaches » : sans contrat, seulement les agents qui lui sont rattachés.
+  function dateOrEmpty(v) { var s = String(v == null ? '' : v).trim(); return Dates.isDate(s) ? s : ''; }
+  // Début et fin du contrat de l'agent : ses propres dates, sinon celles du contrat de prestation auquel il est affecté.
+  function contratDates(a) {
+    var ct = a && a.contrat ? Contrats.contrats().filter(function (c) { return c.numero === a.contrat; })[0] : null;
+    return { debut: (a && a.contrat_debut) || (ct && Dates.isDate(ct.date_debut) ? ct.date_debut : ''), fin: (a && a.contrat_fin) || (ct ? Contrats.dateFin(ct.date_debut, ct.duree_mois) : '') };
+  }
   function perimetre(u) {
     if (!u || u.role !== 'chef') return '';
     if (u.portee === 'tous') return 'tous';
@@ -77,7 +83,7 @@ var Agents = (function () {
       contrat: String(data.contrat || '').trim(), email: email, role: role,
       chef_id: isAdmin ? String(data.chef_id || '') : user.id, actif: '1',
       acces_setup: isAdmin && role === 'chef' && data.acces_setup ? '1' : '0', acces_exports: isAdmin && role === 'chef' && data.acces_exports ? '1' : '0', acces_rh: isAdmin && role === 'chef' && data.acces_rh ? '1' : '0', portee: isAdmin && role === 'chef' && (data.portee === 'tous' || data.portee === 'equipe') ? data.portee : '',
-      password_hash: cred.password_hash, salt: cred.salt, date_entree: String(data.date_entree || ''), type: type, rotation: isVh ? '' : normRotation(data.rotation)
+      password_hash: cred.password_hash, salt: cred.salt, date_entree: dateOrEmpty(data.date_entree), contrat_debut: dateOrEmpty(data.contrat_debut), contrat_fin: dateOrEmpty(data.contrat_fin), type: type, rotation: isVh ? '' : normRotation(data.rotation)
     };
     Store.writeTable('Agents', all.concat([agent]));
     return { agent: publicAgent(agent), password: password };
@@ -113,7 +119,9 @@ var Agents = (function () {
     if (!manageable(user, a)) throw httpErr_("Vous ne pouvez pas modifier cet agent", 'FORBIDDEN');
     var isAdmin = user.role === 'admin';
     var before = { contrat: a.contrat, fonction: a.fonction, actif: a.actif };
-    ['nom', 'fonction', 'affectation', 'contrat', 'date_entree'].forEach(function (k) { if (data[k] !== undefined) a[k] = String(data[k]).trim(); });
+    ['nom', 'fonction', 'affectation', 'contrat'].forEach(function (k) { if (data[k] !== undefined) a[k] = String(data[k]).trim(); });
+    ['date_entree', 'contrat_debut', 'contrat_fin'].forEach(function (k) { if (data[k] !== undefined) a[k] = dateOrEmpty(data[k]); });
+    if (a.contrat_debut && a.contrat_fin && a.contrat_fin < a.contrat_debut) throw httpErr_('La fin du contrat précède son début');
     if (data.email !== undefined && a.type !== 'vehicule') {
       var email = String(data.email).trim().toLowerCase();
       if (!validEmail(email)) throw httpErr_('Email invalide');
@@ -193,5 +201,5 @@ var Agents = (function () {
     Store.writeTable('Agents', all.concat([admin]));
     return publicAgent(admin);
   }
-  return { tous: tous, suit: suit, perimetre: perimetre, alpha: alpha, sendAccess: sendAccess, sendAccessByEmail: sendAccessByEmail, list: list, get: get, publicAgent: publicAgent, visibleTo: visibleTo, manageable: manageable, create: create, update: update, isPerson: isPerson, updateMany: updateMany, rotationParams: rotationParams, normRotation: normRotation, setPassword: setPassword, changeOwnPassword: changeOwnPassword, ensureAdmin: ensureAdmin };
+  return { contratDates: contratDates, tous: tous, suit: suit, perimetre: perimetre, alpha: alpha, sendAccess: sendAccess, sendAccessByEmail: sendAccessByEmail, list: list, get: get, publicAgent: publicAgent, visibleTo: visibleTo, manageable: manageable, create: create, update: update, isPerson: isPerson, updateMany: updateMany, rotationParams: rotationParams, normRotation: normRotation, setPassword: setPassword, changeOwnPassword: changeOwnPassword, ensureAdmin: ensureAdmin };
 })();

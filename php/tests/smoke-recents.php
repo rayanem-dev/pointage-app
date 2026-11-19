@@ -49,6 +49,9 @@ if ($bk['ok']) {
 $ag = null; foreach (Agents::list() as $x) if ($x['role'] === 'agent' && $x['actif'] === '1' && ($x['type'] ?? '') !== 'vehicule') { $ag = $x; break; }
 if ($ag) {
     Rpc::call($ta, 'ficheRhSave', [$ag['id'], ['date_naissance' => '1984-03-04', 'lieu_naissance' => 'Alger', 'nss' => '840000000001']]);
+    $up = Rpc::call($ta, 'agentUpdate', [$ag['id'], ['contrat_debut' => '2026-01-05', 'contrat_fin' => '2027-03-31']]); verif($up['ok'] && $up['data']['contrat_fin'] === '2027-03-31', 'dates de contrat de l\'agent' . ($up['ok'] ? '' : ' : ' . $up['error']));
+    verif(!Rpc::call($ta, 'agentUpdate', [$ag['id'], ['contrat_debut' => '2027-05-01', 'contrat_fin' => '2027-03-31']])['ok'], 'fin de contrat avant le début refusée');
+    $dc = Rpc::call($ta, 'modeleDonnees', [['type' => 'titre_conge', 'agent_id' => $ag['id']]]); verif($dc['ok'] && $dc['data']['champs']['expiration'] === '2027-03-31', 'expiration reprise de la fiche agent');
     foreach (['certificat_travail', 'attestation_travail', 'titre_conge'] as $ty) {
         $md = Rpc::call($ta, 'modeleDonnees', [['type' => $ty, 'agent_id' => $ag['id']]]); verif($md['ok'] && $md['data']['type'] === $ty, "documents RH : données $ty" . ($md['ok'] ? '' : ' : ' . $md['error']));
         if (!$md['ok']) continue;

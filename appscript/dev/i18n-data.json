@@ -7763,5 +7763,55 @@
   "Dernier jour de congé (Au)",
   "Last day of leave (To)",
   "آخر يوم في العطلة (إلى)"
+ ],
+ [
+  "Total droit",
+  "Total entitlement",
+  "مجموع الحق"
+ ],
+ [
+  "Congé demandé",
+  "Leave requested",
+  "العطلة المطلوبة"
+ ],
+ [
+  "Reste",
+  "Remaining",
+  "المتبقي"
+ ],
+ [
+  "Date d’entrée",
+  "Start date at the company",
+  "تاريخ الدخول"
+ ],
+ [
+  "Début du contrat de l’agent",
+  "Agent's contract start",
+  "بداية عقد العون"
+ ],
+ [
+  "Fin du contrat de l’agent",
+  "Agent's contract end",
+  "نهاية عقد العون"
+ ],
+ [
+  "Reprise sur les documents RH (certificat, attestation).",
+  "Used on HR documents (certificate, attestation).",
+  "تُستعمل في وثائق الموارد البشرية (شهادة العمل، الشهادة)."
+ ],
+ [
+  "Vide = date du contrat de prestation.",
+  "Empty = date of the service contract.",
+  "فارغ = تاريخ عقد تقديم الخدمات."
+ ],
+ [
+  "Vide = fin du contrat de prestation. Reprise dans le titre de congé (expiration du contrat).",
+  "Empty = end of the service contract. Used on the leave form (contract expiry).",
+  "فارغ = نهاية عقد تقديم الخدمات. تُستعمل في سند العطلة (انتهاء العقد)."
+ ],
+ [
+  "La fin du contrat précède son début",
+  "The contract end is before its start",
+  "نهاية العقد قبل بدايته"
  ]
 ]

@@ -56,3 +56,7 @@ Aucune migration : l'installation existante est l'espace principal (tables sans 
 - `Sauvegarde.php` (miroir de `Sauvegarde.gs`) : `backupExport` / `backupImport` échangent un fichier `.json` de format `sijil-sauvegarde` (tables, pointage jour par jour, documents et logos au choix). Un fichier fait par une version se restaure dans l'autre.
 - Mots de passe : Apps Script → PHP, les comptes gardent leur mot de passe ; PHP → Apps Script, les mots de passe bcrypt ne sont pas lisibles : les comptes gardent leur mot de passe actuel (celui de l'administrateur qui restaure pour un compte inconnu).
 - `AgentsImport::exporter` (`agentsExport`) : classeur Excel de la liste des agents avec la fiche RH, relisible par l'import.
+
+## v3.53.0 — dates de contrat de l'agent
+Nouvelles colonnes `contrat_debut` et `contrat_fin` dans la table `agents` (préfixée `c_<code>_` pour chaque société) : sur une installation existante, passez pour chaque jeu de tables :
+`ALTER TABLE agents ADD COLUMN contrat_debut VARCHAR(190) NOT NULL, ADD COLUMN contrat_fin VARCHAR(190) NOT NULL;` (voir `schema.sql` pour le type exact des colonnes).

@@ -36,7 +36,7 @@ var Modeles = (function () {
     var a = agentDe(user, o.agent_id); var soc = societe(); var np = nomPrenom(a.nom);
     var f = Store.readTable('FichesRH').filter(function (x) { return x.agent_id === a.id; })[0] || {};
     var c = { numero: '', civilite: 'Monsieur', nom: np.nom, prenom: np.prenom, fonction: (a.fonction || '').toUpperCase(), ville: soc.ville, date_doc: Dates.today(), signataire: 'LA DIRECTION',
-      date_naissance: f.date_naissance || '', lieu_naissance: (f.lieu_naissance || '').toUpperCase(), nss: f.nss || '', date_debut: Dates.isDate(a.date_entree) ? a.date_entree : '', date_fin: '', qualite: 'Gérant' };
+      date_naissance: f.date_naissance || '', lieu_naissance: (f.lieu_naissance || '').toUpperCase(), nss: f.nss || '', date_debut: Dates.isDate(a.date_entree) ? a.date_entree : (a.contrat_debut || ''), date_fin: '', qualite: 'Gérant' };
     var manque = [];
     if (type !== 'titre_conge') { if (!c.date_naissance) manque.push('date de naissance'); if (!c.lieu_naissance) manque.push('lieu de naissance'); if (!c.nss) manque.push('n° de sécurité sociale'); if (!c.date_debut) manque.push("date d'entrée"); }
     if (type === 'titre_conge') {
@@ -47,8 +47,7 @@ var Modeles = (function () {
       c.reprise = c.date_fin ? Dates.addDays(c.date_fin, 1) : ''; c.jours = c.date_debut && c.date_fin ? String(Dates.diffDays(c.date_debut, c.date_fin) + 1) : (repos ? String(repos) : '');
       c.destination = ''; c.nature = 'Congé de récupération'; c.transport = 'Tous les moyens.';
       c.derniere_reprise = ''; c.jours_presence = ''; c.droit = ''; c.relicat = '';
-      var ct = Contrats.contrats().filter(function (x) { return x.numero === a.contrat; })[0];
-      c.expiration = ct ? Contrats.dateFin(ct.date_debut, ct.duree_mois) : '';
+      c.expiration = Agents.contratDates(a).fin;
     }
     var out = {}; CHAMPS[type].forEach(function (k) { out[k] = c[k] == null ? '' : c[k]; });
     return { type: type, titre: TYPES[type], agent: { id: a.id, nom: a.nom }, champs: out, societe: { nom: soc.nom, adresse: soc.adresse, employeur: soc.employeur, logo: !!soc.logo }, manque: manque };

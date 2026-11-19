@@ -9,6 +9,12 @@ final class Agents {
     /** Ni administrateur, ni compte de consultation, ni personnel administratif du prestataire (non pointé). */
     public static function isPerson(array $a): bool { return $a['role'] !== 'admin' && $a['role'] !== 'client' && $a['origine'] === ''; }
     /** Périmètre d'un responsable : « tous », « contrat » (agents de son contrat + rattachés), « rattaches », « libres » (sans contrat ni agent rattaché : les agents sans responsable). */
+    private static function dateOuVide($v): string { $s = trim((string)($v ?? '')); return Dates::isDate($s) ? $s : ''; }
+    /** Début et fin du contrat de l'agent : ses propres dates, sinon celles du contrat de prestation auquel il est affecté. */
+    public static function contratDates(?array $a): array {
+        $ct = null; if ($a && ($a['contrat'] ?? '') !== '') foreach (Contrats::contrats() as $c) if ($c['numero'] === $a['contrat']) $ct = $c;
+        return ['debut' => ($a['contrat_debut'] ?? '') ?: ($ct && Dates::isDate($ct['date_debut']) ? $ct['date_debut'] : ''), 'fin' => ($a['contrat_fin'] ?? '') ?: ($ct ? Contrats::dateFin($ct['date_debut'], $ct['duree_mois']) : '')];
+    }
     public static function perimetre(?array $u): string {
         if (!$u || $u['role'] !== 'chef') return '';
         if (($u['portee'] ?? '') === 'tous') return 'tous';
@@ -61,7 +67,7 @@ final class Agents {
             'contrat' => trim((string)($data['contrat'] ?? '')), 'email' => $email, 'role' => $role,
             'chef_id' => $isAdmin ? (string)($data['chef_id'] ?? '') : $user['id'], 'actif' => '1',
             'acces_setup' => $isAdmin && $role === 'chef' && !empty($data['acces_setup']) ? '1' : '0', 'acces_exports' => $isAdmin && $role === 'chef' && !empty($data['acces_exports']) ? '1' : '0', 'acces_rh' => $isAdmin && $role === 'chef' && !empty($data['acces_rh']) ? '1' : '0', 'portee' => $isAdmin && $role === 'chef' && in_array($data['portee'] ?? '', ['tous', 'equipe'], true) ? $data['portee'] : '',
-            'password_hash' => $cred['password_hash'], 'salt' => $cred['salt'], 'date_entree' => (string)($data['date_entree'] ?? ''), 'type' => $type, 'rotation' => $isVh ? '' : self::normRotation($data['rotation'] ?? ''),
+            'password_hash' => $cred['password_hash'], 'salt' => $cred['salt'], 'date_entree' => self::dateOuVide($data['date_entree'] ?? ''), 'contrat_debut' => self::dateOuVide($data['contrat_debut'] ?? ''), 'contrat_fin' => self::dateOuVide($data['contrat_fin'] ?? ''), 'type' => $type, 'rotation' => $isVh ? '' : self::normRotation($data['rotation'] ?? ''),
         ];
         Store::writeTable('Agents', array_merge($all, [$agent]));
         return ['agent' => self::publicAgent($agent), 'password' => $password];
@@ -93,7 +99,9 @@ final class Agents {
         if (!self::manageable($user, $a)) throw httpErr('Vous ne pouvez pas modifier cet agent', 'FORBIDDEN');
         $isAdmin = $user['role'] === 'admin';
         $before = ['contrat' => $a['contrat'], 'fonction' => $a['fonction'], 'actif' => $a['actif']];
-        foreach (['nom', 'fonction', 'affectation', 'contrat', 'date_entree'] as $k) if (array_key_exists($k, $data) && $data[$k] !== null) $a[$k] = trim((string)$data[$k]);
+        foreach (['nom', 'fonction', 'affectation', 'contrat'] as $k) if (array_key_exists($k, $data) && $data[$k] !== null) $a[$k] = trim((string)$data[$k]);
+        foreach (['date_entree', 'contrat_debut', 'contrat_fin'] as $k) if (array_key_exists($k, $data) && $data[$k] !== null) $a[$k] = self::dateOuVide($data[$k]);
+        if (($a['contrat_debut'] ?? '') && ($a['contrat_fin'] ?? '') && $a['contrat_fin'] < $a['contrat_debut']) throw httpErr('La fin du contrat précède son début');
         if (isset($data['email']) && $a['type'] !== 'vehicule') {
             $email = mb_strtolower(trim((string)$data['email']));
             if (!Format::validEmail($email)) throw httpErr('Email invalide');

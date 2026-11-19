@@ -30,7 +30,7 @@ final class Modeles {
         $a = self::agentDe($user, $o['agent_id'] ?? ''); $soc = self::societe(); $np = self::nomPrenom($a['nom']);
         $f = []; foreach (Store::readTable('FichesRH') as $x) if ($x['agent_id'] === $a['id']) $f = $x;
         $c = ['numero' => '', 'civilite' => 'Monsieur', 'nom' => $np['nom'], 'prenom' => $np['prenom'], 'fonction' => mb_strtoupper($a['fonction'] ?? ''), 'ville' => $soc['ville'], 'date_doc' => Dates::today(), 'signataire' => 'LA DIRECTION',
-            'date_naissance' => $f['date_naissance'] ?? '', 'lieu_naissance' => mb_strtoupper($f['lieu_naissance'] ?? ''), 'nss' => $f['nss'] ?? '', 'date_debut' => Dates::isDate($a['date_entree'] ?? '') ? $a['date_entree'] : '', 'date_fin' => '', 'qualite' => 'Gérant'];
+            'date_naissance' => $f['date_naissance'] ?? '', 'lieu_naissance' => mb_strtoupper($f['lieu_naissance'] ?? ''), 'nss' => $f['nss'] ?? '', 'date_debut' => Dates::isDate($a['date_entree'] ?? '') ? $a['date_entree'] : ($a['contrat_debut'] ?? ''), 'date_fin' => '', 'qualite' => 'Gérant'];
         $manque = [];
         if ($type !== 'titre_conge') { if (!$c['date_naissance']) $manque[] = 'date de naissance'; if (!$c['lieu_naissance']) $manque[] = 'lieu de naissance'; if (!$c['nss']) $manque[] = 'n° de sécurité sociale'; if (!$c['date_debut']) $manque[] = "date d'entrée"; }
         else {
@@ -40,8 +40,7 @@ final class Modeles {
             if ($c['date_debut'] && !$c['date_fin'] && $repos) $c['date_fin'] = Dates::addDays($c['date_debut'], $repos - 1);
             $c['reprise'] = $c['date_fin'] ? Dates::addDays($c['date_fin'], 1) : ''; $c['jours'] = $c['date_debut'] && $c['date_fin'] ? (string)(Dates::diffDays($c['date_debut'], $c['date_fin']) + 1) : ($repos ? (string)$repos : '');
             $c['destination'] = ''; $c['nature'] = 'Congé de récupération'; $c['transport'] = 'Tous les moyens.'; $c['derniere_reprise'] = ''; $c['jours_presence'] = ''; $c['droit'] = ''; $c['relicat'] = '';
-            $ct = null; foreach (Contrats::contrats() as $x) if ($x['numero'] === ($a['contrat'] ?? '')) $ct = $x;
-            $c['expiration'] = $ct ? Contrats::dateFin($ct['date_debut'], $ct['duree_mois']) : '';
+            $c['expiration'] = Agents::contratDates($a)['fin'];
         }
         $out = []; foreach (self::CHAMPS[$type] as $k) $out[$k] = $c[$k] ?? '';
         return ['type' => $type, 'titre' => self::TYPES[$type], 'agent' => ['id' => $a['id'], 'nom' => $a['nom']], 'champs' => $out, 'societe' => ['nom' => $soc['nom'], 'adresse' => $soc['adresse'], 'employeur' => $soc['employeur'], 'logo' => $soc['logo'] !== ''], 'manque' => $manque];
