@@ -14,7 +14,6 @@ final class Rpc {
     private static function filtrerType(array $list, bool $personnesSeules): array { return array_values(array_filter($list, fn($x) => !$personnesSeules || $x['type'] !== 'vehicule')); }
 
     /** Fonction de la version Apps Script pas encore portée en PHP. */
-    private static function nonPorte() { throw httpErr("L'établissement des documents RH n'est pas encore disponible dans cette version (PHP)"); }
     public static function handlers(): array {
         static $H = null; if ($H) return $H;
         $S = self::STAFF; $W = self::WORKERS; $V = self::VIEWERS; $A = ['admin'];
@@ -178,9 +177,9 @@ final class Rpc {
             'vider' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => Setup::vider($a[0] ?? '', $a[1] ?? '')],
             'pointageExport' => ['roles' => $A, 'fn' => fn($u, $a) => Archive::exportXlsx($u, $a[0] ?? [])],
             // Documents RH préremplis : la mise en page PDF n'existe pas encore dans la version PHP (voir PORT.md)
-            'modeleDonnees' => ['roles' => $S, 'fn' => fn($u, $a) => self::nonPorte()],
-            'modeleApercu' => ['roles' => $S, 'fn' => fn($u, $a) => self::nonPorte()],
-            'modeleGenerer' => ['roles' => $S, 'write' => true, 'fn' => fn($u, $a) => self::nonPorte()],
+            'modeleDonnees' => ['roles' => $S, 'fn' => fn($u, $a) => Modeles::donnees($u, $a[0] ?? [])],
+            'modeleApercu' => ['roles' => $S, 'fn' => fn($u, $a) => Modeles::html($u, $a[0] ?? [])],
+            'modeleGenerer' => ['roles' => $S, 'write' => true, 'fn' => fn($u, $a) => Modeles::generer($u, $a[0] ?? [])],
             // ----- console de l'éditeur : sociétés, licences (plusieurs sociétés dans la même base) -----
             'clients' => ['roles' => $A, 'fn' => fn($u) => Tenants::clients($u)],
             'clientCreate' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => Tenants::create($u, $a[0] ?? [])],

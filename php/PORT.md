@@ -45,7 +45,7 @@ Nouvelle table (fiche RH confidentielle des agents) : sur une installation exist
 ## v3.50.0 — documents RH préremplis
 
 - Nouvelle colonne `acces_rh` dans la table `Agents` : `ALTER TABLE` à passer sur une installation existante (voir `schema.sql`).
-- Non porté : `Modeles.gs` (certificat de travail, attestation de travail, titre de congé en PDF). La version Apps Script convertit une page HTML en PDF par un service Google ; la version PHP n'a pas d'équivalent. Les appels `modele*` renvoient un message clair. À faire : mise en page avec le générateur PDF de `SheetPdf.php` ou une bibliothèque HTML → PDF.
+- Porté en 3.52.1 : `Modeles.php` (données, aperçu HTML identique) et `ModelePdf.php` (PDF fabriqué par le serveur, police Helvetica, accents français, logo du prestataire) ; l'aperçu HTML et le PDF peuvent différer légèrement de typographie (Times côté Apps Script).
 
 
 ## Plusieurs sociétés dans la même base

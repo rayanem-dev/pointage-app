@@ -4,13 +4,13 @@ final class SheetPdf {
     private const W = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
     private const WB = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
 
-    private static function enc(string $s): string { $r = @mb_convert_encoding($s, 'Windows-1252', 'UTF-8'); return $r === false ? $s : $r; }
-    private static function width(string $s, float $size, bool $bold): float {
+    public static function enc(string $s): string { $r = @mb_convert_encoding($s, 'Windows-1252', 'UTF-8'); return $r === false ? $s : $r; }
+    public static function width(string $s, float $size, bool $bold): float {
         $t = $bold ? self::WB : self::W; $w = 0;
         foreach (preg_split('//u', Format::stripAccents($s), -1, PREG_SPLIT_NO_EMPTY) as $ch) { $o = ord($ch[0]); $w += ($o >= 32 && $o <= 126 && strlen($ch) === 1) ? $t[$o - 32] : 556; }
         return $w * $size / 1000;
     }
-    private static function wrap(string $text, float $maxW, float $size, bool $bold): array {
+    public static function wrap(string $text, float $maxW, float $size, bool $bold): array {
         $lines = [];
         foreach (explode("\n", $text) as $para) {
             $cur = '';
@@ -22,7 +22,7 @@ final class SheetPdf {
         }
         return $lines;
     }
-    private static function esc(string $s): string { return str_replace(['\\', '(', ')', "\r"], ['\\\\', '\\(', '\\)', ''], $s); }
+    public static function esc(string $s): string { return str_replace(['\\', '(', ')', "\r"], ['\\\\', '\\(', '\\)', ''], $s); }
     private static function color(?string $hex): string { $h = ltrim((string)$hex, '#'); if (strlen($h) !== 6) return '0 0 0'; return round(hexdec(substr($h, 0, 2)) / 255, 3) . ' ' . round(hexdec(substr($h, 2, 2)) / 255, 3) . ' ' . round(hexdec(substr($h, 4, 2)) / 255, 3); }
 
     public static function build(Sheet $sh): string {

@@ -20,6 +20,7 @@ L'interface (`public/app.html`) est **générée à partir de la version Apps Sc
 | Export / import d'un pointage Excel avec ses dépendances, lecture du bordereau (Excel, CSV, PDF/image si OCR) | ✅ |
 | Remarques du client, nouveautés, charte, aide, 3 langues, mode sombre | ✅ |
 | Sauvegarde / restauration (fichiers JSON dans `data/backups`), remise à zéro | ✅ |
+| Documents RH (certificat, attestation, titre de congé) en PDF | ✅ |
 | Sauvegarde complète en **fichier** téléchargeable / restaurable (même format que la version Apps Script, documents et logos au choix), export Excel des agents | ✅ |
 | Plusieurs sociétés dans la même base (un jeu de tables par société), code entreprise à la connexion, console de l'éditeur (créer / suspendre / supprimer une société, licences, accès support), licence : consultation seule 30 jours puis blocage | ✅ |
 | Démonstration publique, demandes d'essai | ❌ |
@@ -59,7 +60,7 @@ Le dépôt contient `.github/workflows/deploy-php.yml` : GitHub envoie lui-même
 
 L'envoi ne supprime rien et ne touche jamais `config.php` ni le contenu de `data/`. Le FTP chiffré (FTPS) est exigé ; si l'hébergeur ne le propose pas, créez la variable `FTP_SECURE = 0` (le mot de passe circule alors en clair).
 
-Vérification après les ajouts récents : `SIJIL_CONFIG=… php tests/smoke-recents.php` (tableau de bord, import d'agents, fiche RH, périmètre), sur la base de test remplie par `tests/parity.sh`.
+Vérification après les ajouts récents : `SIJIL_CONFIG=… php tests/smoke-recents.php` (tableau de bord, import d'agents, fiche RH, périmètre, documents RH en PDF, sauvegarde en fichier), sur la base de test remplie par `tests/parity.sh`.
 
 ## Mettre à jour depuis la version Apps Script
 

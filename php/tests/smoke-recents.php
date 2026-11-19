@@ -45,5 +45,19 @@ if ($bk['ok']) {
     verif($ri['ok'] && count(Agents::list()) === $nbAgents && count(Store::readTable('Documents')) === $nbDoc, 'restauration depuis le fichier' . ($ri['ok'] ? '' : ' : ' . $ri['error']));
     verif(Rpc::call($ta, 'tableauBord', [])['ok'], 'application utilisable après restauration');
 }
-$md = Rpc::call($ta, 'modeleDonnees', [['type' => 'titre_conge']]); verif(!$md['ok'] && strpos($md['error'], 'pas encore disponible') !== false, 'documents RH : message clair');
+// Documents RH : données, aperçu, PDF rangé dans l'espace de l'agent, droits
+$ag = null; foreach (Agents::list() as $x) if ($x['role'] === 'agent' && $x['actif'] === '1' && ($x['type'] ?? '') !== 'vehicule') { $ag = $x; break; }
+if ($ag) {
+    Rpc::call($ta, 'ficheRhSave', [$ag['id'], ['date_naissance' => '1984-03-04', 'lieu_naissance' => 'Alger', 'nss' => '840000000001']]);
+    foreach (['certificat_travail', 'attestation_travail', 'titre_conge'] as $ty) {
+        $md = Rpc::call($ta, 'modeleDonnees', [['type' => $ty, 'agent_id' => $ag['id']]]); verif($md['ok'] && $md['data']['type'] === $ty, "documents RH : données $ty" . ($md['ok'] ? '' : ' : ' . $md['error']));
+        if (!$md['ok']) continue;
+        $ch = $md['data']['champs']; $ch['date_debut'] = ($ch['date_debut'] ?? '') ?: '2025-01-10'; $ch['date_fin'] = ($ch['date_fin'] ?? '') ?: '2026-09-30'; $ch['ville'] = ($ch['ville'] ?? '') ?: 'Alger';
+        $ap = Rpc::call($ta, 'modeleApercu', [['type' => $ty, 'agent_id' => $ag['id'], 'champs' => $ch]]); verif($ap['ok'] && strpos($ap['data']['html'], '<h1>') !== false, "documents RH : aperçu $ty" . ($ap['ok'] ? '' : ' : ' . $ap['error']));
+        $ge = Rpc::call($ta, 'modeleGenerer', [['type' => $ty, 'agent_id' => $ag['id'], 'champs' => $ch]]); verif($ge['ok'], "documents RH : PDF $ty" . ($ge['ok'] ? '' : ' : ' . $ge['error']));
+        if ($ge['ok']) { $d = Rpc::call($ta, 'documentDownload', [$ge['data']['document']['id']]); verif($d['ok'] && substr(base64_decode($d['data']['base64']), 0, 5) === '%PDF-', "documents RH : $ty est un PDF rangé"); if ($d['ok']) file_put_contents(sys_get_temp_dir() . "/modele_$ty.pdf", base64_decode($d['data']['base64'])); }
+    }
+    verif(!Rpc::call($tcx, 'modeleDonnees', [['type' => 'titre_conge', 'agent_id' => $ag['id']]])['ok'], 'documents RH : refusé au responsable sans droit');
+    verif(!Rpc::call($ta, 'modeleGenerer', [['type' => 'titre_conge', 'agent_id' => $ag['id'], 'champs' => ['nom' => 'X']]])['ok'], 'documents RH : champs incomplets refusés');
+}
 echo "modules récents : $ok vérifications réussies, $ko échec(s)\n"; exit($ko ? 1 : 0);

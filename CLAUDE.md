@@ -36,7 +36,7 @@ Positionnement à reprendre partout : « Gestion du temps de travail qui prend e
 - `appscript/Modeles.gs` : `modeleDonnees` (champs proposés), `modeleApercu` (HTML) et `modeleGenerer` (HTML → PDF par `Blob.getAs`, puis `Documents.upload` : le PDF est nommé et rangé comme un dépôt). Types : `certificat_travail`, `attestation_travail`, `titre_conge`. Un nouveau modèle = une entrée dans `TYPES` et `CHAMPS`, sa mise en page dans `page()`, ses libellés dans `MODELE_LIB` (App.html).
 - Droit : administrateur, ou responsable d'équipe avec la case `acces_rh` (colonne de `Agents`, accordée par l'administrateur), pour les agents qu'il voit. Les données de la fiche RH ne sortent que par là.
 - Les modèles viennent de documents réels de clients : ne jamais mettre ces documents ni leurs données dans le dépôt, les tests ou les captures.
-- Non porté en PHP (pas de conversion HTML → PDF) : voir `php/PORT.md`.
+- Porté en PHP (`php/src/Modeles.php` + `ModelePdf.php`, PDF dessiné sans bibliothèque) : toute modification de mise en page ou de champs se reporte dans les trois (`Modeles.gs`, `Modeles.php`, `ModelePdf.php`) ; `php tests/smoke-recents.php` génère les trois PDF dans le dossier temporaire pour contrôle visuel (`pdftoppm`).
 
 ## Démonstration (essai public) et parcours de test
 
