@@ -5,7 +5,7 @@
 # ou automatique à chaque modification des fichiers du site sur main.
 #
 # SECRETS du dépôt : FTP_HOST (ex. ftps2.fi.cloudlogin.co), FTP_USER, FTP_PASSWORD
-# VARIABLE du dépôt (facultative) : SITE_DIR = dossier de destination sur le serveur (défaut : jawladev.com/sijil/)
+# VARIABLE du dépôt (facultative) : SITE_DIR = dossier de destination sur le serveur (défaut : www/sijil/, le dossier publié du domaine)
 name: Déployer le site Sijil (FTPS)
 
 on:
@@ -53,4 +53,4 @@ jobs:
           username: ${{ secrets.FTP_USER }}
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./_site/
-          server-dir: ${{ vars.SITE_DIR || 'jawladev.com/sijil/' }}
+          server-dir: ${{ vars.SITE_DIR || 'www/sijil/' }}
