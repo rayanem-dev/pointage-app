@@ -1,6 +1,7 @@
 # Sijil (PHP / MySQL) : Apache
 DirectoryIndex index.php
 Options -Indexes
+AddType application/manifest+json .webmanifest
 <FilesMatch "\.(sql|md|json)$">
   Require all denied
 </FilesMatch>

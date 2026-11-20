@@ -69,6 +69,8 @@ jobs:
           cp php/schema.sql php/cron.php php/config.sample.php out/app/
           cp php/data/.htaccess out/app/data/.htaccess
           cp php/public/.htaccess php/public/_boot.php php/public/api.php php/public/app.html php/public/index.php out/public/
+          # installation sur l'écran d'accueil (PWA) : manifeste, service worker, bande « Installer », icônes
+          cp php/public/manifest.webmanifest php/public/sw.js php/public/pwa-install.js php/public/*.png out/public/
           [ "$AVEC_INSTALL" = "true" ] && cp php/public/install.php out/public/ || true
           printf '%s' "${SERVER_APP_PATH%/}" > out/public/base.txt
           # le dossier privé ne doit jamais être servi, même s'il se retrouve par erreur sous le site
