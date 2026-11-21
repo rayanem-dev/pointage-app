@@ -20,5 +20,5 @@ $pwa = '<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color
      . '<link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes">'
      . '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sijil">';
 $html = str_replace('</head>', $pwa . '</head>', $html);
-$html = str_replace('</body>', '<script src="pwa-install.js"></script></body>', $html);
+$html = str_replace('</body>', '<script src="pwa-install.js"></script><script src="essai.js"></script></body>', $html);
 echo $html;

@@ -24,7 +24,7 @@ L'interface (`public/app.html`) est **générée à partir de la version Apps Sc
 | Sauvegarde complète en **fichier** téléchargeable / restaurable (même format que la version Apps Script, documents et logos au choix), export Excel des agents | ✅ |
 | Plusieurs sociétés dans la même base (un jeu de tables par société), code entreprise à la connexion, console de l'éditeur (créer / suspendre / supprimer une société, licences, accès support), licence : consultation seule 30 jours puis blocage | ✅ |
 | Installation sur l'écran d'accueil (bande « Installer Sijil », HTTPS requis) | ✅ |
-| Démonstration publique, demandes d'essai | ❌ |
+| Démonstration publique (entreprise DEMO), demandes d'essai et console Prospects | ✅ |
 
 ## Installation (hébergement mutualisé, cPanel)
 

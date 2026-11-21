@@ -38,7 +38,7 @@ final class Sauvegarde {
     private static function lire(array $o): array {
         if ((string)($o['confirm'] ?? '') !== 'RESTAURER') throw httpErr('Confirmation incorrecte : tapez RESTAURER');
         if (empty($o['base64'])) throw httpErr('Fichier manquant');
-        $bytes = base64_decode((string)$o['base64'], true); if ($bytes === false || $bytes === '') throw httpErr('Fichier vide');
+        $bytes = base64_decode((string)$o['base64'], true); if ($bytes === false || $bytes === '') throw httpErr('Fichier vide'); Demo::checkUpload(strlen($bytes));
         if (strlen($bytes) > self::MAX_FICHIER) throw httpErr('Fichier trop volumineux (40 Mo maximum)');
         $j = json_decode($bytes, true);
         if (!is_array($j)) throw httpErr("Ce fichier n'est pas une sauvegarde de Sijil (JSON illisible)");

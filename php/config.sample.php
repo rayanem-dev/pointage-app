@@ -5,9 +5,14 @@ return [
     'timezone' => 'Africa/Algiers',
     'app_url' => 'https://votre-domaine.dz/sijil/',   // adresse publique de l'application (liens des e-mails)
     'mail_from' => 'noreply@votre-domaine.dz',         // expéditeur des e-mails (doit appartenir à votre domaine)
+    // Envoi des e-mails (mot de passe oublié, accès des nouveaux clients, demandes d'essai…).
+    // Sans la clé 'smtp', Sijil utilise la fonction mail() du serveur : simple, mais les messages peuvent être perdus ou classés en indésirables.
+    // Recommandé : créez une boîte e-mail dans votre hébergement (ex. noreply@votre-domaine.dz) et renseignez-la ici (retirez les // du début).
+    // 'smtp' => ['host' => 'mail.votre-domaine.dz', 'port' => 465, 'secure' => 'ssl', 'user' => 'noreply@votre-domaine.dz', 'pass' => 'mot-de-passe-de-la-boite'],
+    //   secure : 'ssl' avec le port 465, ou 'tls' avec le port 587 ; 'mail_from' ci-dessus doit être cette même adresse.
     'data_dir' => __DIR__ . '/data',                   // documents et sauvegardes : de préférence HORS du dossier public
     'ocr' => true,                                     // lecture du contenu des documents (nécessite pdftotext / tesseract sur le serveur)
-    'editeur' => ['nom' => 'JawlaDev', 'email' => '', 'tel' => ''],
+    'editeur' => ['nom' => 'JawlaDev', 'email' => '', 'tel' => ''],   // email : reçoit les demandes d'essai ; réponse (Reply-To) des messages envoyés aux clients
     'debug' => false,                                  // true : affiche le détail des erreurs internes
     'cron_key' => 'changez-moi',                       // clé pour lancer cron.php depuis une URL (si votre hébergeur ne permet que cela)
 ];

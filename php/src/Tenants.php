@@ -18,6 +18,10 @@ final class Tenants {
     private static function sauver(array $rows): void { Store::withPrefixe('', fn() => Store::writeTable('Clients', array_values($rows))); self::oublier(); }
     private static function trouver(string $code): ?array { foreach (self::liste() as $c) if ($c['code'] === $code) return $c; return null; }
     public static function multi(): bool { return count(self::liste()) > 0; }
+    /** Société de l'annuaire d'après son code, ou null. */
+    public static function find($code): ?array { return self::trouver(self::norm($code)); }
+    /** Exécute fn dans l'espace d'une société (ses tables, son code), puis revient à l'espace courant. */
+    public static function dans($code, callable $fn) { $c = self::trouver(self::norm($code)); if (!$c) throw httpErr('Société introuvable'); return self::chez($c, $fn); }
     public static function codeActuel(): string { if (self::$code !== '' && self::$code !== 'ADMIN') return self::$code; foreach (self::liste() as $r) if ($r['classeur_id'] === '') return $r['code']; return ''; }
     public static function code(): string { return self::$code; }
     /** Espace principal sans code (session ouverte avant l'annuaire). */

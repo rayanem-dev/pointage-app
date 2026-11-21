@@ -195,7 +195,7 @@ final class Bordereau {
     /** @return array{rows: array, text: string} */
     private static function readFile(array $o): array {
         $name = (string)($o['nom'] ?? 'bordereau'); $ext = preg_match('/\.([a-z0-9]+)$/i', $name, $m) ? strtolower($m[1]) : '';
-        $bytes = base64_decode((string)($o['base64'] ?? ''), true);
+        $bytes = base64_decode((string)($o['base64'] ?? ''), true); Demo::checkUpload(strlen((string)$bytes));
         if ($bytes === false || $bytes === '') throw httpErr('Fichier vide');
         if (strlen($bytes) > CFG()['MAX_UPLOAD_BYTES']) throw httpErr('Fichier trop volumineux (10 Mo maximum)');
         if ($ext === 'csv' || $ext === 'txt') { $text = mb_convert_encoding($bytes, 'UTF-8', 'UTF-8, Windows-1252'); $sep = strpos($text, ';') !== false ? ';' : (strpos($text, "\t") !== false ? "\t" : ','); return ['rows' => array_map(fn($l) => explode($sep, $l), preg_split('/\r?\n/', $text)), 'text' => $text]; }

@@ -17,6 +17,8 @@ final class Auth {
         if (!$password || mb_strlen((string)$password) < 6) throw httpErr('Mot de passe : 6 caractères minimum');
         return ['salt' => 'bcrypt', 'password_hash' => password_hash((string)$password, PASSWORD_DEFAULT)];
     }
+    /** Mot de passe sans contrôle de longueur : réservé aux comptes publics de la démonstration. */
+    public static function rawCredentials($password): array { return ['salt' => 'bcrypt', 'password_hash' => password_hash((string)$password, PASSWORD_DEFAULT)]; }
     /** Accepte les mots de passe créés ici (bcrypt) et ceux importés d'Apps Script (sel + SHA-256 répété). */
     public static function check(?array $agent, $password): bool {
         if (!$agent || ($agent['password_hash'] ?? '') === '') return false;
@@ -62,13 +64,15 @@ final class Auth {
     // ----- Connexion -----
     public static function login($email, $password, $code = '', $remember = false): array {
         $email = mb_strtolower(trim((string)$email));
+        $demo = Demo::resolveLogin($email, $code); if ($demo) { $email = $demo['email']; $code = $demo['code']; } // « demo » ouvre l'entreprise de démonstration
         if ($email === '') throw httpErr('Email ou mot de passe incorrect');
         $tenant = Tenants::use($code); // société du client (ou société unique sans annuaire)
         $key = 'L_' . $tenant['code'] . '_' . $email; $tries = (int)(Cache::get($key) ?? 0);
-        if ($tries >= 8) throw httpErr('Trop de tentatives, réessayez dans 15 minutes');
+        $publique = $tenant['code'] === Demo::CODE; // mot de passe public : pas de blocage (il serait facile de bloquer la démonstration pour tous)
+        if ($tries >= 8 && !$publique) throw httpErr('Trop de tentatives, réessayez dans 15 minutes');
         $agent = null;
         foreach (Agents::list() as $a) if (mb_strtolower($a['email']) === $email && $a['actif'] === '1') { $agent = $a; break; }
-        if (!self::check($agent, $password)) { Cache::put($key, (string)($tries + 1), 900); throw httpErr('Email ou mot de passe incorrect'); }
+        if (!self::check($agent, $password)) { if (!$publique) Cache::put($key, (string)($tries + 1), 900); throw httpErr('Email ou mot de passe incorrect'); }
         Cache::remove($key);
         $token = self::newToken();
         Cache::put(self::skey($token), $tenant['code'] . '|' . $agent['id'], CFG()['SESSION_SECONDS']);

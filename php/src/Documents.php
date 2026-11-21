@@ -220,7 +220,7 @@ final class Documents {
     private static function mimeOf($ext): string { return self::MIME_OK[strtolower((string)$ext)] ?? 'application/octet-stream'; }
     private static function readBytes(array $data): string {
         if (empty($data['base64']) || empty($data['nom'])) throw httpErr('Fichier manquant');
-        $b = base64_decode((string)$data['base64'], true);
+        $b = base64_decode((string)$data['base64'], true); Demo::checkUpload(strlen((string)$b));
         if ($b === false) throw httpErr('Fichier manquant');
         if (strlen($b) > CFG()['MAX_UPLOAD_BYTES']) throw httpErr('Fichier trop volumineux (10 Mo maximum)');
         return $b;

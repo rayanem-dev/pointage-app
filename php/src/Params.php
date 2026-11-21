@@ -71,7 +71,7 @@ final class Params {
         if (empty($o['base64'])) throw httpErr('Fichier manquant');
         $mime = (string)($o['mime'] ?? '');
         if (!in_array($mime, ['image/png', 'image/jpeg', 'image/gif'], true)) throw httpErr('Format non pris en charge (PNG, JPG ou GIF)');
-        $bytes = base64_decode((string)$o['base64'], true);
+        $bytes = base64_decode((string)$o['base64'], true); Demo::checkUpload(strlen((string)$bytes));
         if ($bytes === false) throw httpErr('Fichier manquant');
         if (strlen($bytes) > self::LOGO_MAX) throw httpErr('Logo trop volumineux (1,5 Mo maximum)');
         $hex = bin2hex(substr($bytes, 0, 4));

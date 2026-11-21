@@ -40,7 +40,7 @@ final class AgentsImport {
     }
     private static function lire(array $o): array {
         $name = (string)($o['nom'] ?? 'agents'); $ext = preg_match('/\.([a-z0-9]+)$/i', $name, $m) ? strtolower($m[1]) : '';
-        $bytes = base64_decode((string)($o['base64'] ?? ''), true);
+        $bytes = base64_decode((string)($o['base64'] ?? ''), true); Demo::checkUpload(strlen((string)$bytes));
         if ($bytes === false || $bytes === '') throw httpErr('Fichier vide');
         if (strlen($bytes) > CFG()['MAX_UPLOAD_BYTES']) throw httpErr('Fichier trop volumineux (10 Mo maximum)');
         if ($ext === 'csv') {

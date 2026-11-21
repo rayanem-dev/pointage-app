@@ -8,6 +8,7 @@ if (PHP_SAPI !== 'cli' && !hash_equals((string)conf('cron_key', ''), (string)($_
 try {
     // chaque société active (l'espace principal sans annuaire, ou toutes les sociétés de l'annuaire) : pointage automatique et nettoyage des dépôts
     $faits = Tenants::pourChaque(function ($code) { $f = Auto::run(); Documents::purgerAnciens(); return $f; });
+    Store::setPrefix(''); try { Demo::tick(); } catch (Throwable $e) { error_log('Démonstration (remise à zéro) : ' . $e->getMessage()); }
     Store::setPrefix(''); Cache::purge();
     echo json_encode(['ok' => true, 'pointage_auto' => count($faits) === 1 && isset($faits['']) ? $faits[''] : $faits]) . "\n";
 } catch (Throwable $e) { error_log('cron : ' . $e->getMessage()); http_response_code(500); echo json_encode(['ok' => false, 'error' => $e->getMessage()]) . "\n"; }
