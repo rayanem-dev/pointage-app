@@ -45,6 +45,7 @@ fs.mkdirSync(OUT, { recursive: true });
 
   // ---------- administrateur ----------
   { const s = await session('admin@demo.local', 'admin1234', { h: 1000 }); const { p, go } = s;
+    await p.waitForTimeout(1200); await shot(p, '05-tableau-de-bord.png', { fullPage: true });
     await go('Pointer');
     await p.locator('select').first().selectOption({ label: 'SAMIR HAMLAOUI — Technicien électricien' }).catch(() => {}); await p.waitForTimeout(500);
     await shot(p, '10-pointer.png');

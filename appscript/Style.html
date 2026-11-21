@@ -192,3 +192,16 @@ select.langsel { width: auto; padding: 3px 6px; font-size: .8rem; }
 .demohint button { margin-top: 4px; }
 .licbar { padding: 8px 14px; background: var(--warn-bg); color: var(--warn-fg); text-align: center; font-size: .9rem; } .licbar.err { background: var(--err-bg); color: var(--err-fg); }
 </style>
+
+<style>
+/* Tableau de bord : anneaux, tendance lissée, faits marquants */
+.tb-hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 28px; align-items: start; }
+.tb-hero h3 { margin: 0 0 6px; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+.hero-col { text-align: center; } .hero-col .tb-leg { justify-content: center; margin-top: 6px; }
+.donut { width: 156px; height: 156px; display: block; margin: 0 auto; } .donut .dn-big { font-size: 30px; font-weight: 600; fill: var(--ink); } .donut .dn-small { font-size: 8.5px; fill: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.hero-chiffres { display: flex; justify-content: center; gap: 14px; margin: 6px 0 0; font-size: .85rem; color: var(--muted); } .hero-chiffres b { color: var(--ink); font-size: 1.05rem; } .hero-chiffres .m-T { border-bottom: 2px solid var(--c-T); } .hero-chiffres .m-R { border-bottom: 2px solid var(--c-R); } .hero-chiffres .m-ABS { border-bottom: 2px solid var(--c-ABS); }
+.hero-faits { display: grid; gap: 10px; align-content: center; } .fait { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 12px; background: var(--head); color: var(--ink); text-decoration: none; } a.fait:hover { background: var(--head2); }
+.fait b { font-size: 1.7rem; font-weight: 600; min-width: 2.2ch; line-height: 1; } .fait span { display: grid; font-size: .88rem; } .fait.f-alerte b { color: var(--neg); } .fait.f-ok b { color: var(--pos); } .fait.f-abs b { color: var(--c-ABS); }
+.tb-area { width: 100%; height: auto; display: block; } .tb-area text { font-size: 9.5px; fill: var(--muted); } .tb-area text.now { fill: var(--ink); font-weight: 700; }
+.tb-bar { height: 10px; border-radius: 5px; }
+</style>

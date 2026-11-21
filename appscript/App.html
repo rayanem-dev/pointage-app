@@ -558,21 +558,67 @@ function DashboardPage() {
   function kpi(val, label, cls, sous) { return h('div', { class: 'card tb-kpi ' + (cls || '') }, h('b', null, String(val)), tr(label), sous ? h('small', { class: 'muted', style: 'display:block' }, sous) : null); }
   function kpiLien(path, val, label, cls, sous) { return lien(path, { cls: cls, kids: [h('b', null, String(val)), tr(label), sous ? h('small', { class: 'muted', style: 'display:block' }, sous) : null] }); }
   function barre(c, total) { return h('div', { class: 'tb-bar', role: 'img', 'aria-label': ['T', 'R', 'ABS', 'vide'].map(function (k) { return tr(LIB[k]) + ' : ' + c[k]; }).join(', ') }, ['T', 'R', 'ABS', 'vide'].map(function (k) { return c[k] ? h('span', { style: 'width:' + (c[k] / total * 100) + '%;background:' + COUL[k], title: tr(LIB[k]) + ' : ' + c[k] }) : null; })); }
+  function svg(str) { var t = document.createElement('div'); t.innerHTML = str; return t.firstChild; }
+  // Anneau : répartition T / R / ABS / non pointés, chiffre au centre
+  function donut(c, total, big, small, label) {
+    var R = 54, C = 2 * Math.PI * R, off = 0, segs = '';
+    ['T', 'R', 'ABS', 'vide'].forEach(function (k) {
+      if (!c[k] || !total) return;
+      var len = c[k] / total * C, vis = Math.max(0, len - (c[k] < total ? 3 : 0));
+      segs += '<circle cx="70" cy="70" r="' + R + '" fill="none" stroke="' + COUL[k] + '" stroke-width="13" stroke-linecap="butt" stroke-dasharray="' + vis.toFixed(2) + ' ' + (C - vis).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '"><title>' + tr(LIB[k]) + ' : ' + c[k] + '</title></circle>';
+      off += len;
+    });
+    return svg('<svg viewBox="0 0 140 140" class="donut" role="img" aria-label="' + label + '"><circle cx="70" cy="70" r="' + R + '" fill="none" stroke="var(--line)" stroke-width="13" opacity=".4"/><g transform="rotate(-90 70 70)">' + segs + '</g><text x="70" y="72" text-anchor="middle" class="dn-big">' + big + '</text><text x="70" y="90" text-anchor="middle" class="dn-small">' + small + '</text></svg>');
+  }
+  // Courbe lissée (Catmull-Rom → Bézier)
+  function lisse(pts) {
+    var d = 'M' + pts[0][0].toFixed(1) + ',' + pts[0][1].toFixed(1);
+    for (var i = 0; i < pts.length - 1; i += 1) {
+      var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      var lo = Math.min(p1[1], p2[1]), hi = Math.max(p1[1], p2[1]), cl = function (y) { return Math.max(lo, Math.min(hi, y)); }; // pas de bosse au-delà des valeurs réelles
+      d += ' C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ',' + cl(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' ' + (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ',' + cl(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + ' ' + p2[0].toFixed(1) + ',' + p2[1].toFixed(1);
+    }
+    return d;
+  }
+  // Tendance : aires empilées lissées (en poste / repos / absents) sur 14 jours, grille légère, point sur aujourd'hui
+  function tendanceSvg(tend, today, max) {
+    var lastT = tend[tend.length - 1]; if (tend.length > 3 && lastT.date === today && lastT.T + lastT.R + lastT.ABS === 0) tend = tend.slice(0, -1);
+    var W = 900, H = 210, L = 30, Rr = 14, T0 = 14, B = 28, n = tend.length, base = H - B, hh = base - T0;
+    var X = function (i) { return L + i * (W - L - Rr) / (n - 1); }, Y = function (v) { return base - v / max * hh; };
+    var cum = function (f) { return tend.map(function (t, i) { return [X(i), Y(f(t))]; }); };
+    var layers = [['ABS', cum(function (t) { return t.T + t.R + t.ABS; })], ['R', cum(function (t) { return t.T + t.R; })], ['T', cum(function (t) { return t.T; })]];
+    var out = '<defs>' + ['T', 'R', 'ABS'].map(function (k) { return '<linearGradient id="g' + k + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + COUL[k] + '" stop-opacity=".95"/><stop offset="1" stop-color="' + COUL[k] + '" stop-opacity=".55"/></linearGradient>'; }).join('') + '</defs>';
+    [0, .5, 1].forEach(function (f) { var y = base - f * hh; out += '<line x1="' + L + '" x2="' + (W - Rr) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)" stroke-dasharray="' + (f ? '3 4' : '0') + '"/><text x="' + (L - 6) + '" y="' + (y + 3) + '" text-anchor="end">' + Math.round(f * max) + '</text>'; });
+    layers.forEach(function (ly) { var pts = ly[1]; out += '<path d="' + lisse(pts) + ' L' + pts[n - 1][0].toFixed(1) + ',' + base + ' L' + pts[0][0].toFixed(1) + ',' + base + ' Z" fill="url(#g' + ly[0] + ')"/>'; });
+    layers.forEach(function (ly) { out += '<path d="' + lisse(ly[1]) + '" fill="none" stroke="' + COUL[ly[0]] + '" stroke-width="1.6"/>'; });
+    tend.forEach(function (t, i) {
+      var dd = t.date.slice(8, 10) + '/' + t.date.slice(5, 7);
+      if (i % 2 === (n - 1) % 2) out += '<text x="' + X(i) + '" y="' + (H - 9) + '" text-anchor="middle"' + (t.date === today ? ' class="now"' : '') + '>' + dd + '</text>';
+      out += '<rect x="' + (X(i) - (W - L - Rr) / (n - 1) / 2) + '" y="' + T0 + '" width="' + ((W - L - Rr) / (n - 1)) + '" height="' + hh + '" fill="transparent"><title>' + frDate(t.date) + ' — ' + ['T', 'R', 'ABS', 'vide'].map(function (k) { return tr(LIB[k]) + ' : ' + t[k]; }).join(' · ') + '</title></rect>';
+    });
+    var last = layers[2][1][n - 1]; out += '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="4" fill="var(--card)" stroke="' + COUL.T + '" stroke-width="2.4"/>';
+    return svg('<svg viewBox="0 0 ' + W + ' ' + H + '" class="tb-area" role="img" aria-label="' + tr('Présence des 14 derniers jours') + '">' + out + '</svg>');
+  }
   function legende() { return h('div', { class: 'tb-leg' }, ['T', 'R', 'ABS', 'vide'].map(function (k) { return h('span', null, h('i', { style: 'background:' + COUL[k] }), tr(LIB[k])); })); }
   function vue(d) {
     var staff = d.role !== 'client'; var j = d.jour; var np = d.effectif.personnes; var out = [];
     out.push(h('section', { class: 'card' }, h('h2', null, tr('Tableau de bord') + ' — ' + frDate(d.today)),
       h('p', { class: 'muted' }, d.role === 'admin' ? 'Toute l’entreprise, aujourd’hui.' : d.role === 'client' ? 'Le personnel et le matériel mis à votre disposition, aujourd’hui.' : 'Votre équipe, aujourd’hui.')));
-    // 1. aujourd'hui
+    // 1. aujourd'hui et ce mois-ci : deux anneaux, et l'essentiel à surveiller
     var prevu = j.vide ? (j.prevuT || j.prevuR ? tr('prévus') + ' : ' + j.prevuT + ' T · ' + j.prevuR + ' R' : '') : '';
-    out.push(h('div', { class: 'stats' }, kpi(j.T, 'En poste', 'k-T', np ? Math.round(j.T / np * 100) + ' % ' + tr('de l’effectif') : ''), kpi(j.R, 'En repos', 'k-R'), kpi(j.ABS, 'Absents', 'k-ABS'),
-      staff ? kpiLien('/pointer', j.vide, 'Non pointés aujourd’hui', j.vide ? 'k-alerte' : 'k-ok', prevu || (j.vide ? '' : tr('tout le monde est pointé'))) : kpi(j.vide, 'Non pointés aujourd’hui', j.vide ? 'k-alerte' : 'k-ok', prevu),
-      d.effectif.vehicules ? kpi(d.vehicules.T + ' / ' + d.effectif.vehicules, 'Matériel en service', 'k-T') : null));
-    if (d.mois) out.push(h('section', { class: 'card tb-mois' }, h('h3', null, tr('Ce mois-ci') + ' — ' + d.mois.label),
-      h('div', { class: 'mois-ligne' }, [['T', 'Jours en poste (T)', d.mois.T], ['R', 'Jours de repos (CR)', d.mois.R], ['ABS', 'Jours d’absence (ABS)', d.mois.ABS], ['taux', 'Présence', d.mois.taux + ' %']].map(function (k) {
-        return h('div', { class: 'mois-item m-' + k[0] }, h('small', null, tr(k[1])), h('b', null, String(k[2])));
-      })), d.mois.vehT ? h('p', { class: 'muted' }, tr('Matériel') + ' : ' + d.mois.vehT + ' ' + tr('jours en service')) : null));
-    if (np) out.push(h('section', { class: 'card' }, h('h3', null, tr('Répartition du personnel') + ' (' + np + ')'), barre(j, np), legende()));
+    var fait = function (val, label, cls, href, sous) {
+      var kids = [h('b', null, String(val)), h('span', null, tr(label), sous ? h('small', { class: 'muted' }, sous) : null)];
+      return href ? h('a', { class: 'fait ' + (cls || ''), href: '#' + href, onclick: navClick(href) }, kids) : h('div', { class: 'fait ' + (cls || '') }, kids);
+    };
+    var mo = d.mois; var mTot = mo ? mo.T + mo.R + mo.ABS : 0;
+    out.push(h('section', { class: 'card tb-hero' },
+      h('div', { class: 'hero-col' }, h('h3', null, tr('Aujourd’hui')), np ? donut(j, np, j.T, tr('en poste') + (np ? ' · ' + Math.round(j.T / np * 100) + ' %' : ''), tr('Répartition du personnel')) : h('p', { class: 'muted' }, '—'), legende()),
+      mo ? h('div', { class: 'hero-col' }, h('h3', null, tr('Ce mois-ci') + ' — ' + mo.label), mTot ? donut({ T: mo.T, R: mo.R, ABS: mo.ABS, vide: 0 }, mTot, mo.taux + ' %', tr('Présence'), tr('Ce mois-ci')) : h('p', { class: 'muted' }, '—'),
+        h('p', { class: 'hero-chiffres' }, h('span', { class: 'm-T' }, 'T ', h('b', null, mo.T)), h('span', { class: 'm-R' }, 'CR ', h('b', null, mo.R)), h('span', { class: 'm-ABS' }, 'ABS ', h('b', null, mo.ABS)))) : null,
+      h('div', { class: 'hero-faits' },
+        staff ? fait(j.vide, 'Non pointés aujourd’hui', j.vide ? 'f-alerte' : 'f-ok', '/pointer', prevu || (j.vide ? '' : tr('tout le monde est pointé'))) : fait(j.vide, 'Non pointés aujourd’hui', j.vide ? 'f-alerte' : 'f-ok', null, prevu),
+        fait(j.ABS, 'Absents', j.ABS ? 'f-abs' : '', null),
+        d.effectif.vehicules ? fait(d.vehicules.T + ' / ' + d.effectif.vehicules, 'Matériel en service', 'f-ok', null, mo && mo.vehT ? mo.vehT + ' ' + tr('jours en service') : '') : null)));
     // 2. à traiter
     if (staff) {
       var dm = d.demandes;
@@ -580,13 +626,9 @@ function DashboardPage() {
         kpiLien('/demandes', dm.en_cours, 'Demandes à traiter', dm.en_cours ? 'k-alerte' : 'k-ok'), kpiLien('/demandes', dm.direction, 'Demandes chez la direction', ''), kpiLien('/demandes', dm.a_cloturer, 'Demandes à clôturer', dm.a_cloturer ? 'k-alerte' : 'k-ok'),
         kpiLien('/documents', d.depots, 'Documents à vérifier avant envoi', d.depots ? 'k-alerte' : 'k-ok'), kpiLien('/groupe', d.remarques, 'Remarques sans réponse', d.remarques ? 'k-alerte' : 'k-ok'))));
     }
-    // 3. tendance 14 jours
-    var max = Math.max.apply(null, d.tendance.map(function (t) { return t.T + t.R + t.ABS + t.vide; }).concat([1]));
-    out.push(h('section', { class: 'card' }, h('h3', null, 'Présence des 14 derniers jours'),
-      h('div', { class: 'tb-chart', role: 'img', 'aria-label': tr('Présence des 14 derniers jours') }, d.tendance.map(function (t) {
-        return h('div', { class: 'tb-col', title: frDate(t.date) + ' — ' + ['T', 'R', 'ABS', 'vide'].map(function (k) { return tr(LIB[k]) + ' : ' + t[k]; }).join(' · ') }, ['vide', 'ABS', 'R', 'T'].map(function (k) { return t[k] ? h('span', { style: 'height:' + (t[k] / max * 100) + '%;background:' + COUL[k] }) : null; }));
-      })),
-      h('div', { class: 'tb-axe' }, d.tendance.map(function (t) { return h('small', { class: t.date === d.today ? 'now' : '' }, t.date.slice(8, 10) + '/' + t.date.slice(5, 7)); })), legende()));
+    // 3. tendance 14 jours : aires empilées lissées
+    var max = Math.max.apply(null, d.tendance.map(function (t) { return t.T + t.R + t.ABS; }).concat([1]));
+    out.push(h('section', { class: 'card' }, h('h3', null, 'Présence des 14 derniers jours'), tendanceSvg(d.tendance, d.today, max), legende()));
     // 4. par fonction
     if (d.fonctions.length) out.push(h('section', { class: 'card' }, h('h3', null, 'Aujourd’hui, par fonction'), h('div', { class: 'gridwrap' }, h('table', { class: 'table' },
       h('thead', null, h('tr', null, ['Fonction', 'En poste', 'En repos', 'Absents', 'Non pointés', 'Répartition'].map(function (t) { return h('th', null, t); }))),
