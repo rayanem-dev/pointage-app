@@ -1,6 +1,6 @@
 # Suivre la version Apps Script (guide de mise à jour)
 
-**Dernière version portée : 3.37.0** — commit Apps Script de référence : `d83632ce1ba47e64209baeb314664e58fb9d80f2`
+**Dernière version portée : 3.53.2** — commit Apps Script de référence : `ffe72c57a36018177d0b8ef7947fcdcb47f37252`
 
 ## 1. Régénérer ce qui se déduit tout seul
 ```
@@ -11,8 +11,8 @@ Nouvelles colonnes : relancer `install.php` ne suffit pas (il ne modifie pas les
 
 ## 2. Voir ce qui a changé côté serveur
 ```
-git diff --stat d83632ce1ba47e64209baeb314664e58fb9d80f2 -- appscript/*.gs
-git diff d83632ce1ba47e64209baeb314664e58fb9d80f2 -- appscript/Demandes.gs        # par module
+git diff --stat ffe72c57a36018177d0b8ef7947fcdcb47f37252 -- appscript/*.gs
+git diff ffe72c57a36018177d0b8ef7947fcdcb47f37252 -- appscript/Demandes.gs        # par module
 ```
 Correspondance des modules :
 
