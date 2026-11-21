@@ -64,7 +64,7 @@ final class DocData {
         $pointesOf = function ($f, $k) use (&$gridMemo, $agents) { if (!isset($gridMemo[$k])) $gridMemo[$k] = Pointage::grid($k, $agents, false); return self::sumT($gridMemo[$k]['rows'], [Format::norm($f['designation']), Format::norm($f['libelle'])]); };
         $qty = function ($f, $k) use ($override, $base, $pointesOf) {
             $o = $override($f, $k); if ($o) return (float)$o['qte_mois'];
-            if ($base) return (float)$pointesOf($f, $k);
+            if ($base || ($f['nature'] ?? '') === 'demande') return (float)$pointesOf($f, $k); // « à la demande » : seuls les jours réellement pointés sont comptés
             $p = Dates::parseKey($k); return (float)$f['positions'] * Dates::daysInMonth($p['y'], $p['m']);
         };
         $d = Dates::monthDiff($ref, $key);
@@ -82,7 +82,7 @@ final class DocData {
             $mois = $qty($f, $key);
             $pointes = self::sumT($g['rows'], [Format::norm($f['designation']), Format::norm($f['libelle'])]);
             $montant = $mois * (float)$f['prix_unitaire']; $total += $montant;
-            $lines[] = ['n' => $i + 1, 'designation' => $f['designation'], 'nature' => $f['nature'] === 'vehicule' ? 'vehicule' : 'personne', 'positions' => Format::num($f['positions']), 'unite' => 'Jour', 'delai' => Format::num($f['delai']), 'contrat' => Format::num((float)$f['positions'] * (float)$f['delai']),
+            $lines[] = ['n' => $i + 1, 'designation' => $f['designation'], 'nature' => in_array($f['nature'], ['vehicule', 'demande'], true) ? $f['nature'] : 'personne', 'positions' => Format::num($f['positions']), 'unite' => 'Jour', 'delai' => Format::num($f['delai']), 'contrat' => Format::num((float)$f['positions'] * (float)$f['delai']),
                 'precedente' => Format::num($prev), 'mois' => Format::num($mois), 'cumulee' => Format::num($prev + $mois), 'prix_unitaire' => Format::num($f['prix_unitaire']), 'montant' => Format::num($montant), 'pointes' => $pointes, 'auto' => !$override($f, $key)];
         }
         return ['key' => $key, 'numero' => $refN + $d, 'contrat' => $contrat, 'rep_prestataire' => self::repPrestataire($contrat), 'params' => $params, 'lines' => $lines, 'debut' => $key . '-01', 'fin' => Dates::monthEnd($key), 'totalHT' => Format::num($total), 'statut' => 'brouillon', 'verrouille' => false, 'precedent_valide' => (bool)$pv];

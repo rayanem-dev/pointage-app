@@ -75,7 +75,7 @@ const slug = (s) => s.replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 50);
     await go('Pointage global'); await p.locator('td.cell, tbody td').nth(60).click().catch(() => {}); await wait(600);
     await clickBtn('Excel'); await wait(1500); await clickBtn('PDF'); await wait(1500); await sansErreurVisible();
   });
-  await step('Agents : liste, personnel et matériel, formulaire de création', async () => { await go('Paramètres'); await tab('Agents'); await voir(/Personnel et véhicules/); await voir(/VH/); await shot('03-agents'); });
+  await step('Agents : liste, personnel et matériel, formulaire de création', async () => { await go('Paramètres'); await tab('Moyens humains et matériels'); await voir(/Personnel et véhicules/); await voir(/VH/); await shot('03-agents'); });
   await step('Agents : créer une personne (sans e-mail réel envoyé)', async () => {
     await p.locator('input').nth(0); const f = p.locator('form').first();
     await f.getByLabel(/Nom et prénom/i).fill('TEST DEMO PERSONNE').catch(async () => { await f.locator('input[type=text]').first().fill('TEST DEMO PERSONNE'); });

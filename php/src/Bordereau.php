@@ -161,7 +161,7 @@ final class Bordereau {
             $posOk = is_finite($positions) && $positions > 0;
             $coherent = !($posOk && $d > 0 && $r['prix_unitaire'] > 0 && $r['montant'] > 0) || abs($positions * $d * $r['prix_unitaire'] - $r['montant']) <= max(1, $r['montant'] * 0.01);
             $nan = fn($x) => is_nan($x);
-            return ['designation' => $r['designation'], 'libelle' => $r['designation'], 'nature' => preg_match(self::VH, self::noAcc($r['designation'])) ? 'vehicule' : 'personne', 'unite' => $r['unite'] ?: 'Jour', 'positions' => $posOk ? Format::num(round($positions * 100) / 100) : 1, 'delai' => $d ? Format::num($d) : '',
+            return ['designation' => $r['designation'], 'libelle' => $r['designation'], 'nature' => preg_match(self::VH, self::noAcc($r['designation'])) ? 'vehicule' : (preg_match('~\ba la demande\b|\bsur demande\b~', self::noAcc($r['designation'])) ? 'demande' : 'personne'), 'unite' => $r['unite'] ?: 'Jour', 'positions' => $posOk ? Format::num(round($positions * 100) / 100) : 1, 'delai' => $d ? Format::num($d) : '',
                 'quantite_contrat' => $posOk && $d ? Format::num($positions * $d) : '', 'prix_unitaire' => $nan($r['prix_unitaire']) ? 0 : Format::num($r['prix_unitaire']), 'montant' => $nan($r['montant']) ? '' : Format::num($r['montant']),
                 'fiable' => (bool)($r['prix_unitaire'] > 0 && $posOk && fmod($positions, 1) == 0.0 && $coherent && ($r['mapped'] || $r['montant'] > 0) && empty($r['incertaine']))];
         }, $lines);

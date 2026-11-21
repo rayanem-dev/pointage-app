@@ -35,6 +35,7 @@ var Bordereau = (function () {
     return '';
   }
   // Désignations de véhicules / engins (comptés en « Quantité » et pointés comme du personnel).
+  var DEM = /\ba la demande\b|\bsur demande\b/; // poste à la demande (ex. topographe) : une personne, hors rotation
   var VH = /vehicule|\bvh\b|pick.?up|4 ?x ?4|camion|voiture|engin|minibus|\bbus\b|ambulance|fourgon|camionnette|\bmoto|tracteur|grue/;
   var SKIP = /^(total|montant total|sous.?total|arret|tva|ttc|t\.v\.a|net a payer|somme|fait a|lu et)/;
 
@@ -222,7 +223,7 @@ var Bordereau = (function () {
       var posOk = isFinite(positions) && positions > 0;
       var coherent = !(posOk && d > 0 && r.prix_unitaire > 0 && r.montant > 0) || Math.abs(positions * d * r.prix_unitaire - r.montant) <= Math.max(1, r.montant * 0.01);
       return {
-        designation: r.designation, libelle: r.designation, nature: VH.test(noAcc(r.designation)) ? 'vehicule' : 'personne', unite: r.unite || 'Jour', positions: posOk ? Math.round(positions * 100) / 100 : 1, delai: d || '',
+        designation: r.designation, libelle: r.designation, nature: VH.test(noAcc(r.designation)) ? 'vehicule' : DEM.test(noAcc(r.designation)) ? 'demande' : 'personne', unite: r.unite || 'Jour', positions: posOk ? Math.round(positions * 100) / 100 : 1, delai: d || '',
         quantite_contrat: posOk && d ? positions * d : '', prix_unitaire: isNaN(r.prix_unitaire) ? 0 : r.prix_unitaire, montant: isNaN(r.montant) ? '' : r.montant,
         fiable: !!(r.prix_unitaire > 0 && posOk && positions % 1 === 0 && coherent && (r.mapped || r.montant > 0) && !r.incertaine)
       };

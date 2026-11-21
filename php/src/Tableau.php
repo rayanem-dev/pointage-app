@@ -3,7 +3,7 @@
 final class Tableau {
     private static function compter(array $rows, int $i): array {
         $c = ['T' => 0, 'R' => 0, 'ABS' => 0, 'vide' => 0, 'prevuT' => 0, 'prevuR' => 0];
-        foreach ($rows as $r) { $d = $r['days'][$i] ?? []; $s = $d['statut'] ?? ''; if (in_array($s, ['T', 'R', 'ABS'], true)) $c[$s]++; else { $c['vide']++; if (($d['prevu'] ?? '') === 'T') $c['prevuT']++; if (($d['prevu'] ?? '') === 'R') $c['prevuR']++; } }
+        foreach ($rows as $r) { $d = $r['days'][$i] ?? []; $s = $d['statut'] ?? ''; if (in_array($s, ['T', 'R', 'ABS'], true)) $c[$s]++; elseif (empty($r['demande'])) { $c['vide']++; if (($d['prevu'] ?? '') === 'T') $c['prevuT']++; if (($d['prevu'] ?? '') === 'R') $c['prevuR']++; } }
         return $c;
     }
     public static function get(array $u): array {
@@ -31,6 +31,9 @@ final class Tableau {
                 'besoin' => array_sum(array_map(fn($f) => (float)$f['besoin'], $c['fonctions'])), 'affectes' => array_sum(array_map(fn($f) => $f['affectes'], $c['fonctions']))];
         }
         $out = ['role' => $u['role'], 'today' => $today, 'label' => $g['label'], 'effectif' => ['personnes' => count($pers), 'vehicules' => count($vh)], 'jour' => $cp, 'vehicules' => ['T' => $cv['T'], 'autres' => count($vh) - $cv['T']], 'fonctions' => array_values($parF), 'tendance' => $tendance, 'contrats' => $contrats, 'rotation' => $eff['rotation']];
+        // statistiques du mois en cours (jours pointés, personnel) et jours de matériel en service
+        $mT = $mR = $mA = $mV = 0; foreach ($pers as $r) { $mT += (int)$r['mois']['T']; $mR += (int)$r['mois']['R']; $mA += (int)$r['mois']['ABS']; } foreach ($vh as $r) $mV += (int)$r['mois']['T'];
+        $out['mois'] = ['label' => $g['label'], 'T' => $mT, 'R' => $mR, 'ABS' => $mA, 'taux' => $mT + $mR + $mA ? (int)round($mT / ($mT + $mR + $mA) * 100) : 0, 'vehT' => $mV];
         if ($u['role'] === 'admin' || $u['role'] === 'chef') {
             $L = Demandes::lister($u)['toHandle'];
             $out['demandes'] = ['en_cours' => count(array_filter($L, fn($d) => $d['statut'] === 'en_attente' || ($d['statut'] === 'acceptee' && $d['envoi_id'] === ''))), 'direction' => count(array_filter($L, fn($d) => $d['statut'] === 'envoyee')), 'a_cloturer' => count(array_filter($L, fn($d) => !empty($d['a_cloturer'])))];

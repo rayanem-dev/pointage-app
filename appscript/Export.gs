@@ -36,7 +36,7 @@ var Export = (function () {
     try { sheet.insertImage(DriveApp.getFileById(fileId).getBlob(), col, row); } catch (e) { Logger.log('Logo ignoré : ' + e.message); }
   }
   // Un classeur neuf n'a que 26 colonnes × 1000 lignes : on agrandit avant de régler les largeurs
-  // (sinon Google répond « Ces colonnes sont hors limites » — la fiche de pointage en utilise 37).
+  // (sinon Google répond « Ces colonnes sont hors limites » — la fiche de pointage en utilise 41).
   function ensureGrid(sheet, rows, cols) {
     var mc = sheet.getMaxColumns(); if (mc < cols) sheet.insertColumnsAfter(mc, cols - mc);
     var mr = sheet.getMaxRows(); if (mr < rows) sheet.insertRowsAfter(mr, rows - mr);
@@ -47,17 +47,17 @@ var Export = (function () {
   function buildFiche(sheet, d) {
     var p = d.params;
     var c = { T: p.couleur_T, R: p.couleur_R, ABS: p.couleur_ABS, T_prevu: p.couleur_T_prevu, R_prevu: p.couleur_R_prevu };
-    var w = [190, 150]; for (var i = 0; i < 31; i += 1) w.push(26); w.push(10, 42, 42, 42);
+    var w = [190, 150]; for (var i = 0; i < 31; i += 1) w.push(26); w.push(10, 42, 42, 42, 42, 42, 42, 46);
     widths(sheet, w);
     (p.client_entete || '').split('\n').filter(Boolean).forEach(function (l, k) { put(sheet, 1 + k, 1, l, { size: 9 }); });
     logo(sheet, p.logo_client_id, 1, 6); logo(sheet, p.logo_prestataire_id, 1, 31);
     merged(sheet, 2, 8, 2, 19, 'FICHE DE POINTAGE', { bold: true, italic: true, size: 22, align: 'center' });
     merged(sheet, 5, 27, 1, 11, 'Mois de : ' + d.label, { size: 13, align: 'right' });
-    merged(sheet, 7, 1, 1, 37, d.titre, { size: 13, align: 'center' });
+    merged(sheet, 7, 1, 1, 41, d.titre, { size: 13, align: 'center' });
     var H = 9;
-    var head = ['Nom Et Prenom', '']; for (i = 1; i <= 31; i += 1) head.push(i); head = head.concat(['', 'T', 'CR', 'ABS']);
-    var hr = sheet.getRange(H, 1, 1, 37); hr.setValues([head]); style(hr, { border: true, align: 'center' }); sheet.getRange(H, 1).setHorizontalAlignment('left').setFontWeight('bold');
-    var pr = sheet.getRange(H + 1, 1, 1, 37); pr.setValues([['PERSONNEL', 'FONCTION'].concat(new Array(35).fill(''))]); style(pr, { border: true, bg: '#8EA9DB' });
+    var head = ['Nom Et Prenom', '']; for (i = 1; i <= 31; i += 1) head.push(i); head = head.concat(['', 'T', 'CR', 'ABS', 'ΣT', 'ΣCR', 'ΣABS', 'Solde']); // T, CR, ABS = jours du mois ; Σ = cumul depuis le début ; Solde = cumul T − CR
+    var hr = sheet.getRange(H, 1, 1, 41); hr.setValues([head]); style(hr, { border: true, align: 'center' }); sheet.getRange(H, 1).setHorizontalAlignment('left').setFontWeight('bold');
+    var pr = sheet.getRange(H + 1, 1, 1, 41); pr.setValues([['PERSONNEL', 'FONCTION'].concat(new Array(39).fill(''))]); style(pr, { border: true, bg: '#8EA9DB' });
     var n = d.rows.length;
     if (n) {
       var vals = []; var bgs = [];
@@ -70,17 +70,21 @@ var Export = (function () {
         }
         row.push('');
         // Valeurs numériques (pas de formule : dépend de la langue du classeur et compterait les jours « prévus »).
-        row.push(r.mois.T, r.mois.R, r.mois.ABS);
-        bg.push('#ffffff', '#ffffff', '#ffffff', '#ffffff');
+        row.push(r.mois.T, r.mois.R, r.mois.ABS, r.cumul.T, r.cumul.R, r.cumul.ABS, r.cumul.reliquat);
+        bg.push('#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff');
         vals.push(row); bgs.push(bg);
       });
-      var body = sheet.getRange(H + 2, 1, n, 37);
+      var body = sheet.getRange(H + 2, 1, n, 41);
       body.setValues(vals); body.setBackgrounds(bgs);
       style(body, { border: true });
       sheet.getRange(H + 2, 3, n, 31).setHorizontalAlignment('center');
-      sheet.getRange(H + 2, 35, n, 3).setHorizontalAlignment('center');
+      sheet.getRange(H + 2, 35, n, 7).setHorizontalAlignment('center');
+      // Ligne de total : somme des jours T, CR, ABS et du solde de toutes les lignes
+      var tot = [0, 0, 0, 0, 0, 0, 0]; d.rows.forEach(function (r) { tot[0] += r.mois.T; tot[1] += r.mois.R; tot[2] += r.mois.ABS; tot[3] += r.cumul.T; tot[4] += r.cumul.R; tot[5] += r.cumul.ABS; tot[6] += r.cumul.reliquat; });
+      var tr_ = sheet.getRange(H + 2 + n, 1, 1, 41); tr_.setValues([['TOTAL'].concat(new Array(33).fill(''), tot)]);
+      style(tr_, { border: true, bold: true, bg: '#E8EDF3' }); sheet.getRange(H + 2 + n, 35, 1, 7).setHorizontalAlignment('center');
     }
-    var last = H + 2 + n + 1;
+    var last = H + 2 + n + 2;
     put(sheet, last, 3, 'T', { bg: c.T, border: true, align: 'center' });
     put(sheet, last, 4, 'CR', { bg: c.R, border: true, align: 'center' });
     put(sheet, last, 5, 'ABS', { bg: c.ABS, border: true, align: 'center', color: '#ffffff' });
@@ -163,7 +167,7 @@ var Export = (function () {
         var sheet = i === 0 ? tmp.getSheets()[0] : tmp.insertSheet();
         sheet.setName(data.parts ? String(d.key) : baseName.slice(0, 90));
         sheet.setHiddenGridlines(true);
-        ensureGrid(sheet, 60 + (d.rows ? d.rows.length : 0) + (d.lines ? d.lines.length : 0), 40);
+        ensureGrid(sheet, 60 + (d.rows ? d.rows.length : 0) + (d.lines ? d.lines.length : 0), 42);
         BUILDERS[doc](sheet, d);
       });
       SpreadsheetApp.flush();

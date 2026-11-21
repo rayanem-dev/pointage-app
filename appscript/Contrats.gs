@@ -91,7 +91,7 @@ var Contrats = (function () {
       var nums = keys.map(function (k) { return f[k] === '' || f[k] == null ? 0 : Number(f[k]); });
       if (nums.some(function (n) { return !isFinite(n) || n < 0; })) throw httpErr_('Valeurs numériques invalides pour « ' + f.designation + ' »');
       if (!String(f.designation || '').trim() || !String(f.contrat || '').trim()) throw httpErr_('Contrat et désignation obligatoires');
-      return { contrat: f.contrat, designation: String(f.designation).trim(), libelle: String(f.libelle || '').trim(), positions: nums[0], delai: nums[1], prix_unitaire: nums[2], qte_precedente_ref: nums[3], nature: f.nature === 'vehicule' ? 'vehicule' : 'personne' };
+      return { contrat: f.contrat, designation: String(f.designation).trim(), libelle: String(f.libelle || '').trim(), positions: nums[0], delai: nums[1], prix_unitaire: nums[2], qte_precedente_ref: nums[3], nature: f.nature === 'vehicule' || f.nature === 'demande' ? f.nature : 'personne' };
     });
     Store.writeTable('Fonctions', clean);
     return clean;
@@ -110,9 +110,13 @@ var Contrats = (function () {
   function besoin(positions, params, nature) {
     var nT = Number(params.jours_travail); var nR = Number(params.jours_repos);
     if (nature === 'vehicule') return Number(positions);
+    if (nature === 'demande') return Number(positions); // « à la demande » (ex. topographe) : une seule personne par poste, hors rotation : jamais comptée en double
     return nT > 0 ? Math.ceil(Number(positions) * (nT + nR) / nT - 1e-9) : Number(positions);
   }
-  function natureOf(f) { return f.nature === 'vehicule' ? 'vehicule' : 'personne'; }
+  function natureOf(f) { return f.nature === 'vehicule' ? 'vehicule' : f.nature === 'demande' ? 'demande' : 'personne'; }
+  function baseOf(nat) { return nat === 'vehicule' ? 'vehicule' : 'personne'; } // type d'agent qui occupe la ligne (« à la demande » = une personne)
+  // Fonctions « à la demande » : clés contrat|fonction (désignation ou libellé normalisés), pour savoir qu'un agent n'est pas en rotation.
+  function demandeKeys() { var k = {}; fonctions().forEach(function (f) { if (f.nature === 'demande') { k[f.contrat + '|' + Format.norm(f.designation)] = true; if (f.libelle) k[f.contrat + '|' + Format.norm(f.libelle)] = true; } }); return k; }
   function typeOf(a) { return a.type === 'vehicule' ? 'vehicule' : 'personne'; }
   function sameFonction(f, label) { var n = Format.norm(label); return n && (Format.norm(f.libelle) === n || Format.norm(f.designation) === n); }
   function activeStaff(agents) { return agents.filter(function (a) { return a.actif === '1' && Agents.isPerson(a); }); }
@@ -127,7 +131,7 @@ var Contrats = (function () {
           numero: c.numero, client: c.client,
           fonctions: funcs.filter(function (f) { return f.contrat === c.numero; }).map(function (f) {
             var nat = natureOf(f);
-            return { libelle: f.libelle || f.designation, designation: f.designation, nature: nat, positions: Number(f.positions), besoin: besoin(f.positions, params, nat), affectes: staff.filter(function (a) { return a.contrat === c.numero && typeOf(a) === nat && sameFonction(f, a.fonction); }).length };
+            return { libelle: f.libelle || f.designation, designation: f.designation, nature: nat, positions: Number(f.positions), besoin: besoin(f.positions, params, nat), affectes: staff.filter(function (a) { return a.contrat === c.numero && typeOf(a) === baseOf(nat) && sameFonction(f, a.fonction); }).length };
           })
         };
       })
@@ -142,7 +146,7 @@ var Contrats = (function () {
     var type = typeOf(a);
     var all = fonctions().filter(function (f) { return f.contrat === a.contrat; });
     if (!all.length) return a.fonction; // contrat sans fonctions définies : pas de contrainte
-    var funcs = all.filter(function (f) { return natureOf(f) === type; });
+    var funcs = all.filter(function (f) { return baseOf(natureOf(f)) === type; });
     var what = type === 'vehicule' ? 'véhicule' : 'fonction';
     if (!funcs.length) throw httpErr_('Le contrat ' + a.contrat + ' ne prévoit aucun ' + (type === 'vehicule' ? 'véhicule' : 'poste de personnel') + '.');
     var f = funcs.filter(function (x) { return sameFonction(x, a.fonction); })[0];
@@ -150,7 +154,7 @@ var Contrats = (function () {
     if (!f) throw httpErr_(a.fonction ? (type === 'vehicule' ? 'Véhicule' : 'Fonction') + ' « ' + a.fonction + ' » non prévu' + (type === 'vehicule' ? '' : 'e') + ' au contrat ' + a.contrat + '. Prévus au contrat : ' + liste + '.' : 'Choisissez ' + (type === 'vehicule' ? 'un véhicule' : 'une fonction') + ' prévu' + (type === 'vehicule' ? '' : 'e') + ' au contrat ' + a.contrat + ' (' + liste + ').');
     var params = Params.get();
     if (params.contrat_strict === '1' && Number(f.positions) > 0) {
-      var cap = besoin(f.positions, params, type);
+      var cap = besoin(f.positions, params, natureOf(f));
       var deja = activeStaff(pool || Agents.list()).filter(function (x) { return x.id !== excludeId && x.contrat === a.contrat && typeOf(x) === type && sameFonction(f, x.fonction); }).length;
       if (deja + 1 > cap) throw httpErr_('Effectif complet pour « ' + (f.libelle || f.designation) + ' » : ' + (type === 'vehicule' ? f.positions + ' véhicule(s) au contrat (déjà ' + deja + ')' : f.positions + ' poste(s) au contrat = ' + cap + ' personne(s) en rotation ' + params.jours_travail + '/' + params.jours_repos + ' (déjà ' + deja + ')') + '. Désactivez-en un ou assouplissez la règle dans Setup.');
     }
@@ -188,7 +192,7 @@ var Contrats = (function () {
       var total = 0;
       var lignes = funcs.filter(function (f) { return f.contrat === c.numero; }).map(function (f) {
         var nat = natureOf(f); var b = besoin(f.positions, params, nat);
-        var membres = staff.filter(function (a) { return a.contrat === c.numero && typeOf(a) === nat && sameFonction(f, a.fonction); }).map(function (a) { return { id: a.id, nom: a.nom }; });
+        var membres = staff.filter(function (a) { return a.contrat === c.numero && typeOf(a) === baseOf(nat) && sameFonction(f, a.fonction); }).map(function (a) { return { id: a.id, nom: a.nom }; });
         var qteContrat = Number(f.positions) * Number(f.delai);
         var lastLine = lastLines.filter(function (l) { return l.designation === f.designation; })[0];
         var facture = lastLine ? Number(lastLine.cumulee) : Number(f.qte_precedente_ref || 0);
@@ -207,5 +211,5 @@ var Contrats = (function () {
       return out;
     });
   }
-  return { info: info, dateFin: dateFin, ensureClientAccounts: ensureClientAccounts, ensurePrestataireAccounts: ensurePrestataireAccounts, synthese: synthese, effectifs: effectifs, checkAffectation: checkAffectation, besoin: besoin, contrats: contrats, fonctions: fonctions, saveContrats: saveContrats, saveFonctions: saveFonctions, saveOverride: saveOverride };
+  return { info: info, dateFin: dateFin, ensureClientAccounts: ensureClientAccounts, ensurePrestataireAccounts: ensurePrestataireAccounts, synthese: synthese, effectifs: effectifs, demandeKeys: demandeKeys, checkAffectation: checkAffectation, besoin: besoin, contrats: contrats, fonctions: fonctions, saveContrats: saveContrats, saveFonctions: saveFonctions, saveOverride: saveOverride };
 })();

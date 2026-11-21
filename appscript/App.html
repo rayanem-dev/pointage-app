@@ -39,6 +39,15 @@ var monthLabel = function (k) { return MOIS[+k.slice(5, 7) - 1] + ' ' + k.slice(
 var frDate = function (s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : ''; };
 var frDateTime = function (s) { return s ? new Date(s).toLocaleString(LOCALE_I18N[LANG], { dateStyle: 'short', timeStyle: 'short' }) : ''; };
 var signed = function (n) { return n > 0 ? '+' + n : String(n); };
+// Ligne « Total » au pied d'une grille de pointage : somme des jours T, CR, ABS et du solde de toutes les lignes affichées.
+function totalRow(pairs, nbJours, cumul) {
+  var t = { T: 0, R: 0, ABS: 0, S: 0, cT: 0, cR: 0, cA: 0 };
+  pairs.forEach(function (p) { t.T += p[0].T; t.R += p[0].R; t.ABS += p[0].ABS; t.S += p[1].reliquat; t.cT += p[1].T; t.cR += p[1].R; t.cA += p[1].ABS; });
+  return h('tfoot', null, h('tr', { class: 'tfoot' }, h('td', { class: 'sticky name' }, h('b', null, 'Total')), h('td', { colspan: nbJours }),
+    h('td', { class: 'num tot tot1' }, t.T), h('td', { class: 'num tot tot2' }, t.R), h('td', { class: 'num tot tot3' }, t.ABS),
+    cumul ? [h('td', { class: 'num tot tot4' }, t.cT), h('td', { class: 'num tot tot5' }, t.cR), h('td', { class: 'num tot tot6' }, t.cA)] : null,
+    h('td', { class: 'num tot tot' + (cumul ? 7 : 4) + ' ' + (t.S < 0 ? 'neg' : 'pos') }, signed(t.S))));
+}
 var plural = function (n, w) { return n + ' ' + tr(w) + (n > 1 && LANG !== 'ar' ? 's' : ''); };
 var STATUS_LABEL = { T: 'En travail', R: 'En congé (repos)', ABS: 'Absent' };
 var STATUT_LABEL = { en_attente: 'En attente', envoyee: 'Envoyée à la direction', acceptee: 'Acceptée', refusee: 'Refusée', traitee: 'Traitée' };
@@ -559,6 +568,10 @@ function DashboardPage() {
     out.push(h('div', { class: 'stats' }, kpi(j.T, 'En poste', 'k-T', np ? Math.round(j.T / np * 100) + ' % ' + tr('de l’effectif') : ''), kpi(j.R, 'En repos', 'k-R'), kpi(j.ABS, 'Absents', 'k-ABS'),
       staff ? kpiLien('/pointer', j.vide, 'Non pointés aujourd’hui', j.vide ? 'k-alerte' : 'k-ok', prevu || (j.vide ? '' : tr('tout le monde est pointé'))) : kpi(j.vide, 'Non pointés aujourd’hui', j.vide ? 'k-alerte' : 'k-ok', prevu),
       d.effectif.vehicules ? kpi(d.vehicules.T + ' / ' + d.effectif.vehicules, 'Matériel en service', 'k-T') : null));
+    if (d.mois) out.push(h('section', { class: 'card tb-mois' }, h('h3', null, tr('Ce mois-ci') + ' — ' + d.mois.label),
+      h('div', { class: 'mois-ligne' }, [['T', 'Jours en poste (T)', d.mois.T], ['R', 'Jours de repos (CR)', d.mois.R], ['ABS', 'Jours d’absence (ABS)', d.mois.ABS], ['taux', 'Présence', d.mois.taux + ' %']].map(function (k) {
+        return h('div', { class: 'mois-item m-' + k[0] }, h('small', null, tr(k[1])), h('b', null, String(k[2])));
+      })), d.mois.vehT ? h('p', { class: 'muted' }, tr('Matériel') + ' : ' + d.mois.vehT + ' ' + tr('jours en service')) : null));
     if (np) out.push(h('section', { class: 'card' }, h('h3', null, tr('Répartition du personnel') + ' (' + np + ')'), barre(j, np), legende()));
     // 2. à traiter
     if (staff) {
@@ -584,7 +597,7 @@ function DashboardPage() {
       out.push(h('section', { class: 'card' }, h('h3', null, tr('Contrat') + ' ' + c.numero + (c.client ? ' — ' + c.client : '')), ech,
         c.fonctions.length ? h('div', { style: 'display:grid;gap:10px' }, c.fonctions.map(function (f) {
           var pct = f.besoin ? Math.min(100, f.affectes / f.besoin * 100) : 100; var manque = Math.max(0, f.besoin - f.affectes);
-          return h('div', null, h('div', { style: 'display:flex;justify-content:space-between;gap:10px' }, h('span', null, h('b', null, f.libelle), f.nature === 'vehicule' ? ' ' + tr('(matériel)') : ''), h('span', { class: manque ? '' : 'pos' }, f.affectes + ' / ' + f.besoin + (manque ? ' · ' + tr('manque') + ' ' + manque : ' ✓'))),
+          return h('div', null, h('div', { style: 'display:flex;justify-content:space-between;gap:10px' }, h('span', null, h('b', null, f.libelle), f.nature === 'vehicule' ? ' ' + tr('(matériel)') : f.nature === 'demande' ? ' ' + tr('(à la demande)') : ''), h('span', { class: manque ? '' : 'pos' }, f.affectes + ' / ' + f.besoin + (manque ? ' · ' + tr('manque') + ' ' + manque : ' ✓'))),
             h('div', { class: 'tb-jauge' + (manque ? ' manque' : '') }, h('span', { style: 'width:' + pct + '%' })));
         })) : h('p', { class: 'muted' }, 'Aucune fonction définie pour ce contrat.'),
         c.fonctions.length ? h('p', { class: 'muted', style: 'margin-top:8px' }, tr('Effectif affecté / nécessaire') + ' : ' + c.affectes + ' / ' + c.besoin + ' (' + tr('rotation') + ' ' + d.rotation.travail + '/' + d.rotation.repos + ').') : null));
@@ -726,7 +739,7 @@ function GridView(o) {
         return h('th', { class: 'dn' + (wd === 5 ? ' fri' : '') + ferClass(fm[date]) + (date === g.today ? ' today' : ''), title: frDate(date) + (fm[date] ? ' — ' + ferTitle(fm[date]) : '') }, show ? String(day) : '', span === 3 ? h('small', null, WEEK[wd]) : null);
       });
       rowsNow = g.rows;
-      var thead = [h('tr', null, h('th', { class: 'sticky', rowspan: 2 }, h('div', { class: 'namecell' }, o.completer ? pickAll() : null, 'Nom et prénom')), thMonths, h('th', { class: 'num first', rowspan: 2 }, 'T'), h('th', { class: 'num', rowspan: 2 }, 'CR'), h('th', { class: 'num', rowspan: 2 }, 'ABS'), h('th', { class: 'num', rowspan: 2, title: 'Cumul T − CR depuis le début' }, 'Solde')), h('tr', null, thDays)];
+      var thead = [h('tr', null, h('th', { class: 'sticky', rowspan: 2 }, h('div', { class: 'namecell' }, o.completer ? pickAll() : null, 'Nom et prénom')), thMonths, h('th', { class: 'num first tot tot1', rowspan: 2 }, 'T'), h('th', { class: 'num tot tot2', rowspan: 2 }, 'CR'), h('th', { class: 'num tot tot3', rowspan: 2 }, 'ABS'), h('th', { class: 'num tot tot4', rowspan: 2, title: 'Cumul T − CR depuis le début' }, 'Solde')), h('tr', null, thDays)];
       var body = g.rows.map(function (r) {
         var tds = dates.map(function (date, i) {
           var ch = r.d.charAt(i); var real = ch === 'T' || ch === 'R' || ch === 'A'; var st = ch === 'A' ? 'ABS' : ch.toUpperCase();
@@ -736,10 +749,10 @@ function GridView(o) {
           return tdd;
         });
         return h('tr', null, h('td', { class: 'sticky name' }, h('div', { class: 'namecell' }, o.completer ? pickBox(r) : null, h('div', null, h('b', null, r.nom, r.type === 'vehicule' ? h('span', { class: 'badge' }, 'VH') : null), h('small', null, r.fonction)))), tds,
-          h('td', { class: 'num first' }, r.total.T), h('td', { class: 'num' }, r.total.R), h('td', { class: 'num' }, r.total.ABS), h('td', { class: 'num ' + (r.cumul.reliquat < 0 ? 'neg' : 'pos') }, signed(r.cumul.reliquat)));
+          h('td', { class: 'num first tot tot1' }, r.total.T), h('td', { class: 'num tot tot2' }, r.total.R), h('td', { class: 'num tot tot3' }, r.total.ABS), h('td', { class: 'num tot tot4 ' + (r.cumul.reliquat < 0 ? 'neg' : 'pos') }, signed(r.cumul.reliquat)));
       });
       var chk = h('input', { type: 'checkbox', checked: prevu, onchange: function () { prevu = chk.checked; load(); } });
-      var wrap = h('div', { class: 'gridwrap' }, h('table', { class: 'grid tl', style: '--cw:' + cw + 'px' }, h('thead', null, thead), h('tbody', null, body.length ? body : h('tr', null, h('td', { class: 'muted', colspan: dates.length + 5 }, 'Aucun agent.')))));
+      var wrap = h('div', { class: 'gridwrap' }, h('table', { class: 'grid tl', style: '--cw:' + cw + 'px' }, h('thead', null, thead), h('tbody', null, body.length ? body : h('tr', null, h('td', { class: 'muted', colspan: dates.length + 5 }, 'Aucun agent.'))), body.length ? totalRow(g.rows.map(function (r) { return [r.total, r.cumul]; }), dates.length) : null));
       box.replaceChildren(
         h('div', { class: 'toolbar' }, vues(), monthNav(month, function (mk) { month = mk; load(); }), h('label', { class: 'inline' }, chk, ' Afficher les jours prévus'), completerBar(), h('span', { class: 'muted' }, 'Du ', frDate(g.from), ' au ', frDate(g.to))),
         msg, wrap,
@@ -759,7 +772,7 @@ function GridView(o) {
       rowsNow = g.rows;
       var thead = h('tr', null, h('th', { class: 'sticky' }, h('div', { class: 'namecell' }, o.completer ? pickAll() : null, 'Nom et prénom')),
         Array.from({ length: g.nd }, function (_, i) { var wd = new Date(Date.UTC(+month.slice(0, 4), +month.slice(5, 7) - 1, i + 1)).getUTCDay(); var dt = month + '-' + pad(i + 1); return h('th', { class: (wd === 5 ? 'fri' : '') + ferClass(fm[dt]) + (dt === g.today ? ' today' : ''), title: fm[dt] ? ferTitle(fm[dt]) : '' }, i + 1, h('small', null, WEEK[wd])); }),
-        h('th', null, 'T'), h('th', null, 'CR'), h('th', null, 'ABS'), h('th', { title: 'Cumul T − CR depuis le début' }, 'Solde'));
+        h('th', { class: 'tot tot1', title: 'Jours du mois' }, 'T'), h('th', { class: 'tot tot2', title: 'Jours du mois' }, 'CR'), h('th', { class: 'tot tot3', title: 'Jours du mois' }, 'ABS'), h('th', { class: 'tot tot4', title: 'Cumul depuis le début' }, 'ΣT'), h('th', { class: 'tot tot5', title: 'Cumul depuis le début' }, 'ΣCR'), h('th', { class: 'tot tot6', title: 'Cumul depuis le début' }, 'ΣABS'), h('th', { class: 'tot tot7', title: 'Cumul T − CR depuis le début' }, 'Solde'));
       var body = g.rows.map(function (r) {
         var pv = r.prevision || {}; var note = prevu && pv.etat === 'aucun' ? 'Aucun pointage : les prévisions démarrent au premier pointage (T ou R)' : null;
         return h('tr', null, h('td', { class: 'sticky name' }, h('div', { class: 'namecell' }, o.completer ? pickBox(r) : null, h('div', null, h('b', null, r.nom, r.type === 'vehicule' ? h('span', { class: 'badge' }, 'VH') : null), h('small', null, r.fonction), note ? h('small', { class: 'prevnote', title: "Les jours prévus se calculent seuls dès le premier pointage T ou R" }, note) : null))),
@@ -771,12 +784,12 @@ function GridView(o) {
             else if (o.canRemark) td.addEventListener('click', function (ev) { openRemark(ev, r, dts); });
             return td;
           }),
-          h('td', { class: 'num' }, r.mois.T), h('td', { class: 'num' }, r.mois.R), h('td', { class: 'num' }, r.mois.ABS), h('td', { class: 'num ' + (r.cumul.reliquat < 0 ? 'neg' : 'pos') }, signed(r.cumul.reliquat)));
+          h('td', { class: 'num tot tot1' }, r.mois.T), h('td', { class: 'num tot tot2' }, r.mois.R), h('td', { class: 'num tot tot3' }, r.mois.ABS), h('td', { class: 'num tot tot4' }, r.cumul.T), h('td', { class: 'num tot tot5' }, r.cumul.R), h('td', { class: 'num tot tot6' }, r.cumul.ABS), h('td', { class: 'num tot tot7 ' + (r.cumul.reliquat < 0 ? 'neg' : 'pos') }, signed(r.cumul.reliquat)));
       });
       box.replaceChildren(
         h('div', { class: 'toolbar' }, vues(), monthNav(month, function (mk) { month = mk; load(); }), h('label', { class: 'inline' }, chk, ' Afficher les jours prévus'), completerBar(), o.exportable ? h('span', { class: 'grow right' }, xl, ' ', pdf) : null),
         msg,
-        h('div', { class: 'gridwrap' }, h('table', { class: 'grid' }, h('thead', null, thead), h('tbody', null, body.length ? body : h('tr', null, h('td', { class: 'muted', colspan: g.nd + 5 }, 'Aucun agent.'))))),
+        h('div', { class: 'gridwrap' }, h('table', { class: 'grid t7' }, h('thead', null, thead), h('tbody', null, body.length ? body : h('tr', null, h('td', { class: 'muted', colspan: g.nd + 8 }, 'Aucun agent.'))), body.length ? totalRow(g.rows.map(function (r) { return [r.mois, r.cumul]; }), g.nd, true) : null)),
         h('p', { class: 'legend' }, chip('T'), ' travail ', chip('R'), ' congé / repos ', chip('ABS'), ' absence ', chip('T', true), chip('R', true), ' prévus' + (o.canEdit ? ' · cliquez sur une case pour la modifier' : o.canRemark ? ' · cliquez sur une case pour laisser une remarque' : '')), feriesLegend(g.feries), remarquesCard(g.remarques));
     }).catch(function (e) { box.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
   }
@@ -1885,7 +1898,7 @@ function VitrinePage() {
   return wrap;
 }
 // ---------- Paramètres : un onglet par sujet ----------
-var SETUP_TABS = [['prestataire', 'Prestataire (mon entreprise)'], ['client', 'Client du contrat'], ['contrat', 'Contrat'], ['agents', 'Agents'], ['rotation', 'Rotation'], ['demandes', 'Demandes'], ['maintenance', 'Maintenance'], ['connexions', 'Connexions']];
+var SETUP_TABS = [['prestataire', 'Prestataire (mon entreprise)'], ['client', 'Client du contrat'], ['contrat', 'Contrat'], ['agents', 'Moyens humains et matériels'], ['rotation', 'Rotation'], ['demandes', 'Demandes'], ['maintenance', 'Maintenance'], ['connexions', 'Connexions']];
 var SETUP_INTRO = {
   prestataire: "Le prestataire est la société qui utilise l'application : son nom apparaît dans l'en-tête, les documents et les e-mails. Les champs vides sont remplis automatiquement à la lecture du bordereau.",
   client: "L'autre partie du contrat : son nom, son en-tête et son adresse de facturation apparaissent sur la fiche de pointage, l'attachement et la facture. Le nom est pré-rempli à la lecture du bordereau.",
@@ -2059,10 +2072,10 @@ function BordereauUpload(onSaved) {
       var table = h('table', { class: 'table' }, h('thead', null, h('tr', null, ['', 'Désignation (contrat)', 'Libellé sur la fiche', 'Nature', 'Nombre', 'Délai (j)', 'Prix unitaire HT', ''].map(function (t) { return h('th', null, t); }))),
         h('tbody', null, rows.map(function (r) {
           var ex = existing(r);
-          if (ex && !r.libelleTouched) { r.libelle = ex.libelle || ex.designation; r.nature = ex.nature === 'vehicule' ? 'vehicule' : 'personne'; }
+          if (ex && !r.libelleTouched) { r.libelle = ex.libelle || ex.designation; r.nature = ex.nature === 'vehicule' || ex.nature === 'demande' ? ex.nature : 'personne'; }
           var keep = h('input', { type: 'checkbox', checked: r.keep }); keep.onchange = function () { r.keep = keep.checked; };
           var ed = function (k, type) { var el = h('input', { type: type || 'text', value: r[k], min: 0, step: 'any' }); el.oninput = function () { r[k] = type === 'number' ? Number(el.value) : el.value; if (k === 'libelle') r.libelleTouched = true; }; return h('td', null, el); };
-          var nat = h('select', null, h('option', { value: 'personne' }, 'Personne'), h('option', { value: 'vehicule' }, 'Véhicule (VH)')); nat.value = r.nature; nat.onchange = function () { r.nature = nat.value; };
+          var nat = h('select', null, h('option', { value: 'personne' }, 'Personne'), h('option', { value: 'vehicule' }, 'Véhicule (VH)'), h('option', { value: 'demande' }, 'À la demande (1 personne, sans rotation)')); nat.value = r.nature; nat.onchange = function () { r.nature = nat.value; };
           return h('tr', null, h('td', null, keep), ed('designation'), ed('libelle'), h('td', null, nat), ed('positions', 'number'), ed('delai', 'number'), ed('prix_unitaire', 'number'),
             h('td', null, r.fiable ? h('span', { class: 'chip' }, '✓') : h('span', { class: 'badge en_attente' }, '⚠ à vérifier'), h('small', null, ex ? 'mise à jour' : 'nouvelle')));
         })));
@@ -2137,7 +2150,7 @@ function contratsCard() {
           var rows = F.map(function (f, j) {
             if (f.contrat !== c.numero) return null;
             var cellIn = function (k, num) { var el = h('input', { type: num ? 'number' : 'text', min: 0, step: 'any', value: f[k] }); el.oninput = function () { f[k] = el.value; }; return h('td', null, el); };
-            var nat = h('select', null, h('option', { value: 'personne' }, 'Personne'), h('option', { value: 'vehicule' }, 'Véhicule (VH)')); nat.value = f.nature === 'vehicule' ? 'vehicule' : 'personne'; nat.onchange = function () { f.nature = nat.value; };
+            var nat = h('select', null, h('option', { value: 'personne' }, 'Personne'), h('option', { value: 'vehicule' }, 'Véhicule (VH)'), h('option', { value: 'demande' }, 'À la demande (1 personne, sans rotation)')); nat.value = f.nature === 'vehicule' || f.nature === 'demande' ? f.nature : 'personne'; nat.onchange = function () { f.nature = nat.value; };
             var del = h('button', { type: 'button', class: 'danger' }, '×'); del.onclick = function () { F.splice(j, 1); draw(); };
             return h('tr', null, cellIn('designation'), cellIn('libelle'), h('td', null, nat), cellIn('positions', 1), cellIn('delai', 1), cellIn('prix_unitaire', 1), cellIn('qte_precedente_ref', 1), h('td', null, del));
           });
@@ -2340,7 +2353,7 @@ function ContratsPage(opts) {
   function card(c) {
     var head = money ? ['Désignation', 'Nature', 'Nombre', 'Délai (j)', 'Prix unitaire HT', 'Montant du contrat', 'Effectif affecté / nécessaire', 'Déjà facturé'] : ['Désignation', 'Nature', 'Nombre', 'Délai (j)', 'Effectif affecté / nécessaire', 'Déjà facturé'];
     var rows = c.lignes.map(function (l) {
-      return h('tr', null, h('td', null, h('b', null, l.designation), l.libelle !== l.designation ? h('small', null, 'fiche : ' + l.libelle) : null), h('td', null, l.nature === 'vehicule' ? 'Véhicule (VH)' : 'Personne'), h('td', null, l.positions), h('td', null, l.delai),
+      return h('tr', null, h('td', null, h('b', null, l.designation), l.libelle !== l.designation ? h('small', null, 'fiche : ' + l.libelle) : null), h('td', null, l.nature === 'vehicule' ? 'Véhicule (VH)' : l.nature === 'demande' ? 'À la demande' : 'Personne'), h('td', null, l.positions), h('td', null, l.delai),
         money ? h('td', null, dzd(l.prix_unitaire)) : null, money ? h('td', null, dzd(l.montant_contrat)) : null, effectif(l),
         h('td', null, l.quantite_facturee + ' / ' + l.quantite_contrat + ' j', money ? h('small', null, dzd(l.montant_facture) + ' DA') : null));
     });

@@ -2,6 +2,11 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.54.0 — 2026-11-21 — Totaux cumulés, statistiques du mois, postes à la demande
+
+- Pointage global et fiche de pointage (Excel / PDF) : totaux T, CR, ABS du mois, totaux cumulés depuis le début (ΣT, ΣCR, ΣABS) et Solde, avec une ligne Total en bas. À l'écran, les totaux restent visibles à droite.
+- Tableau de bord : bloc « Ce mois-ci » (jours en poste, repos, absences, taux de présence) et statistiques plus sobres.
+
 ## 3.51.0 — 2026-11-16 — Tableau de bord selon votre rôle
 
 - Le client arrive sur un tableau de bord : personnel en poste, en repos et absent aujourd'hui, matériel en service, présence des 14 derniers jours, effectif par fonction, échéance du contrat et dernier attachement validé.

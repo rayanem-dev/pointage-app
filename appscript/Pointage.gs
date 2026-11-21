@@ -203,20 +203,22 @@ var Pointage = (function () {
     var end = key + '-' + (nd < 10 ? '0' : '') + nd;
     // Personnes d'abord, puis véhicules ; pas de rotation (donc pas de prévision) pour un véhicule.
     var ordered = visibleAgents.slice().sort(function (a, b) { return (a.type === 'vehicule' ? 1 : 0) - (b.type === 'vehicule' ? 1 : 0); });
+    var dem = Contrats.demandeKeys(); // poste « à la demande » : pointé quand il intervient, sans rotation ni prévision
     var rows = ordered.map(function (a) {
+      var aLaDemande = a.type !== 'vehicule' && !!dem[a.contrat + '|' + Format.norm(a.fonction)];
       var tl = Cycle.timelineOf(months, a.id);
       var ap = Agents.rotationParams(a, params); // rotation propre à l'agent, sinon celle du Setup
-      var fc = withForecast && a.type !== 'vehicule' ? Cycle.forecastOf(tl, ap, end) : new Map();
+      var fc = withForecast && a.type !== 'vehicule' && !aLaDemande ? Cycle.forecastOf(tl, ap, end) : new Map();
       // Prévision : calculée seule dès le premier pointage T/R (aucune sans pointage ; jamais pour un véhicule).
       var cy = Cycle.cycleOf(tl, ap);
-      var prevision = { etat: a.type === 'vehicule' ? 'vehicule' : (cy ? 'ok' : 'aucun'), derniere: cy ? cy.last : '' };
+      var prevision = { etat: a.type === 'vehicule' ? 'vehicule' : aLaDemande ? 'demande' : (cy ? 'ok' : 'aucun'), derniere: cy ? cy.last : '' };
       var days = [];
       for (var i = 0; i < nd; i += 1) {
         var d = key + '-' + (i < 9 ? '0' : '') + (i + 1);
         days.push({ statut: tl.get(d) || '', prevu: tl.has(d) ? '' : fc.get(d) || '' });
       }
       var one = {}; one[key] = months[key] || {};
-      return { id: a.id, rotation: a.rotation || '', nom: a.nom, type: a.type === 'vehicule' ? 'vehicule' : 'personne', fonction: a.fonction, affectation: a.affectation, contrat: a.contrat, chef_id: a.chef_id, prevision: prevision, days: days, mois: Cycle.totalsOf(one, a.id), cumul: Cycle.totalsOf(months, a.id, key) };
+      return { id: a.id, rotation: a.rotation || '', nom: a.nom, type: a.type === 'vehicule' ? 'vehicule' : 'personne', fonction: a.fonction, affectation: a.affectation, contrat: a.contrat, chef_id: a.chef_id, prevision: prevision, demande: aLaDemande, days: days, mois: Cycle.totalsOf(one, a.id), cumul: Cycle.totalsOf(months, a.id, key) };
     });
     return { month: key, label: Dates.monthLabel(key), nd: nd, rows: rows, feries: Holidays.between(key + '-01', end, params.feries_perso), today: Dates.today() };
   }
@@ -234,9 +236,10 @@ var Pointage = (function () {
     var last = spans[n - 1]; var from = startKey + '-01'; var to = last.key + '-' + (last.nd < 10 ? '0' : '') + last.nd;
     var dates = []; spans.forEach(function (s) { for (var d = 1; d <= s.nd; d += 1) dates.push(s.key + '-' + (d < 10 ? '0' : '') + d); });
     var ordered = visibleAgents.slice().sort(function (a, b) { return (a.type === 'vehicule' ? 1 : 0) - (b.type === 'vehicule' ? 1 : 0); });
+    var dem = Contrats.demandeKeys();
     var rows = ordered.map(function (a) {
       var tl = Cycle.timelineOf(months, a.id);
-      var fc = withForecast && a.type !== 'vehicule' ? Cycle.forecastOf(tl, Agents.rotationParams(a, params), to) : new Map();
+      var fc = withForecast && a.type !== 'vehicule' && !dem[a.contrat + '|' + Format.norm(a.fonction)] ? Cycle.forecastOf(tl, Agents.rotationParams(a, params), to) : new Map();
       var tot = { T: 0, R: 0, ABS: 0 };
       var chars = dates.map(function (d) {
         var real = tl.get(d);

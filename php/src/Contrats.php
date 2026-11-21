@@ -86,7 +86,7 @@ final class Contrats {
             $nums = array_map(fn($k) => ($f[$k] ?? '') === '' || $f[$k] === null ? 0 : (is_numeric($f[$k]) ? (float)$f[$k] : NAN), ['positions', 'delai', 'prix_unitaire', 'qte_precedente_ref']);
             foreach ($nums as $n) if (is_nan($n) || $n < 0) throw httpErr('Valeurs numériques invalides pour « ' . ($f['designation'] ?? '') . ' »');
             if (trim((string)($f['designation'] ?? '')) === '' || trim((string)($f['contrat'] ?? '')) === '') throw httpErr('Contrat et désignation obligatoires');
-            $clean[] = ['contrat' => $f['contrat'], 'designation' => trim((string)$f['designation']), 'libelle' => trim((string)($f['libelle'] ?? '')), 'positions' => Format::num($nums[0]), 'delai' => Format::num($nums[1]), 'prix_unitaire' => Format::num($nums[2]), 'qte_precedente_ref' => Format::num($nums[3]), 'nature' => ($f['nature'] ?? '') === 'vehicule' ? 'vehicule' : 'personne'];
+            $clean[] = ['contrat' => $f['contrat'], 'designation' => trim((string)$f['designation']), 'libelle' => trim((string)($f['libelle'] ?? '')), 'positions' => Format::num($nums[0]), 'delai' => Format::num($nums[1]), 'prix_unitaire' => Format::num($nums[2]), 'qte_precedente_ref' => Format::num($nums[3]), 'nature' => in_array($f['nature'] ?? '', ['vehicule', 'demande'], true) ? $f['nature'] : 'personne'];
         }
         Store::writeTable('Fonctions', $clean);
         return $clean;
@@ -102,9 +102,13 @@ final class Contrats {
     public static function besoin($positions, array $params, string $nature) {
         $nT = (float)$params['jours_travail']; $nR = (float)$params['jours_repos'];
         if ($nature === 'vehicule') return Format::num($positions);
+        if ($nature === 'demande') return Format::num($positions); // « à la demande » (ex. topographe) : une seule personne par poste, hors rotation : jamais comptée en double
         return $nT > 0 ? (int)ceil((float)$positions * ($nT + $nR) / $nT - 1e-9) : Format::num($positions);
     }
-    private static function natureOf(array $f): string { return ($f['nature'] ?? '') === 'vehicule' ? 'vehicule' : 'personne'; }
+    private static function natureOf(array $f): string { $n = $f['nature'] ?? ''; return $n === 'vehicule' ? 'vehicule' : ($n === 'demande' ? 'demande' : 'personne'); }
+    private static function baseOf(string $nat): string { return $nat === 'vehicule' ? 'vehicule' : 'personne'; } // type d'agent qui occupe la ligne
+    /** Fonctions « à la demande » : clés contrat|fonction (désignation ou libellé normalisés). */
+    public static function demandeKeys(): array { $k = []; foreach (self::fonctions() as $f) if (($f['nature'] ?? '') === 'demande') { $k[$f['contrat'] . '|' . Format::norm($f['designation'])] = true; if (($f['libelle'] ?? '') !== '') $k[$f['contrat'] . '|' . Format::norm($f['libelle'])] = true; } return $k; }
     private static function typeOf(array $a): string { return ($a['type'] ?? '') === 'vehicule' ? 'vehicule' : 'personne'; }
     private static function sameFonction(array $f, $label): bool { $n = Format::norm($label); return $n !== '' && (Format::norm($f['libelle']) === $n || Format::norm($f['designation']) === $n); }
     private static function activeStaff(array $agents): array { return array_values(array_filter($agents, fn($a) => $a['actif'] === '1' && Agents::isPerson($a))); }
@@ -114,7 +118,7 @@ final class Contrats {
             'contrats' => array_map(function ($c) use ($funcs, $params, $staff) {
                 return ['numero' => $c['numero'], 'client' => $c['client'], 'fonctions' => array_map(function ($f) use ($params, $staff, $c) {
                     $nat = self::natureOf($f);
-                    return ['libelle' => $f['libelle'] ?: $f['designation'], 'designation' => $f['designation'], 'nature' => $nat, 'positions' => Format::num($f['positions']), 'besoin' => self::besoin($f['positions'], $params, $nat), 'affectes' => count(array_filter($staff, fn($a) => $a['contrat'] === $c['numero'] && self::typeOf($a) === $nat && self::sameFonction($f, $a['fonction'])))];
+                    return ['libelle' => $f['libelle'] ?: $f['designation'], 'designation' => $f['designation'], 'nature' => $nat, 'positions' => Format::num($f['positions']), 'besoin' => self::besoin($f['positions'], $params, $nat), 'affectes' => count(array_filter($staff, fn($a) => $a['contrat'] === $c['numero'] && self::typeOf($a) === self::baseOf($nat) && self::sameFonction($f, $a['fonction'])))];
                 }, array_values(array_filter($funcs, fn($f) => $f['contrat'] === $c['numero'])))];
             }, self::contrats())];
     }
@@ -124,14 +128,14 @@ final class Contrats {
         $type = self::typeOf($a);
         $all = array_values(array_filter(self::fonctions(), fn($f) => $f['contrat'] === $a['contrat']));
         if (!$all) return $a['fonction'];
-        $funcs = array_values(array_filter($all, fn($f) => self::natureOf($f) === $type));
+        $funcs = array_values(array_filter($all, fn($f) => self::baseOf(self::natureOf($f)) === $type));
         if (!$funcs) throw httpErr('Le contrat ' . $a['contrat'] . ' ne prévoit aucun ' . ($type === 'vehicule' ? 'véhicule' : 'poste de personnel') . '.');
         $f = null; foreach ($funcs as $x) if (self::sameFonction($x, $a['fonction'])) { $f = $x; break; }
         $liste = implode(', ', array_map(fn($x) => $x['libelle'] ?: $x['designation'], $funcs));
         if (!$f) throw httpErr($a['fonction'] !== '' ? ($type === 'vehicule' ? 'Véhicule' : 'Fonction') . ' « ' . $a['fonction'] . ' » non prévu' . ($type === 'vehicule' ? '' : 'e') . ' au contrat ' . $a['contrat'] . '. Prévus au contrat : ' . $liste . '.' : 'Choisissez ' . ($type === 'vehicule' ? 'un véhicule' : 'une fonction') . ' prévu' . ($type === 'vehicule' ? '' : 'e') . ' au contrat ' . $a['contrat'] . ' (' . $liste . ').');
         $params = Params::get();
         if ($params['contrat_strict'] === '1' && (float)$f['positions'] > 0) {
-            $cap = self::besoin($f['positions'], $params, $type);
+            $cap = self::besoin($f['positions'], $params, self::natureOf($f));
             $deja = count(array_filter(self::activeStaff($pool ?? Agents::list()), fn($x) => $x['id'] !== $excludeId && $x['contrat'] === $a['contrat'] && self::typeOf($x) === $type && self::sameFonction($f, $x['fonction'])));
             if ($deja + 1 > $cap) throw httpErr('Effectif complet pour « ' . ($f['libelle'] ?: $f['designation']) . ' » : ' . ($type === 'vehicule' ? Format::num($f['positions']) . ' véhicule(s) au contrat (déjà ' . $deja . ')' : Format::num($f['positions']) . ' poste(s) au contrat = ' . $cap . ' personne(s) en rotation ' . $params['jours_travail'] . '/' . $params['jours_repos'] . ' (déjà ' . $deja . ')') . '. Désactivez-en un ou assouplissez la règle dans Setup.');
         }
@@ -163,7 +167,7 @@ final class Contrats {
             $last = $mine[0] ?? null; $lastLines = $last ? (json_decode($last['lignes'], true) ?: []) : []; $total = 0.0; $lignes = [];
             foreach (array_filter($funcs, fn($f) => $f['contrat'] === $c['numero']) as $f) {
                 $nat = self::natureOf($f); $b = self::besoin($f['positions'], $params, $nat);
-                $membres = array_values(array_map(fn($a) => ['id' => $a['id'], 'nom' => $a['nom']], array_filter($staff, fn($a) => $a['contrat'] === $c['numero'] && self::typeOf($a) === $nat && self::sameFonction($f, $a['fonction']))));
+                $membres = array_values(array_map(fn($a) => ['id' => $a['id'], 'nom' => $a['nom']], array_filter($staff, fn($a) => $a['contrat'] === $c['numero'] && self::typeOf($a) === self::baseOf($nat) && self::sameFonction($f, $a['fonction']))));
                 $qteContrat = (float)$f['positions'] * (float)$f['delai']; $lastLine = null;
                 foreach ($lastLines as $l) if ($l['designation'] === $f['designation']) { $lastLine = $l; break; }
                 $facture = $lastLine ? (float)$lastLine['cumulee'] : (float)($f['qte_precedente_ref'] ?: 0);

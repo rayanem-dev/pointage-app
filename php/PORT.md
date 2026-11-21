@@ -1,6 +1,6 @@
 # Suivre la version Apps Script (guide de mise à jour)
 
-**Dernière version portée : 3.53.2** — commit Apps Script de référence : `ffe72c57a36018177d0b8ef7947fcdcb47f37252`
+**Dernière version portée : 3.54.0** — commit Apps Script de référence : `ffe72c57a36018177d0b8ef7947fcdcb47f37252`
 
 ## 1. Régénérer ce qui se déduit tout seul
 ```

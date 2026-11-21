@@ -10,7 +10,7 @@
 var Tableau = (function () {
   function compter(rows, i) {
     var c = { T: 0, R: 0, ABS: 0, vide: 0, prevuT: 0, prevuR: 0 };
-    rows.forEach(function (r) { var d = r.days[i] || {}; if (d.statut === 'T' || d.statut === 'R' || d.statut === 'ABS') c[d.statut] += 1; else { c.vide += 1; if (d.prevu === 'T') c.prevuT += 1; if (d.prevu === 'R') c.prevuR += 1; } });
+    rows.forEach(function (r) { var d = r.days[i] || {}; if (d.statut === 'T' || d.statut === 'R' || d.statut === 'ABS') c[d.statut] += 1; else if (!r.demande) { c.vide += 1; if (d.prevu === 'T') c.prevuT += 1; if (d.prevu === 'R') c.prevuR += 1; } });
     return c;
   }
   function get(u) {
@@ -41,6 +41,10 @@ var Tableau = (function () {
         besoin: c.fonctions.reduce(function (t, f) { return t + (Number(f.besoin) || 0); }, 0), affectes: c.fonctions.reduce(function (t, f) { return t + f.affectes; }, 0) };
     });
     var out = { role: u.role, today: today, label: g.label, effectif: { personnes: pers.length, vehicules: vh.length }, jour: cp, vehicules: { T: cv.T, autres: vh.length - cv.T }, fonctions: ordre.map(function (f) { return parF[f]; }), tendance: tendance, contrats: contrats, rotation: eff.rotation };
+    // statistiques du mois en cours (jours pointés, personnel) et jours de matériel en service
+    var mT = 0; var mR = 0; var mA = 0; pers.forEach(function (r) { mT += r.mois.T; mR += r.mois.R; mA += r.mois.ABS; });
+    var mV = 0; vh.forEach(function (r) { mV += r.mois.T; });
+    out.mois = { label: g.label, T: mT, R: mR, ABS: mA, taux: mT + mR + mA ? Math.round(mT / (mT + mR + mA) * 100) : 0, vehT: mV };
     if (u.role === 'admin' || u.role === 'chef') {
       var L = Demandes.list(u).toHandle;
       out.demandes = { en_cours: L.filter(function (d) { return d.statut === 'en_attente' || (d.statut === 'acceptee' && !d.envoi_id); }).length, direction: L.filter(function (d) { return d.statut === 'envoyee'; }).length, a_cloturer: L.filter(function (d) { return d.a_cloturer; }).length };

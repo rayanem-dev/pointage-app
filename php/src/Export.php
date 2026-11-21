@@ -5,15 +5,15 @@ final class Export {
 
     private static function buildFiche(Sheet $sh, array $d): void {
         $p = $d['params']; $c = ['T' => $p['couleur_T'], 'R' => $p['couleur_R'], 'ABS' => $p['couleur_ABS'], 'T_prevu' => $p['couleur_T_prevu'], 'R_prevu' => $p['couleur_R_prevu']];
-        $w = [190, 150]; for ($i = 0; $i < 31; $i++) $w[] = 26; array_push($w, 10, 42, 42, 42); $sh->widths($w);
+        $w = [190, 150]; for ($i = 0; $i < 31; $i++) $w[] = 26; array_push($w, 10, 42, 42, 42, 42, 42, 42, 46); $sh->widths($w);
         foreach (array_values(array_filter(explode("\n", (string)$p['client_entete']))) as $k => $l) $sh->put(1 + $k, 1, $l, ['size' => 9]);
         $sh->image($p['logo_client_id'], 1, 6, 60); $sh->image($p['logo_prestataire_id'], 1, 31, 60);
         $sh->merged(2, 8, 2, 19, 'FICHE DE POINTAGE', ['bold' => true, 'italic' => true, 'size' => 22, 'align' => 'center']);
         $sh->merged(5, 27, 1, 11, 'Mois de : ' . $d['label'], ['size' => 13, 'align' => 'right']);
-        $sh->merged(7, 1, 1, 37, $d['titre'], ['size' => 13, 'align' => 'center']);
-        $H = 9; $head = ['Nom Et Prenom', '']; for ($i = 1; $i <= 31; $i++) $head[] = $i; $head = array_merge($head, ['', 'T', 'CR', 'ABS']);
+        $sh->merged(7, 1, 1, 41, $d['titre'], ['size' => 13, 'align' => 'center']);
+        $H = 9; $head = ['Nom Et Prenom', '']; for ($i = 1; $i <= 31; $i++) $head[] = $i; $head = array_merge($head, ['', 'T', 'CR', 'ABS', 'ΣT', 'ΣCR', 'ΣABS', 'Solde']);
         foreach ($head as $i => $v) $sh->put($H, $i + 1, $v, ['border' => true, 'align' => $i === 0 ? 'left' : 'center'] + ($i === 0 ? ['bold' => true] : []));
-        for ($i = 1; $i <= 37; $i++) $sh->put($H + 1, $i, $i === 1 ? 'PERSONNEL' : ($i === 2 ? 'FONCTION' : ''), ['border' => true, 'bg' => '#8EA9DB']);
+        for ($i = 1; $i <= 41; $i++) $sh->put($H + 1, $i, $i === 1 ? 'PERSONNEL' : ($i === 2 ? 'FONCTION' : ''), ['border' => true, 'bg' => '#8EA9DB']);
         $n = count($d['rows']);
         foreach ($d['rows'] as $idx => $r) {
             $row = $H + 2 + $idx;
@@ -24,9 +24,13 @@ final class Export {
                 $sh->put($row, 3 + $k, $st, ['border' => true, 'align' => 'center', 'bg' => $day['statut'] ? $c[$day['statut']] : ($day['prevu'] ? $c[$day['prevu'] . '_prevu'] : '#ffffff')]);
             }
             $sh->put($row, 34, '', ['border' => true]);
-            $sh->put($row, 35, (int)$r['mois']['T'], ['border' => true, 'align' => 'center']); $sh->put($row, 36, (int)$r['mois']['R'], ['border' => true, 'align' => 'center']); $sh->put($row, 37, (int)$r['mois']['ABS'], ['border' => true, 'align' => 'center']);
+            $sh->put($row, 35, (int)$r['mois']['T'], ['border' => true, 'align' => 'center']); $sh->put($row, 36, (int)$r['mois']['R'], ['border' => true, 'align' => 'center']); $sh->put($row, 37, (int)$r['mois']['ABS'], ['border' => true, 'align' => 'center']); $sh->put($row, 38, (int)$r['cumul']['T'], ['border' => true, 'align' => 'center']); $sh->put($row, 39, (int)$r['cumul']['R'], ['border' => true, 'align' => 'center']); $sh->put($row, 40, (int)$r['cumul']['ABS'], ['border' => true, 'align' => 'center']); $sh->put($row, 41, (int)$r['cumul']['reliquat'], ['border' => true, 'align' => 'center']);
         }
-        $last = $H + 2 + $n + 1;
+        if ($n) { // ligne de total : somme des jours T, CR, ABS et du solde
+            $tot = [0, 0, 0, 0, 0, 0, 0]; foreach ($d['rows'] as $r) { $tot[0] += (int)$r['mois']['T']; $tot[1] += (int)$r['mois']['R']; $tot[2] += (int)$r['mois']['ABS']; $tot[3] += (int)$r['cumul']['T']; $tot[4] += (int)$r['cumul']['R']; $tot[5] += (int)$r['cumul']['ABS']; $tot[6] += (int)$r['cumul']['reliquat']; }
+            $tr = $H + 2 + $n; for ($i = 1; $i <= 41; $i++) $sh->put($tr, $i, $i === 1 ? 'TOTAL' : ($i >= 35 ? $tot[$i - 35] : ''), ['border' => true, 'bold' => true, 'bg' => '#E8EDF3'] + ($i >= 35 ? ['align' => 'center'] : []));
+        }
+        $last = $H + 2 + $n + 2;
         $sh->put($last, 3, 'T', ['bg' => $c['T'], 'border' => true, 'align' => 'center']); $sh->put($last, 4, 'CR', ['bg' => $c['R'], 'border' => true, 'align' => 'center']); $sh->put($last, 5, 'ABS', ['bg' => $c['ABS'], 'border' => true, 'align' => 'center', 'color' => '#ffffff']);
         $sh->put($last + 3, 1, $p['signature_client'] ?: '', ['size' => 11]);
         $sh->put($last + 3, 26, $p['signature_prestataire'] ?: ('le prestataire ' . ($p['prestataire_nom'] ?: '')), ['size' => 11]);

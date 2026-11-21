@@ -93,7 +93,7 @@ var DocData = (function () {
     function qty(f, k) {
       var o = override(f, k);
       if (o) return Number(o.qte_mois);
-      if (base) return pointesOf(f, k);
+      if (base || f.nature === 'demande') return pointesOf(f, k); // « à la demande » : seuls les jours réellement pointés sont comptés
       var p = Dates.parseKey(k);
       return Number(f.positions) * Dates.daysInMonth(p.y, p.m);
     }
@@ -113,7 +113,7 @@ var DocData = (function () {
       var mois = qty(f, key);
       var names = [Format.norm(f.designation), Format.norm(f.libelle)];
       var pointes = g.rows.filter(function (r) { return names.indexOf(Format.norm(r.fonction)) >= 0; }).reduce(function (s2, r) { return s2 + r.mois.T; }, 0);
-      return { n: i + 1, designation: f.designation, nature: f.nature === 'vehicule' ? 'vehicule' : 'personne', positions: Number(f.positions), unite: 'Jour', delai: Number(f.delai), contrat: Number(f.positions) * Number(f.delai), precedente: prev, mois: mois, cumulee: prev + mois, prix_unitaire: Number(f.prix_unitaire), montant: mois * Number(f.prix_unitaire), pointes: pointes, auto: !override(f, key) };
+      return { n: i + 1, designation: f.designation, nature: f.nature === 'vehicule' || f.nature === 'demande' ? f.nature : 'personne', positions: Number(f.positions), unite: 'Jour', delai: Number(f.delai), contrat: Number(f.positions) * Number(f.delai), precedente: prev, mois: mois, cumulee: prev + mois, prix_unitaire: Number(f.prix_unitaire), montant: mois * Number(f.prix_unitaire), pointes: pointes, auto: !override(f, key) };
     });
     return { key: key, numero: refN + d, contrat: contrat, rep_prestataire: repPrestataire(contrat), params: params, lines: lines, debut: key + '-01', fin: Dates.monthEnd(key), totalHT: lines.reduce(function (s2, l) { return s2 + l.montant; }, 0), statut: 'brouillon', verrouille: false, precedent_valide: !!pv };
   }

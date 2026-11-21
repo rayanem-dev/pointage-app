@@ -109,16 +109,17 @@ final class Pointage {
         $p = Dates::parseKey($key); $nd = Dates::daysInMonth($p['y'], $p['m']); $end = $key . '-' . Dates::pad($nd);
         $ordered = self::sortVehLast($visibleAgents);
         $months = self::loadMonths(array_map(fn($a) => $a['id'], $ordered));
-        $rows = [];
+        $rows = []; $dem = Contrats::demandeKeys(); // poste « à la demande » : pointé quand il intervient, sans rotation ni prévision
         foreach ($ordered as $a) {
+            $aLaDemande = $a['type'] !== 'vehicule' && isset($dem[$a['contrat'] . '|' . Format::norm($a['fonction'])]);
             $tl = Cycle::timelineOf($months, $a['id']); $ap = Agents::rotationParams($a, $params);
-            $fc = $withForecast && $a['type'] !== 'vehicule' ? Cycle::forecastOf($tl, $ap, $end) : [];
+            $fc = $withForecast && $a['type'] !== 'vehicule' && !$aLaDemande ? Cycle::forecastOf($tl, $ap, $end) : [];
             $cy = Cycle::cycleOf($tl, $ap);
-            $prevision = ['etat' => $a['type'] === 'vehicule' ? 'vehicule' : ($cy ? 'ok' : 'aucun'), 'derniere' => $cy ? $cy['last'] : ''];
+            $prevision = ['etat' => $a['type'] === 'vehicule' ? 'vehicule' : ($aLaDemande ? 'demande' : ($cy ? 'ok' : 'aucun')), 'derniere' => $cy ? $cy['last'] : ''];
             $days = [];
             for ($i = 0; $i < $nd; $i++) { $d = $key . '-' . Dates::pad($i + 1); $days[] = ['statut' => $tl[$d] ?? '', 'prevu' => isset($tl[$d]) ? '' : ($fc[$d] ?? '')]; }
             $one = [$key => $months[$key] ?? []];
-            $rows[] = ['id' => $a['id'], 'rotation' => $a['rotation'], 'nom' => $a['nom'], 'type' => $a['type'] === 'vehicule' ? 'vehicule' : 'personne', 'fonction' => $a['fonction'], 'affectation' => $a['affectation'], 'contrat' => $a['contrat'], 'chef_id' => $a['chef_id'], 'prevision' => $prevision, 'days' => $days, 'mois' => Cycle::totalsOf($one, $a['id']), 'cumul' => Cycle::totalsOf($months, $a['id'], $key)];
+            $rows[] = ['id' => $a['id'], 'rotation' => $a['rotation'], 'nom' => $a['nom'], 'type' => $a['type'] === 'vehicule' ? 'vehicule' : 'personne', 'fonction' => $a['fonction'], 'affectation' => $a['affectation'], 'contrat' => $a['contrat'], 'chef_id' => $a['chef_id'], 'prevision' => $prevision, 'demande' => $aLaDemande, 'days' => $days, 'mois' => Cycle::totalsOf($one, $a['id']), 'cumul' => Cycle::totalsOf($months, $a['id'], $key)];
         }
         return ['month' => $key, 'label' => Dates::monthLabel($key), 'nd' => $nd, 'rows' => $rows, 'feries' => Holidays::between($key . '-01', $end, $params['feries_perso']), 'today' => Dates::today()];
     }
@@ -134,10 +135,10 @@ final class Pointage {
         $dates = []; foreach ($spans as $s) for ($d = 1; $d <= $s['nd']; $d++) $dates[] = $s['key'] . '-' . Dates::pad($d);
         $ordered = self::sortVehLast($visibleAgents);
         $months = self::loadMonths(array_map(fn($a) => $a['id'], $ordered));
-        $rows = [];
+        $rows = []; $dem = Contrats::demandeKeys();
         foreach ($ordered as $a) {
             $tl = Cycle::timelineOf($months, $a['id']);
-            $fc = $withForecast && $a['type'] !== 'vehicule' ? Cycle::forecastOf($tl, Agents::rotationParams($a, $params), $to) : [];
+            $fc = $withForecast && $a['type'] !== 'vehicule' && !isset($dem[$a['contrat'] . '|' . Format::norm($a['fonction'])]) ? Cycle::forecastOf($tl, Agents::rotationParams($a, $params), $to) : [];
             $tot = ['T' => 0, 'R' => 0, 'ABS' => 0]; $chars = '';
             foreach ($dates as $d) {
                 $real = $tl[$d] ?? null;

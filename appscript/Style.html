@@ -74,7 +74,16 @@ table { border-collapse: collapse; width: 100%; }
 .table th, .table td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: middle; } .table th { background: var(--head); font-size: .8rem; position: sticky; top: 0; }
 .table input { padding: 5px 7px; } .table input.qty { width: 90px; } .table tr.off { opacity: .5; } .actions { white-space: nowrap; } .actions button { margin-right: 4px; padding: 4px 8px; font-size: .8rem; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-.stat { text-align: center; } .stat b { font-size: 1.8rem; display: block; } .stat.st-T, .stat.st-R, .stat.st-ABS { color: #fff; } .stat.st-T small, .stat.st-R small, .stat.st-ABS small { color: #fff; opacity: .9; }
+.stat { text-align: left; border-top: 3px solid var(--line); } .stat b { font-size: 1.7rem; font-weight: 600; display: block; line-height: 1.2; } .stat small { color: var(--muted); font-size: .74rem; text-transform: uppercase; letter-spacing: .04em; }
+.stat.st-T { border-top-color: var(--c-T); } .stat.st-R { border-top-color: var(--c-R); } .stat.st-ABS { border-top-color: var(--c-ABS); }
+.tb-mois .mois-ligne { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 6px 0 4px; } .mois-item { padding: 4px 14px; border-inline-start: 3px solid var(--line); } .mois-item small { display: block; color: var(--muted); font-size: .74rem; text-transform: uppercase; letter-spacing: .04em; } .mois-item b { font-size: 1.9rem; font-weight: 600; line-height: 1.25; }
+.mois-item.m-T { border-color: var(--c-T); } .mois-item.m-R { border-color: var(--c-R); } .mois-item.m-ABS { border-color: var(--c-ABS); } .mois-item.m-taux { border-color: var(--accent); }
+/* totaux T / CR / ABS / Solde collés à droite des grilles : toujours visibles sans défiler */
+.grid { --tw: 42px; --nt: 4; } .grid.tl { --tw: 36px; } .grid.t7 { --nt: 7; } .grid .tot { position: sticky; width: var(--tw); min-width: var(--tw); max-width: var(--tw); box-sizing: border-box; z-index: 2; } .grid th.tot { z-index: 4; background: var(--head2); }
+.grid .tot { right: calc(var(--tw) * (var(--nt) - var(--k, 1))); } .grid .tot1 { --k: 1; border-inline-start: 2px solid var(--accent); } .grid .tot2 { --k: 2; } .grid .tot3 { --k: 3; } .grid .tot4 { --k: 4; } .grid .tot5 { --k: 5; } .grid .tot6 { --k: 6; } .grid .tot7 { --k: 7; }
+.grid.t7 .tot4 { border-inline-start: 2px solid var(--line); }
+@media (max-width: 900px) { .grid .tot { position: static; } }
+.grid tfoot td { font-weight: 700; background: var(--head2); border-top: 2px solid var(--accent); } .grid tfoot td.sticky { z-index: 3; }
 .stat.pos b { color: var(--pos); } .stat.neg b { color: var(--neg); }
 .card.today { display: grid; gap: 6px; border-left: 8px solid var(--line); } .card.today.s-T { border-color: var(--c-T); } .card.today.s-R { border-color: var(--c-R); } .card.today.s-ABS { border-color: var(--c-ABS); } /* carte « aujourd'hui » seulement : jamais la colonne du jour dans la grille */
 /* carte « Aujourd'hui » de l'agent : anneau + état + phrase + barre */
