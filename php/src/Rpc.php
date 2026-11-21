@@ -193,6 +193,13 @@ final class Rpc {
             'clientAdminAcces' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => Tenants::adminSendAccess($u, $a[0] ?? '', $a[1] ?? '')],
             'editeurContact' => ['roles' => $A, 'fn' => function ($u) { Tenants::requireOwner($u); return Tenants::contact(); }],
             'editeurContactSave' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => Tenants::setContact($u, $a[0] ?? [])],
+            'smtpGet' => ['roles' => $A, 'fn' => function ($u) { Tenants::requireOwner($u); return Mail::reglagesGet(); }],
+            'smtpSave' => ['roles' => $A, 'write' => true, 'fn' => function ($u, $a) { Tenants::requireOwner($u); return Mail::reglagesSave($a[0] ?? []); }],
+            'smtpTest' => ['roles' => $A, 'fn' => function ($u) {
+                Tenants::requireOwner($u); $to = trim((string)($u['email'] ?? '')) ?: (string)Tenants::contact()['email'];
+                if (!Format::validEmail($to)) throw httpErr("Renseignez d'abord votre e-mail (Mon contact) pour recevoir le message d'essai");
+                Mail::send(['to' => $to, 'subject' => "Sijil : essai d'envoi d'e-mail", 'body' => "Si vous lisez ce message, l'envoi des e-mails de Sijil fonctionne."]); return ['envoye' => true, 'to' => $to];
+            }],
             'clientEnvoyer' => ['roles' => $A, 'fn' => fn($u, $a) => Tenants::envoyerMessage($u, $a[0] ?? '', $a[1] ?? '', $a[2] ?? '')],
             'demoSwitch' => ['fn' => fn($u, $a) => Demo::switchTo((string)($a[0] ?? ''))],
             'demoStatus' => ['roles' => $A, 'fn' => function ($u) { Tenants::requireOwner($u); return Demo::status(); }],

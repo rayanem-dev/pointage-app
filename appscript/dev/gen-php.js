@@ -30,7 +30,7 @@ const SHIM = `<script>window.google={script:{url:{getLocation:function(cb){cb({p
  if(name==='withSuccessHandler')return function(f){return mk(f,fail)};
  if(name==='withFailureHandler')return function(f){return mk(ok,f)};
  return function(token,fn,args){var a=Array.prototype.slice.call(arguments);fetch('api.php',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({token:a[0],name:a[1],args:a[2]})}).then(function(r){return r.json()}).then(ok).catch(fail)}}})}return mk(function(){},function(){})})()}};</script>`;
-const page = read('Index.html').replace('<body>', '<body><script>window.__CODE = "";</script>').replace(/<\?!= include\('(\w+)'\); \?>/g, (m, n) => (n === 'App' ? SHIM : '') + read(`${n}.html`));
+const page = read('Index.html').replace('<body>', '<body><script>window.__CODE = ""; window.__PHP = true;</script>').replace(/<\?!= include\('(\w+)'\); \?>/g, (m, n) => (n === 'App' ? SHIM : '') + read(`${n}.html`));
 fs.mkdirSync(path.join(OUT, 'public'), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'public', 'app.html'), page);
 console.log('php/ : Generated.php, schema.sql, public/app.html (' + Object.keys(CFG.TABLES).length + ' tables, ' + CHANGELOG.length + ' versions)');

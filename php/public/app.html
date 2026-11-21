@@ -193,7 +193,7 @@ select.langsel { width: auto; padding: 3px 6px; font-size: .8rem; }
 </style>
 
 </head>
-<body><script>window.__CODE = "";</script>
+<body><script>window.__CODE = ""; window.__PHP = true;</script>
   <div id="app"><p class="center muted">Chargement…</p></div>
   <script>
 // Fichier généré par dev/gen-i18n.js : ne pas modifier à la main (dictionnaire dans dev/i18n-data.json).
@@ -2472,9 +2472,28 @@ function ClientsPage() {
       cardContact.replaceChildren(h('h2', null, 'Mon contact (affiché à mes clients)'), h('p', { class: 'muted' }, "Les clients voient ce contact dans leur onglet « À propos » et vous écrivent à cette adresse e-mail."),
         h('div', { class: 'row' }, field('Nom', nom), field('E-mail', mail, 'grow2'), field('Téléphone', tel)), cbox, sv);
     }).catch(function (e) { cardContact.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
+    // Messagerie (version PHP / MySQL uniquement) : serveur d'envoi des e-mails, réglé ici plutôt que dans config.php
+    var cardSmtp = null;
+    if (window.__PHP) {
+      var sbox = msgBox(); cardSmtp = h('section', { class: 'card compact' }, h('h2', null, 'Messagerie (envoi des e-mails)'), loading());
+      call('smtpGet').then(function (m) {
+        var host = h('input', { value: m.host, placeholder: 'mail.mondomaine.com' }); var port = h('input', { type: 'number', value: m.port, min: 1, max: 65535 });
+        var sec = h('select', null, h('option', { value: 'ssl' }, 'SSL (port 465)'), h('option', { value: 'tls' }, 'STARTTLS (port 587)'), h('option', { value: '' }, 'Aucun')); sec.value = m.secure;
+        var user = h('input', { value: m.user, placeholder: 'adresse de la boîte e-mail', autocomplete: 'off' });
+        var pass = h('input', { type: 'password', value: '', autocomplete: 'new-password', placeholder: m.pass_set ? '•••••••• (inchangé)' : '' });
+        var from = h('input', { type: 'email', value: m.from, placeholder: 'expéditeur (la même adresse que la boîte)' });
+        var sv = h('button', { class: 'primary', type: 'button' }, 'Enregistrer'); var ts = h('button', { type: 'button' }, "Envoyer un e-mail d'essai");
+        sv.onclick = function () { act(sv, sbox, function () { return call('smtpSave', { host: host.value, port: Number(port.value), secure: sec.value, user: user.value, pass: pass.value, from: from.value }); }, 'Réglages enregistrés').then(function () { pass.value = ''; }); };
+        ts.onclick = function () { act(ts, sbox, function () { return call('smtpTest'); }, "E-mail d'essai envoyé à votre adresse (voir Mon contact)"); };
+        cardSmtp.replaceChildren(h('h2', null, 'Messagerie (envoi des e-mails)'),
+          h('p', { class: 'muted' }, "Source actuelle : " + (m.source === 'console' ? 'cette page' : m.source === 'config' ? 'config.php' : 'messagerie du serveur (mail)') + ". Laissez le serveur vide pour revenir à config.php. Le mot de passe n'est jamais réaffiché."),
+          h('div', { class: 'row' }, field('Serveur', host, 'grow2'), field('Port', port), field('Chiffrement', sec)),
+          h('div', { class: 'row' }, field('Identifiant', user, 'grow2'), field('Mot de passe', pass, 'grow2')), h('div', { class: 'row' }, field('Expéditeur', from, 'grow2')), sbox, sv, ts);
+      }).catch(function (e) { cardSmtp.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
+    }
     wrap.replaceChildren(licencesCard(data), demoCard(), form, res, h('section', { class: 'card' }, h('h2', null, 'Clients (' + data.clients.length + ')'),
       h('p', { class: 'muted' }, "Suspendre ou laisser expirer la licence bloque aussitôt la connexion et les sessions ouvertes de ce client, sans toucher aux autres. Le lien d'invitation fonctionne aussi en QR code."),
-      h('div', { class: 'gridwrap' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, ['Code', 'Société', 'Statut', 'Fin de licence', 'Vitrine', 'Adresse /exec dédiée (facultatif)', 'Actions'].map(function (t) { return h('th', null, t); }))), h('tbody', null, rows)))), cardContact);
+      h('div', { class: 'gridwrap' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, ['Code', 'Société', 'Statut', 'Fin de licence', 'Vitrine', 'Adresse /exec dédiée (facultatif)', 'Actions'].map(function (t) { return h('th', null, t); }))), h('tbody', null, rows)))), cardContact, cardSmtp);
   }
   load();
   return wrap;

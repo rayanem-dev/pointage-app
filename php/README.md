@@ -24,6 +24,7 @@ L'interface (`public/app.html`) est **générée à partir de la version Apps Sc
 | Sauvegarde complète en **fichier** téléchargeable / restaurable (même format que la version Apps Script, documents et logos au choix), export Excel des agents | ✅ |
 | Plusieurs sociétés dans la même base (un jeu de tables par société), code entreprise à la connexion, console de l'éditeur (créer / suspendre / supprimer une société, licences, accès support), licence : consultation seule 30 jours puis blocage | ✅ |
 | Installation sur l'écran d'accueil (bande « Installer Sijil », HTTPS requis) | ✅ |
+| Envoi des e-mails réglé dans la console de l'éditeur (SMTP, mot de passe chiffré, e-mail d'essai) ; `config.php` en secours | ✅ |
 | Démonstration publique (entreprise DEMO), demandes d'essai et console Prospects | ✅ |
 
 ## Installation (hébergement mutualisé, cPanel)
@@ -39,7 +40,7 @@ L'interface (`public/app.html`) est **générée à partir de la version Apps Sc
 
 Dossiers d'écriture : `data/` (documents déposés, logos, sauvegardes) doit être inscriptible par PHP et **jamais publié** (il contient `.htaccess` qui refuse tout accès). `config.php` ne doit pas être lisible depuis le web.
 
-Extensions PHP nécessaires : `pdo_mysql`, `mbstring`, `zip`, `gd`, `intl` (recommandée). E-mails : `mail()` du serveur ; le domaine de `mail_from` doit avoir des enregistrements SPF/DKIM pour éviter les spams.
+Extensions PHP nécessaires : `pdo_mysql`, `mbstring`, `zip`, `gd`, `intl` (recommandée). E-mails : réglages SMTP dans la console (Clients → Messagerie), sinon `smtp` de `config.php`, sinon `mail()` du serveur ; le domaine de `mail_from` doit avoir des enregistrements SPF/DKIM pour éviter les spams.
 
 ## Plusieurs sociétés dans la même base
 

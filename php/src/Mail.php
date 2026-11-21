@@ -30,19 +30,51 @@ final class Mail {
             . '<tr><td style="background:' . $f . ';padding:14px 24px;color:#7a8794;font-size:12px;line-height:1.5;border-top:1px solid #e6ecf3"><b style="color:' . $b . '">Sijil</b><br>' . self::copyright() . '</td></tr>'
             . '</table></td></tr></table></body></html>';
     }
+    // ----- Réglages d'envoi saisis dans la console de l'éditeur (prioritaires), sinon config.php (« smtp », « mail_from ») -----
+    private static function cle(): string { return hash('sha256', 'sijil-smtp|' . json_encode(conf('db', [])) . '|' . (string)conf('cron_key', ''), true); }
+    private static function chiffrer(string $t): string { $iv = random_bytes(12); $c = openssl_encrypt($t, 'aes-256-gcm', self::cle(), OPENSSL_RAW_DATA, $iv, $tag); return base64_encode($iv . $tag . $c); }
+    private static function dechiffrer(string $t): string { $b = base64_decode($t, true); if ($b === false || strlen($b) < 29) return ''; $r = openssl_decrypt(substr($b, 28), 'aes-256-gcm', self::cle(), OPENSSL_RAW_DATA, substr($b, 0, 12), substr($b, 12, 16)); return $r === false ? '' : $r; }
+    /** Réglages effectifs : ['from'=>…, 'smtp'=>[host,port,secure,user,pass]|null, 'source'=>'console'|'config'|'serveur']. */
+    public static function reglages(): array {
+        $p = Store::withPrefixe('', fn() => Props::prefix('SMTP_') + Props::prefix('MAIL_FROM'));
+        $from = (string)($p['MAIL_FROM'] ?? '') ?: (string)conf('mail_from', 'noreply@localhost');
+        if (!empty($p['SMTP_HOST'])) return ['from' => $from, 'source' => 'console', 'smtp' => ['host' => $p['SMTP_HOST'], 'port' => (int)($p['SMTP_PORT'] ?? 0) ?: null, 'secure' => $p['SMTP_SECURE'] ?? 'ssl', 'user' => $p['SMTP_USER'] ?? '', 'pass' => self::dechiffrer((string)($p['SMTP_PASS'] ?? ''))]];
+        $c = conf('smtp'); $ok = is_array($c) && !empty($c['host']);
+        return ['from' => $from, 'source' => $ok ? 'config' : 'serveur', 'smtp' => $ok ? $c : null];
+    }
+    /** Pour l'écran : jamais le mot de passe, seulement s'il est renseigné. */
+    public static function reglagesGet(): array {
+        $r = self::reglages(); $s = $r['smtp'] ?? [];
+        return ['host' => (string)($s['host'] ?? ''), 'port' => (int)($s['port'] ?? 0) ?: 465, 'secure' => (string)($s['secure'] ?? 'ssl'), 'user' => (string)($s['user'] ?? ''), 'pass_set' => !empty($s['pass']), 'from' => $r['from'], 'source' => $r['source']];
+    }
+    public static function reglagesSave(array $o): array {
+        $host = trim((string)($o['host'] ?? ''));
+        if ($host !== '' && !preg_match('/^[A-Za-z0-9.-]{3,190}$/', $host)) throw httpErr('Serveur de messagerie invalide');
+        $secure = strtolower((string)($o['secure'] ?? 'ssl')); if (!in_array($secure, ['ssl', 'tls', ''], true)) throw httpErr('Chiffrement invalide');
+        $port = (int)($o['port'] ?? 0); if ($host !== '' && ($port < 1 || $port > 65535)) throw httpErr('Port invalide');
+        $from = trim((string)($o['from'] ?? '')); if ($from !== '' && !Format::validEmail($from)) throw httpErr("Adresse d'expéditeur invalide");
+        $user = trim((string)($o['user'] ?? ''));
+        Store::withPrefixe('', function () use ($host, $secure, $port, $from, $user, $o) {
+            if ($host === '') { foreach (['SMTP_HOST', 'SMTP_PORT', 'SMTP_SECURE', 'SMTP_USER', 'SMTP_PASS', 'MAIL_FROM'] as $k) Props::delete($k); return; } // champ serveur vide = retour à config.php
+            Props::set('SMTP_HOST', $host); Props::set('SMTP_PORT', (string)$port); Props::set('SMTP_SECURE', $secure); Props::set('SMTP_USER', $user); Props::set('MAIL_FROM', $from);
+            $pw = (string)($o['pass'] ?? ''); if ($pw !== '') Props::set('SMTP_PASS', self::chiffrer($pw)); // mot de passe vide = on garde l'ancien
+        });
+        return self::reglagesGet();
+    }
+
     /** Messages envoyés pendant les tests (config « mail_capture ») au lieu d'être expédiés. */
     public static array $sent = [];
     public static function send(array $o): bool {
         if (Demo::isDemo()) { error_log('Démonstration : e-mail non envoyé (' . ($o['subject'] ?? '') . ')'); return false; } // jamais d'e-mail réel depuis la démonstration
-        $from = conf('mail_from', 'noreply@localhost'); $name = 'Sijil';
+        $reg = self::reglages(); $from = $reg['from']; $name = 'Sijil';
         if (conf('mail_capture')) { self::$sent[] = $o; return true; }
         $boundary = 'b' . bin2hex(random_bytes(8));
         $headers = ['MIME-Version: 1.0', 'From: =?UTF-8?B?' . base64_encode($name) . '?= <' . $from . '>', 'Content-Type: multipart/alternative; boundary="' . $boundary . '"'];
         if (!empty($o['replyTo'])) $headers[] = 'Reply-To: ' . $o['replyTo'];
         $body = "--$boundary\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($o['body'] ?? '')) . "--$boundary\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode(self::html($o))) . "--$boundary--";
         $subject = '=?UTF-8?B?' . base64_encode($o['subject'] ?? '') . '?=';
-        $smtp = conf('smtp');
-        if (is_array($smtp) && !empty($smtp['host'])) { self::smtp($smtp, $from, (string)$o['to'], $subject, $body, $headers); return true; } // serveur SMTP (config.php, clé « smtp »)
+        $smtp = $reg['smtp'];
+        if (is_array($smtp) && !empty($smtp['host'])) { self::smtp($smtp, $from, (string)$o['to'], $subject, $body, $headers); return true; } // serveur SMTP (console de l'éditeur, sinon config.php)
         $ok = @mail($o['to'], $subject, $body, implode("\r\n", $headers));
         if (!$ok) throw httpErr("Envoi de l'e-mail impossible (vérifiez la configuration du serveur de messagerie)");
         return true;
