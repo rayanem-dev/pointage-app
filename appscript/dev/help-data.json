@@ -20,7 +20,7 @@
      "Sijil من الألف إلى الياء"
     ],
     "x": [
-     "Sijil gère le temps de travail (rotations comprises) et la mise à disposition du personnel et du matériel de prestation de services, de bout en bout : 1) le bordereau des prix du contrat est déposé et lu automatiquement ; 2) le contrat fixe les fonctions, les effectifs et les prix ; 3) les agents et les véhicules sont affectés ; 4) le personnel est pointé jour après jour, avec ses prévisions, ses congés et ses documents ; 5) l'attachement du mois est édité à partir des jours réellement pointés, puis validé ; 6) la facture en découle (si l'administrateur a activé le module Facturation dans Setup → Contrat). Le client suit tout et laisse ses remarques.",
+     "Sijil gère le temps de travail (rotations comprises) et la mise à disposition du personnel et du matériel de prestation de services, de bout en bout : 1) le bordereau des prix du contrat est déposé et lu automatiquement ; 2) le contrat fixe les fonctions, les effectifs et les prix ; 3) les agents et les véhicules sont affectés ; 4) le personnel est pointé jour après jour, avec ses prévisions, ses congés et ses documents ; 5) l'attachement du mois est édité à partir des jours réellement pointés, puis validé ; 6) la facture en découle (si l'administrateur a activé le module Facturation dans Paramètres → Contrat). Le client suit tout et laisse ses remarques.",
      "Sijil manages the provision of staff and service delivery from start to finish: 1) the contract's price schedule is uploaded and read automatically; 2) the contract sets the functions, staffing and prices; 3) agents and vehicles are assigned; 4) staff are recorded day after day, with forecasts, leave and documents; 5) the month's statement is produced from the days actually recorded, then validated; 6) the invoice follows. The client follows everything and leaves remarks.",
      "يدير Sijil توفير الأعوان وتقديم الخدمات من البداية إلى النهاية: 1) يُرفع جدول أسعار العقد ويُقرأ تلقائيًا؛ 2) يحدّد العقد الوظائف والأعداد والأسعار؛ 3) يُعيَّن الأعوان والمركبات؛ 4) يُسجَّل حضور الأعوان يومًا بيوم مع التوقعات والإجازات والوثائق؛ 5) يُعدّ كشف إنجاز الشهر انطلاقًا من الأيام المسجَّلة فعليًا ثم يُعتمد؛ 6) وتنتج الفاتورة عنه. ويتابع الزبون كل شيء ويترك ملاحظاته."
     ]
@@ -340,9 +340,9 @@
      "عروض 3 أشهر و6 أشهر وسنة والأعياد"
     ],
     "x": [
-     "Sur « Pointage global » (ou « Mon groupe »), les boutons Mois, 3 mois, 6 mois et 1 an étalent la grille à partir du mois choisi. Le jour d'aujourd'hui est marqué. Les fêtes nationales et religieuses algériennes sont marquées ; les dates religieuses sont estimées (un jour d'écart possible) et se corrigent dans Setup → Rotation.",
-     "On \"Global attendance\" (or \"My group\"), the buttons Month, 3 months, 6 months and 1 year spread the grid from the chosen month. Today is marked. Algerian national and religious holidays are marked; religious dates are estimated (a one-day difference is possible) and can be corrected in Setup → Rotation.",
-     "في «الحضور العام» (أو «فريقي») تمدّد أزرار شهر و3 أشهر و6 أشهر وسنة الشبكة ابتداءً من الشهر المختار. يُميَّز اليوم الحالي. وتُميَّز الأعياد الوطنية والدينية الجزائرية؛ والتواريخ الدينية تقديرية (قد يختلف يوم) ويمكن تصحيحها في الإعداد ← التناوب."
+     "Sur « Pointage global » (ou « Mon groupe »), les boutons Mois, 3 mois, 6 mois et 1 an étalent la grille à partir du mois choisi. Le jour d'aujourd'hui est marqué. Les fêtes nationales et religieuses algériennes sont marquées ; les dates religieuses sont estimées (un jour d'écart possible) et se corrigent dans Paramètres → Rotation.",
+     "On \"Global attendance\" (or \"My group\"), the buttons Month, 3 months, 6 months and 1 year spread the grid from the chosen month. Today is marked. Algerian national and religious holidays are marked; religious dates are estimated (a one-day difference is possible) and can be corrected in Settings → Rotation.",
+     "في «الحضور العام» (أو «فريقي») تمدّد أزرار شهر و3 أشهر و6 أشهر وسنة الشبكة ابتداءً من الشهر المختار. يُميَّز اليوم الحالي. وتُميَّز الأعياد الوطنية والدينية الجزائرية؛ والتواريخ الدينية تقديرية (قد يختلف يوم) ويمكن تصحيحها في الإعدادات ← التناوب."
     ],
     "img": {
      "f": "pointage-global",
@@ -551,9 +551,9 @@
      "الإرسال إلى الإدارة"
     ],
     "x": [
-     "Cochez les demandes à transmettre, ajoutez une note si besoin, puis « Envoyer à la direction » : une seule demande groupée part par e-mail (adresse de la direction à renseigner dans Setup → Prestataire).",
-     "Tick the requests to forward, add a note if needed, then \"Send to management\": a single grouped request is sent by e-mail (management's address is set in Setup → Provider).",
-     "حدّد الطلبات المراد إحالتها وأضف ملاحظة عند الحاجة ثم «إرسال إلى الإدارة»: يُرسل طلب جماعي واحد بالبريد (يُدخل عنوان الإدارة في الإعداد ← المؤدّي)."
+     "Cochez les demandes à transmettre, ajoutez une note si besoin, puis « Envoyer à la direction » : une seule demande groupée part par e-mail (adresse de la direction à renseigner dans Paramètres → Prestataire).",
+     "Tick the requests to forward, add a note if needed, then \"Send to management\": a single grouped request is sent by e-mail (management's address is set in Settings → Provider).",
+     "حدّد الطلبات المراد إحالتها وأضف ملاحظة عند الحاجة ثم «إرسال إلى الإدارة»: يُرسل طلب جماعي واحد بالبريد (يُدخل عنوان الإدارة في الإعدادات ← المؤدّي)."
     ]
    },
    {
@@ -669,9 +669,9 @@
      "إعداد شهادة عمل أو شهادة توظيف أو سند عطلة"
     ],
     "x": [
-     "Onglet « Documents », carte « Établir un document RH » : choisissez l'agent et le document (certificat de travail, attestation de travail, titre de congé), puis « Préparer le document ». Sijil remplit les champs avec ce qu'il sait : nom et prénom, fonction, date d'entrée, et, depuis la fiche RH, la date et le lieu de naissance et le n° de sécurité sociale ; l'en-tête reprend le nom, l'adresse, le logo et le n° d'employeur de Setup → Prestataire. Relisez, corrigez, regardez l'« Aperçu », puis « Générer et ranger dans l'espace de l'agent » : le PDF est nommé et classé comme un document déposé, et l'agent est prévenu. Sur une demande « À clôturer », le bouton « Établir le document » fait la même chose ; pour un titre de congé, les dates viennent de la demande, la reprise et le nombre de jours sont calculés, et le cadre « Détail calcul du droit de congé » apparaît si vous remplissez les jours de présence, le droit ou le reliquat. Réservé à l'administrateur et aux responsables d'équipe autorisés par lui (case de la fiche du responsable). Le document sort sans signature ni cachet : imprimez-le pour le signer, ou déposez ensuite la version signée.",
-     "\"Documents\" tab, \"Draw up an HR document\" card: choose the agent and the document (work certificate, employment attestation, leave permit), then \"Prepare the document\". Sijil fills in what it knows: name, position, start date and, from the HR sheet, date and place of birth and social security no.; the header uses the name, address, logo and employer no. from Setup → Provider. Review, correct, check the \"Preview\", then \"Generate and file in the agent's space\": the PDF is named and filed like an uploaded document, and the agent is notified. On a request \"To close\", the \"Draw up the document\" button does the same; for a leave permit, dates come from the request, return date and number of days are calculated, and the \"Leave entitlement calculation\" box appears if you fill in days present, entitlement or carry-over. Reserved to the administrator and to team managers he authorises (box on the manager's form). The document comes without signature or stamp: print it to sign, or upload the signed version afterwards.",
-     "تبويب «المستندات»، بطاقة «إعداد وثيقة إدارية»: اختر العون والمستند (شهادة عمل، شهادة توظيف، سند عطلة) ثم «تحضير المستند». يملأ Sijil ما يعرفه: الاسم واللقب، الوظيفة، تاريخ الالتحاق، ومن بطاقة الموارد البشرية تاريخ ومكان الميلاد ورقم الضمان الاجتماعي؛ وتأخذ الترويسة الاسم والعنوان والشعار ورقم المستخدِم من الإعداد ← المزوّد. راجع وصحّح وانظر «معاينة» ثم «إنشاء وحفظ في فضاء العون»: يُسمّى ملف PDF ويُصنَّف كمستند مودَع ويُبلَّغ العون. على طلب «للإغلاق» يقوم زر «إعداد المستند» بالأمر نفسه؛ في سند العطلة تأتي التواريخ من الطلب ويُحسب تاريخ الاستئناف وعدد الأيام، ويظهر إطار «تفصيل حساب الحق في العطلة» إذا ملأت أيام الحضور أو الحق أو المتبقّي. مخصّص للمسؤول ولمسؤولي الفرق الذين يرخّص لهم (خانة في بطاقة المسؤول). يخرج المستند دون توقيع ولا ختم: اطبعه للتوقيع أو أودع النسخة الموقّعة بعد ذلك."
+     "Onglet « Documents », carte « Établir un document RH » : choisissez l'agent et le document (certificat de travail, attestation de travail, titre de congé), puis « Préparer le document ». Sijil remplit les champs avec ce qu'il sait : nom et prénom, fonction, date d'entrée, et, depuis la fiche RH, la date et le lieu de naissance et le n° de sécurité sociale ; l'en-tête reprend le nom, l'adresse, le logo et le n° d'employeur de Paramètres → Prestataire. Relisez, corrigez, regardez l'« Aperçu », puis « Générer et ranger dans l'espace de l'agent » : le PDF est nommé et classé comme un document déposé, et l'agent est prévenu. Sur une demande « À clôturer », le bouton « Établir le document » fait la même chose ; pour un titre de congé, les dates viennent de la demande, la reprise et le nombre de jours sont calculés, et le cadre « Détail calcul du droit de congé » apparaît si vous remplissez les jours de présence, le droit ou le reliquat. Réservé à l'administrateur et aux responsables d'équipe autorisés par lui (case de la fiche du responsable). Le document sort sans signature ni cachet : imprimez-le pour le signer, ou déposez ensuite la version signée.",
+     "\"Documents\" tab, \"Draw up an HR document\" card: choose the agent and the document (work certificate, employment attestation, leave permit), then \"Prepare the document\". Sijil fills in what it knows: name, position, start date and, from the HR sheet, date and place of birth and social security no.; the header uses the name, address, logo and employer no. from Settings → Provider. Review, correct, check the \"Preview\", then \"Generate and file in the agent's space\": the PDF is named and filed like an uploaded document, and the agent is notified. On a request \"To close\", the \"Draw up the document\" button does the same; for a leave permit, dates come from the request, return date and number of days are calculated, and the \"Leave entitlement calculation\" box appears if you fill in days present, entitlement or carry-over. Reserved to the administrator and to team managers he authorises (box on the manager's form). The document comes without signature or stamp: print it to sign, or upload the signed version afterwards.",
+     "تبويب «المستندات»، بطاقة «إعداد وثيقة إدارية»: اختر العون والمستند (شهادة عمل، شهادة توظيف، سند عطلة) ثم «تحضير المستند». يملأ Sijil ما يعرفه: الاسم واللقب، الوظيفة، تاريخ الالتحاق، ومن بطاقة الموارد البشرية تاريخ ومكان الميلاد ورقم الضمان الاجتماعي؛ وتأخذ الترويسة الاسم والعنوان والشعار ورقم المستخدِم من الإعدادات ← المزوّد. راجع وصحّح وانظر «معاينة» ثم «إنشاء وحفظ في فضاء العون»: يُسمّى ملف PDF ويُصنَّف كمستند مودَع ويُبلَّغ العون. على طلب «للإغلاق» يقوم زر «إعداد المستند» بالأمر نفسه؛ في سند العطلة تأتي التواريخ من الطلب ويُحسب تاريخ الاستئناف وعدد الأيام، ويظهر إطار «تفصيل حساب الحق في العطلة» إذا ملأت أيام الحضور أو الحق أو المتبقّي. مخصّص للمسؤول ولمسؤولي الفرق الذين يرخّص لهم (خانة في بطاقة المسؤول). يخرج المستند دون توقيع ولا ختم: اطبعه للتوقيع أو أودع النسخة الموقّعة بعد ذلك."
     ],
     "roles": [
      "chef",
@@ -686,7 +686,7 @@
    "admin"
   ],
   "t": [
-   "Setup de l'entreprise",
+   "Paramètres de l'entreprise",
    "Company setup",
    "إعداد المؤسسة"
   ],
@@ -705,8 +705,8 @@
     "img": {
      "f": "setup",
      "c": [
-      "Setup : les réglages du prestataire et du contrat.",
-      "Setup: provider and contract settings.",
+      "Paramètres : les réglages du prestataire et du contrat.",
+      "Settings: provider and contract settings.",
       "الإعدادات: المتعامل والعقد."
      ]
     }
@@ -718,15 +718,15 @@
      "أنواع الطلبات"
     ],
     "x": [
-     "Setup → Demandes : l'administrateur choisit les types proposés aux agents et aux responsables (titre de congé, attestation de travail, fiche d'émoluments, CNAS, prolongations…) et ajoute les siens, par exemple « Certificat de travail », avec le document remis à la clôture. Les demandes déjà faites restent visibles quand un type est retiré.",
-     "Setup → Requests: the administrator chooses the types offered to employees and leaders (leave pass, work certificate, pay statement, social security, extensions…) and adds their own, for example \"Employment certificate\", with the document handed over at closing. Requests already made stay visible when a type is removed.",
+     "Paramètres → Demandes : l'administrateur choisit les types proposés aux agents et aux responsables (titre de congé, attestation de travail, fiche d'émoluments, CNAS, prolongations…) et ajoute les siens, par exemple « Certificat de travail », avec le document remis à la clôture. Les demandes déjà faites restent visibles quand un type est retiré.",
+     "Settings → Requests: the administrator chooses the types offered to employees and leaders (leave pass, work certificate, pay statement, social security, extensions…) and adds their own, for example \"Employment certificate\", with the document handed over at closing. Requests already made stay visible when a type is removed.",
      "الإعدادات ← الطلبات: يختار المدير الأنواع المعروضة على الأعوان والمسؤولين (رخصة عطلة، شهادة عمل، كشف الأجر، الضمان الاجتماعي، التمديدات…) ويضيف أنواعه، مثل «شهادة عمل»، مع الوثيقة التي تُسلَّم عند الإغلاق. تبقى الطلبات السابقة ظاهرة عند حذف نوع."
     ],
     "img": {
      "f": "setup-demandes",
      "c": [
-      "Setup → Demandes : types proposés et types ajoutés.",
-      "Setup → Requests: offered and added types.",
+      "Paramètres → Demandes : types proposés et types ajoutés.",
+      "Settings → Requests: offered and added types.",
       "الإعدادات ← الطلبات: الأنواع المعروضة والمضافة."
      ]
     }
@@ -798,9 +798,9 @@
      "إرسال بيانات الدخول بالبريد"
     ],
     "x": [
-     "Setup → Prestataire : à côté de chaque adresse e-mail du responsable pointage et du personnel administratif, « Envoyer l'accès » envoie à cette personne le lien, l'identifiant et un mot de passe provisoire (un nouveau à chaque envoi). Le compte est créé quand vous enregistrez la page. Réservé à l'administrateur. L'éditeur dispose du même bouton pour le gérant d'un client (Clients → Gérant : e-mail / mot de passe).",
-     "Setup → Provider: next to each e-mail address of the attendance manager and administrative staff, \"Send access\" sends that person the link, username and a temporary password (a new one each time). The account is created when you save the page. Reserved to the administrator. The publisher has the same button for a client's manager (Clients → Manager: e-mail / password).",
-     "الإعداد ← المزوّد: بجانب كل عنوان بريد لمسؤول التسجيل والموظفين الإداريين يرسل «إرسال بيانات الدخول» إلى الشخص الرابط والمعرّف وكلمة مرور مؤقتة (جديدة في كل مرة). يُنشأ الحساب عند حفظ الصفحة. مخصّص للمسؤول. وللناشر الزر نفسه لمسيّر العميل (العملاء ← المسيّر: البريد / كلمة المرور)."
+     "Paramètres → Prestataire : à côté de chaque adresse e-mail du responsable pointage et du personnel administratif, « Envoyer l'accès » envoie à cette personne le lien, l'identifiant et un mot de passe provisoire (un nouveau à chaque envoi). Le compte est créé quand vous enregistrez la page. Réservé à l'administrateur. L'éditeur dispose du même bouton pour le gérant d'un client (Clients → Gérant : e-mail / mot de passe).",
+     "Settings → Provider: next to each e-mail address of the attendance manager and administrative staff, \"Send access\" sends that person the link, username and a temporary password (a new one each time). The account is created when you save the page. Reserved to the administrator. The publisher has the same button for a client's manager (Clients → Manager: e-mail / password).",
+     "الإعدادات ← المزوّد: بجانب كل عنوان بريد لمسؤول التسجيل والموظفين الإداريين يرسل «إرسال بيانات الدخول» إلى الشخص الرابط والمعرّف وكلمة مرور مؤقتة (جديدة في كل مرة). يُنشأ الحساب عند حفظ الصفحة. مخصّص للمسؤول. وللناشر الزر نفسه لمسيّر العميل (العملاء ← المسيّر: البريد / كلمة المرور)."
     ]
    }
   ]
@@ -823,8 +823,8 @@
      "الفوترة: التفعيل أو التعطيل"
     ],
     "x": [
-     "Dans Setup → Contrat, « Module Facturation » : s'il est désactivé, Sijil s'arrête à l'attachement ; la partie « Facture » disparaît des exports et de l'historique des contrats, et le serveur refuse toute facture. Les factures déjà établies sont conservées et réapparaissent à la réactivation. Un second réglage dit si les responsables d'équipe peuvent extraire l'attachement et la facture : selon chaque responsable (case de sa fiche Agent), tous, ou aucun. Seul l'administrateur peut modifier ces réglages.",
-     "In Setup → Contract, \"Invoicing module\": when off, Sijil stops at the statement; the \"Invoice\" part disappears from exports and from the contract history, and the server refuses any invoice. Invoices already issued are kept and come back when it is switched on again. A second setting tells whether team leaders can extract the statement and invoice: per leader (box in their Agent record), all, or none. Only the administrator can change these settings.",
+     "Dans Paramètres → Contrat, « Module Facturation » : s'il est désactivé, Sijil s'arrête à l'attachement ; la partie « Facture » disparaît des exports et de l'historique des contrats, et le serveur refuse toute facture. Les factures déjà établies sont conservées et réapparaissent à la réactivation. Un second réglage dit si les responsables d'équipe peuvent extraire l'attachement et la facture : selon chaque responsable (case de sa fiche Agent), tous, ou aucun. Seul l'administrateur peut modifier ces réglages.",
+     "In Settings → Contract, \"Invoicing module\": when off, Sijil stops at the statement; the \"Invoice\" part disappears from exports and from the contract history, and the server refuses any invoice. Invoices already issued are kept and come back when it is switched on again. A second setting tells whether team leaders can extract the statement and invoice: per leader (box in their Agent record), all, or none. Only the administrator can change these settings.",
      "في الإعدادات ← العقد، «وحدة الفوترة»: إذا عُطّلت يتوقف Sijil عند الكشف؛ ويختفي جزء «الفاتورة» من التصدير ومن سجل العقود، ويرفض الخادم أي فاتورة. تبقى الفواتير الصادرة محفوظة وتعود عند إعادة التفعيل. إعداد ثانٍ يحدّد هل يمكن لمسؤولي الفرق استخراج الكشف والفاتورة: حسب كل مسؤول (خانة في بطاقته)، أو الكل، أو لا أحد. وحده المدير يعدّل هذه الإعدادات."
     ]
    },
@@ -897,7 +897,7 @@
      "إنشاء الحساب"
     ],
     "x": [
-     "Saisissez les e-mails du contact client (4 au maximum) dans Setup → Client : un compte de consultation est créé, limité à ce contrat, et ses accès peuvent lui être envoyés par e-mail.",
+     "Saisissez les e-mails du contact client (4 au maximum) dans Paramètres → Client du contrat : un compte de consultation est créé, limité à ce contrat, et ses accès peuvent lui être envoyés par e-mail.",
      "Enter the client contact's e-mail in the contract: a view-only account is created, limited to that contract, and its access can be sent by e-mail.",
      "أدخل بريد جهة اتصال الزبون في العقد: يُنشأ حساب اطلاع محدود بهذا العقد ويمكن إرسال بيانات دخوله بالبريد."
     ]
@@ -1017,8 +1017,8 @@
      "قائمة تبدو قديمة أو غريبة"
     ],
     "x": [
-     "Cliquez sur « ↻ Actualiser » en bas de la page : Sijil relit les données. Pour l'administrateur, Setup → Maintenance → « Actualiser les données » vide aussi le cache du classeur. Rechargez enfin la page (Ctrl+F5) pour être sûr d'avoir la dernière version de l'application.",
-     "Click \"↻ Refresh\" at the bottom of the page: Sijil re-reads the data. For the administrator, Setup → Maintenance → \"Refresh data\" also clears the workbook cache. Finally reload the page (Ctrl+F5) to be sure you have the latest version of the app.",
+     "Cliquez sur « ↻ Actualiser » en bas de la page : Sijil relit les données. Pour l'administrateur, Paramètres → Maintenance → « Actualiser les données » vide aussi le cache du classeur. Rechargez enfin la page (Ctrl+F5) pour être sûr d'avoir la dernière version de l'application.",
+     "Click \"↻ Refresh\" at the bottom of the page: Sijil re-reads the data. For the administrator, Settings → Maintenance → \"Refresh data\" also clears the workbook cache. Finally reload the page (Ctrl+F5) to be sure you have the latest version of the app.",
      "انقر «↻ تحديث» أسفل الصفحة: يعيد Sijil قراءة البيانات. وللمسؤول، يمسح «تحديث البيانات» في الإعدادات ← الصيانة أيضًا الذاكرة المؤقتة للمصنّف. وأخيرًا أعد تحميل الصفحة (Ctrl+F5) للتأكد من آخر إصدار للتطبيق."
     ]
    }

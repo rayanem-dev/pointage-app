@@ -7813,5 +7813,85 @@
   "La fin du contrat précède son début",
   "The contract end is before its start",
   "نهاية العقد قبل بدايته"
+ ],
+ [
+  "Abonnés (",
+  "Subscribers (",
+  "المشتركون ("
+ ],
+ [
+  "Nouvel abonné",
+  "New subscriber",
+  "مشترك جديد"
+ ],
+ [
+  "Créer l’abonné",
+  "Create the subscriber",
+  "إنشاء المشترك"
+ ],
+ [
+  "Abonné créé",
+  "Subscriber created",
+  "تم إنشاء المشترك"
+ ],
+ [
+  "Abonné suspendu : réactivez-le (Statut) pour entrer",
+  "Subscriber suspended: reactivate it (Status) to enter",
+  "المشترك موقوف: أعد تفعيله (الحالة) للدخول"
+ ],
+ [
+  "Supprimer l’abonné « ",
+  "Delete the subscriber « ",
+  "حذف المشترك « "
+ ],
+ [
+  "Mon contact (affiché à mes abonnés)",
+  "My contact (shown to my subscribers)",
+  "جهة اتصالي (تظهر لمشتركيّ)"
+ ],
+ [
+  "reçoit les commentaires des abonnés",
+  "receives the subscribers' comments",
+  "يتلقى تعليقات المشتركون"
+ ],
+ [
+  "Les abonnés voient ce contact dans leur onglet « À propos » et vous écrivent à cette adresse e-mail.",
+  "Subscribers see this contact in their \"About\" tab and write to you at this e-mail address.",
+  "يرى المشتركون جهة الاتصال هذه في تبويب «حول» ويراسلونك على هذا البريد الإلكتروني."
+ ],
+ [
+  "Crée un classeur vierge pour cet abonné, son compte administrateur et son code entreprise. Le message de bienvenue (lien, code, mot de passe provisoire) est prêt à envoyer.",
+  "Creates a blank workbook for this subscriber, its administrator account and its company code. The welcome message (link, code, temporary password) is ready to send.",
+  "ينشئ مصنّفًا فارغًا لهذا المشترك وحساب المسؤول ورمز المؤسسة. رسالة الترحيب (الرابط والرمز وكلمة المرور المؤقتة) جاهزة للإرسال."
+ ],
+ [
+  "Ouvrir l'espace de cet abonné avec tous les droits de son administrateur (sans mot de passe)",
+  "Open this subscriber's space with all its administrator's rights (no password)",
+  "فتح مساحة هذا المشترك بكل صلاحيات مسؤولها (دون كلمة مرور)"
+ ],
+ [
+  "Suspendre ou laisser expirer la licence bloque aussitôt la connexion et les sessions ouvertes de cet abonné, sans toucher aux autres. Le lien d'invitation fonctionne aussi en QR code.",
+  "Suspending or letting the licence expire immediately blocks sign-in and open sessions for this subscriber, without affecting the others. The invitation link also works as a QR code.",
+  "تعليق الرخصة أو انتهاؤها يمنع فورًا الدخول والجلسات المفتوحة لهذا المشترك دون التأثير على الآخرين. رابط الدعوة يعمل أيضًا كرمز QR."
+ ],
+ [
+  "Abonné ",
+  "Subscriber ",
+  "المشترك "
+ ],
+ [
+  "Paramètres",
+  "Settings",
+  "الإعدادات"
+ ],
+ [
+  "Abonnés",
+  "Subscribers",
+  "المشتركون"
+ ],
+ [
+  "Client du contrat",
+  "Contract client",
+  "عميل العقد"
  ]
 ]

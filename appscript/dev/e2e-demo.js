@@ -75,7 +75,7 @@ const slug = (s) => s.replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 50);
     await go('Pointage global'); await p.locator('td.cell, tbody td').nth(60).click().catch(() => {}); await wait(600);
     await clickBtn('Excel'); await wait(1500); await clickBtn('PDF'); await wait(1500); await sansErreurVisible();
   });
-  await step('Agents : liste, personnel et matériel, formulaire de création', async () => { await go('Agents'); await voir(/Personnel et véhicules/); await voir(/VH/); await shot('03-agents'); });
+  await step('Agents : liste, personnel et matériel, formulaire de création', async () => { await go('Paramètres'); await tab('Agents'); await voir(/Personnel et véhicules/); await voir(/VH/); await shot('03-agents'); });
   await step('Agents : créer une personne (sans e-mail réel envoyé)', async () => {
     await p.locator('input').nth(0); const f = p.locator('form').first();
     await f.getByLabel(/Nom et prénom/i).fill('TEST DEMO PERSONNE').catch(async () => { await f.locator('input[type=text]').first().fill('TEST DEMO PERSONNE'); });
@@ -134,24 +134,24 @@ const slug = (s) => s.replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 50);
     const n = p.locator('input[placeholder="235/PS/2026"]').first(); await n.fill('001/DEMO/2026'); await wait(400);
     await p.getByRole('button', { name: 'PDF' }).last().click(); await wait(2500); await sansErreurVisible(); await shot('08-facture');
   });
-  await step('Exports : rouvrir impossible une fois facturé, historique du contrat', async () => { await go('Setup'); await tab('Contrat'); await voir(/Attachements et factures validés/); await sansErreurVisible(); });
+  await step('Exports : rouvrir impossible une fois facturé, historique du contrat', async () => { await go('Paramètres'); await tab('Contrat'); await voir(/Attachements et factures validés/); await sansErreurVisible(); });
   async function tab(nom) { await p.locator('main').getByText(nom, { exact: true }).first().click({ timeout: 4000 }); await wait(1100); }
-  await step('Connexions : qui est en ligne', async () => { await go('Connexions'); await voir(/en ligne|connexion/i); await sansErreurVisible(); });
+  await step('Connexions : qui est en ligne', async () => { await go('Paramètres'); await tab('Connexions'); await voir(/en ligne|connexion/i); await sansErreurVisible(); });
   await step('Aide : recherche', async () => { await go('Aide'); await p.locator('input[type=search], input[placeholder*="echerch"]').first().fill('matériel'); await wait(900); await voir(/Matériel/); await sansErreurVisible(); });
   for (const t of ['Prestataire (mon entreprise)', 'Client', 'Contrat', 'Rotation', 'Demandes', 'Maintenance']) {
-    await step('Setup → ' + t, async () => { await go('Setup'); await tab(t); await sansErreurVisible(); await shot('09-setup-' + slug(t)); });
+    await step('Setup → ' + t, async () => { await go('Paramètres'); await tab(t); await sansErreurVisible(); await shot('09-setup-' + slug(t)); });
   }
-  await step('Setup → Prestataire : modifier et enregistrer', async () => { await go('Setup'); await tab('Prestataire (mon entreprise)'); await p.locator('input[type=text]').first().fill('SARL HORIZON SERVICES (démo)'); await p.getByRole('button', { name: 'Enregistrer' }).first().click(); await wait(1500); await voir(/enregistré/i); });
-  await step('Setup → Rotation : enregistrer', async () => { await go('Setup'); await tab('Rotation'); await p.getByRole('button', { name: 'Enregistrer' }).first().click(); await wait(1500); await voir(/enregistré/i); });
+  await step('Setup → Prestataire : modifier et enregistrer', async () => { await go('Paramètres'); await tab('Prestataire (mon entreprise)'); await p.locator('input[type=text]').first().fill('SARL HORIZON SERVICES (démo)'); await p.getByRole('button', { name: 'Enregistrer' }).first().click(); await wait(1500); await voir(/enregistré/i); });
+  await step('Setup → Rotation : enregistrer', async () => { await go('Paramètres'); await tab('Rotation'); await p.getByRole('button', { name: 'Enregistrer' }).first().click(); await wait(1500); await voir(/enregistré/i); });
   await step('Setup → Demandes : ajouter un type puis enregistrer', async () => {
-    await go('Setup'); await tab('Demandes'); await p.getByRole('button', { name: /Ajouter un type de demande/ }).click(); await wait(500);
+    await go('Paramètres'); await tab('Demandes'); await p.getByRole('button', { name: /Ajouter un type de demande/ }).click(); await wait(500);
     await p.locator('input[placeholder*="Nom du type"]').last().fill('Attestation de domicile'); await p.getByRole('button', { name: 'Enregistrer' }).last().click(); await wait(1500); await voir(/enregistré/i);
   });
   await step('Setup → Contrat : interrupteurs Facturation et accès des responsables', async () => {
-    await go('Setup'); await tab('Contrat'); const sel = p.locator('select').filter({ has: p.locator('option[value=tous]') }).first(); await sel.selectOption('individuel'); await p.getByRole('button', { name: 'Enregistrer' }).last().click(); await wait(1500); await sansErreurVisible();
+    await go('Paramètres'); await tab('Contrat'); const sel = p.locator('select').filter({ has: p.locator('option[value=tous]') }).first(); await sel.selectOption('individuel'); await p.getByRole('button', { name: 'Enregistrer' }).last().click(); await wait(1500); await sansErreurVisible();
     await sel.selectOption('tous'); await p.getByRole('button', { name: 'Enregistrer' }).last().click(); await wait(1500);
   });
-  await step('Setup → Maintenance : export Excel du pointage', async () => { await go('Setup'); await tab('Maintenance'); const b = p.getByRole('button', { name: /Exporter/ }).first(); if (await b.count()) { await b.click(); await wait(2500); } await sansErreurVisible(); });
+  await step('Setup → Maintenance : export Excel du pointage', async () => { await go('Paramètres'); await tab('Maintenance'); const b = p.getByRole('button', { name: /Exporter/ }).first(); if (await b.count()) { await b.click(); await wait(2500); } await sansErreurVisible(); });
   await step('Setup → Maintenance : sauvegarde et vidage verrouillés en démonstration', async () => {
     const b = p.getByRole('button', { name: /Sauvegarder maintenant|Créer une sauvegarde/ }).first();
     if (await b.count()) { await b.click(); await wait(1500); await voir(/démonstration/i, 'la sauvegarde devrait être désactivée'); }

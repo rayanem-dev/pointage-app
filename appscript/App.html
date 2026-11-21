@@ -287,7 +287,7 @@ var ROUTES = {
   },
   '/demandes': function () { return DemandesPage(); }, '/documents': function () { return DocumentsPage(); },
   '/pointer': function () { return PointerPage(); }, '/groupe': function () { return GroupePage(); },
-  '/agents': function () { return AgentsPage(); }, '/setup': function () { return SetupPage(); },
+  '/agents': function () { return AgentsPage(); }, '/setup': function () { return SetupPage(); }, '/vitrine': function () { return VitrinePage(); },
   '/version': function () { return VersionPage(); }, '/connexions': function () { return ConnexionsPage(); }, '/exports': function () { return ExportsPage(); }, '/contrats': function () { return ContratsPage(); }, '/motdepasse': function () { return PasswordPage(); }, '/nouveautes': function () { return NouveautesPage(); }, '/confidentialite': function () { return CharteBlock(); }, '/clients': function () { return ClientsPage(); }, '/prospects': function () { return ProspectsPage(); }, '/apropos': function () { return AProposPage(); }, '/aide': function () { return HelpPage(); }
 };
 // Navigation interne : on ne laisse pas le navigateur suivre les liens (dans le cadre isolé d'Apps Script,
@@ -355,10 +355,13 @@ function render() {
   if (!S.user) { root.replaceChildren(S.charte ? h('div', { class: 'login', style: 'max-width:760px' }, CharteBlock(function () { S.charte = false; render(); })) : loginView()); return; }
   var role = S.user.role;
   // Compte de l'éditeur : son espace normal + onglets « Clients » et « Prospects ». Espace d'un client : l'application seule.
-  var links = NAV[role].filter(function (l) { return !(S.canSetup && l[0] === '#/contrats'); }); // le contrat est dans Setup pour qui y a accès
-  if (S.canSetup) links.push(['#/setup', 'Setup']);
-  if (S.owner) { links = links.filter(function (l) { return l[0] !== '#/apropos'; }); links.push(['#/clients', 'Clients'], ['#/prospects', 'Prospects'], ['#/version', 'Version']); } // l'éditeur n'a pas besoin de « À propos » // compte unique de l'éditeur : sa société + la console
+  var MOVED = { '/contrats': 'contrat', '/agents': 'agents', '/connexions': 'connexions' }; // pour qui a accès aux Paramètres : contrat, agents et connexions s'y trouvent
+  var links = NAV[role].filter(function (l) { return !(S.canSetup && MOVED[l[0].slice(1)]); });
+  if (S.canSetup) links.push(['#/setup', 'Paramètres']);
+  if (S.owner) { links = links.filter(function (l) { return l[0] !== '#/apropos'; }); links.push(['#/vitrine', 'Vitrine']); } // l'éditeur n'a pas besoin de « À propos » // compte unique de l'éditeur : sa société + la console
   var path = S.path || (location.hash.replace(/^#/, '') || '/');
+  if (S.canSetup && MOVED[path]) { S.setupTab = MOVED[path]; path = '/setup'; }
+  if (S.owner && (path === '/clients' || path === '/prospects')) { S.vitrineTab = path.slice(1); path = '/vitrine'; }
   var allowed = links.map(function (l) { return l[0].replace('#', ''); }).concat(['/motdepasse', '/nouveautes', '/confidentialite']);
   if (allowed.indexOf(path) < 0) path = '/';
   S.path = path;
@@ -1688,10 +1691,10 @@ function ClientsPage() {
     var share = h('input', { type: 'checkbox' }); share.onchange = function () { f.partager_lecture = share.checked; };
     var bind = function (k, type, ph) { var el = h('input', { type: type || 'text', placeholder: ph || '' }); el.oninput = function () { f[k] = el.value; }; return el; };
     var st = h('select', null, h('option', { value: 'actif' }, 'Actif'), h('option', { value: 'essai' }, 'Essai')); st.onchange = function () { f.statut = st.value; };
-    var box = msgBox(); var res = h('div'); if (lastRes) res.append(lastRes); var btn = h('button', { class: 'primary' }, 'Créer le client');
+    var box = msgBox(); var res = h('div'); if (lastRes) res.append(lastRes); var btn = h('button', { class: 'primary' }, 'Créer l’abonné');
     var form = h('form', { class: 'card compact', onsubmit: function (ev) {
       ev.preventDefault();
-      act(btn, box, function () { return call('clientCreate', f); }, 'Client créé').then(function (r) {
+      act(btn, box, function () { return call('clientCreate', f); }, 'Abonné créé').then(function (r) {
         if (!r) return;
         var cp = h('button', { type: 'button' }, 'Copier le message'); cp.onclick = function () { copy(r.message, cp); };
         var to = h('input', { type: 'email', value: r.admin.email, style: 'min-width:240px' }); var sm = msgBox(); var sb = h('button', { type: 'button', class: 'primary' }, 'Envoyer par e-mail');
@@ -1699,10 +1702,10 @@ function ClientsPage() {
         lastRes = h('div', null, h('p', { class: 'msg ok' }, 'Espace « ' + r.client.nom + ' » prêt : classeur vierge créé, compte administrateur ' + r.admin.email + '.'), h('pre', { class: 'card', style: 'white-space:pre-wrap' }, r.message), h('div', { class: 'sendbar' }, cp, ' ', to, sb), sm);
         load();
       });
-    } }, h('h2', null, 'Nouveau client'), h('p', { class: 'muted' }, "Crée un classeur vierge pour ce client, son compte administrateur et son code entreprise. Le message de bienvenue (lien, code, mot de passe provisoire) est prêt à envoyer."),
+    } }, h('h2', null, 'Nouvel abonné'), h('p', { class: 'muted' }, "Crée un classeur vierge pour cet abonné, son compte administrateur et son code entreprise. Le message de bienvenue (lien, code, mot de passe provisoire) est prêt à envoyer."),
       h('div', { class: 'row' }, field('Code entreprise', bind('code', 'text', 'ex. HORIZON')), field('Société', bind('nom'), 'grow2'), field('Statut', st)),
       h('div', { class: 'row' }, field("E-mail de l'administrateur", bind('admin_email', 'email'), 'grow2'), field("Nom de l'administrateur", bind('admin_nom')), field('Contact', bind('contact')), field('Fin de licence', bind('fin_licence', 'date'))),
-      h('label', { class: 'inline' }, share, " Donner à l'administrateur du client un accès en lecture au classeur Google (déconseillé : il contient les empreintes des mots de passe ; l'application n'en a pas besoin)"),
+      h('label', { class: 'inline' }, share, " Donner à l'administrateur de l'abonné un accès en lecture au classeur Google (déconseillé : il contient les empreintes des mots de passe ; l'application n'en a pas besoin)"),
       box, btn);
     function adminPanel(c, redraw) {
       var box = msgBox(); var body = h('div', null, loading());
@@ -1745,7 +1748,7 @@ function ClientsPage() {
       var tst = h('button', { type: 'button' }, 'Tester l\'accès'); var tm = msgBox();
       tst.onclick = function () { act(tst, tm, function () { return call('clientTest', c.code); }).then(function (r) { if (r) tm.show(r.ok ? '✓ Classeur « ' + r.classeur + ' » ouvert : ' + r.onglets + ' onglets, ' + r.administrateurs + ' administrateur(s), ' + r.agents + ' agent(s). Adresse : ' + r.adresse + '.' : r.detail, r.ok); }); };
       var adm = h('button', { type: 'button', title: "Changer l'e-mail et le mot de passe du gérant de cette entreprise" }, 'Gérant : e-mail / mot de passe'); adm.onclick = function () { open[c.code] = !open[c.code]; draw(data); };
-      var enter = h('button', { type: 'button', class: 'primary', disabled: c.statut === 'suspendu', title: c.statut === 'suspendu' ? 'Client suspendu : réactivez-le (Statut) pour entrer' : "Ouvrir l'espace de ce client avec tous les droits de son administrateur (sans mot de passe)" }, 'Entrer dans l\u2019espace'); var enm = msgBox();
+      var enter = h('button', { type: 'button', class: 'primary', disabled: c.statut === 'suspendu', title: c.statut === 'suspendu' ? 'Abonné suspendu : réactivez-le (Statut) pour entrer' : "Ouvrir l'espace de cet abonné avec tous les droits de son administrateur (sans mot de passe)" }, 'Entrer dans l\u2019espace'); var enm = msgBox();
       enter.onclick = function () {
         act(enter, enm, function () { return call('clientAcces', c.code); }).then(function (r) {
           if (!r) return;
@@ -1756,9 +1759,9 @@ function ClientsPage() {
       var del = h('button', { type: 'button', class: 'danger', disabled: c.principal, title: c.principal ? 'Le classeur principal ne se supprime pas' : '' }, 'Supprimer');
       var dm = msgBox();
       del.onclick = function () {
-        var t = window.prompt('Supprimer le client « ' + c.nom + ' » ? Son classeur part à la corbeille Drive et son accès est coupé.\nTapez son code (' + c.code + ') pour confirmer :');
+        var t = window.prompt('Supprimer l’abonné « ' + c.nom + ' » ? Son classeur part à la corbeille Drive et son accès est coupé.\nTapez son code (' + c.code + ') pour confirmer :');
         if (t === null) return;
-        act(del, dm, function () { return call('clientDelete', c.code, t); }).then(function (r) { if (r) { lastRes = h('p', { class: 'msg ok' }, 'Client ' + r.supprime + ' supprimé (classeur à la corbeille de Drive, récupérable 30 jours).'); load(); } });
+        act(del, dm, function () { return call('clientDelete', c.code, t); }).then(function (r) { if (r) { lastRes = h('p', { class: 'msg ok' }, 'Abonné ' + r.supprime + ' supprimé (classeur à la corbeille de Drive, récupérable 30 jours).'); load(); } });
       };
       var ex = h('input', { value: c.exec_url || '', placeholder: 'Hébergé (déploiement commun)' }); var em = msgBox();
       ex.onchange = function () { act(ex, em, function () { return call('clientUpdate', c.code, { exec_url: ex.value }); }, 'Enregistré'); };
@@ -1766,12 +1769,12 @@ function ClientsPage() {
       if (open[c.code]) rows.push(h('tr', null, h('td', { colspan: 7 }, adminPanel(c))));
     });
     // Contact de l'éditeur : affiché aux clients (onglet « À propos »)
-    var cbox = msgBox(); var cardContact = h('section', { class: 'card compact' }, h('h2', null, 'Mon contact (affiché à mes clients)'), loading());
+    var cbox = msgBox(); var cardContact = h('section', { class: 'card compact' }, h('h2', null, 'Mon contact (affiché à mes abonnés)'), loading());
     call('editeurContact').then(function (k) {
-      var nom = h('input', { value: k.nom }); var mail = h('input', { type: 'email', value: k.email, placeholder: 'reçoit les commentaires des clients' }); var tel = h('input', { value: k.tel });
+      var nom = h('input', { value: k.nom }); var mail = h('input', { type: 'email', value: k.email, placeholder: 'reçoit les commentaires des abonnés' }); var tel = h('input', { value: k.tel });
       var sv = h('button', { class: 'primary', type: 'button' }, 'Enregistrer');
       sv.onclick = function () { act(sv, cbox, function () { return call('editeurContactSave', { nom: nom.value, email: mail.value, tel: tel.value }); }, 'Contact enregistré'); };
-      cardContact.replaceChildren(h('h2', null, 'Mon contact (affiché à mes clients)'), h('p', { class: 'muted' }, "Les clients voient ce contact dans leur onglet « À propos » et vous écrivent à cette adresse e-mail."),
+      cardContact.replaceChildren(h('h2', null, 'Mon contact (affiché à mes abonnés)'), h('p', { class: 'muted' }, "Les abonnés voient ce contact dans leur onglet « À propos » et vous écrivent à cette adresse e-mail."),
         h('div', { class: 'row' }, field('Nom', nom), field('E-mail', mail, 'grow2'), field('Téléphone', tel)), cbox, sv);
     }).catch(function (e) { cardContact.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
     // Messagerie (version PHP / MySQL uniquement) : serveur d'envoi des e-mails, réglé ici plutôt que dans config.php
@@ -1793,8 +1796,8 @@ function ClientsPage() {
           h('div', { class: 'row' }, field('Identifiant', user, 'grow2'), field('Mot de passe', pass, 'grow2')), h('div', { class: 'row' }, field('Expéditeur', from, 'grow2')), sbox, sv, ts);
       }).catch(function (e) { cardSmtp.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
     }
-    wrap.replaceChildren(licencesCard(data), demoCard(), form, res, h('section', { class: 'card' }, h('h2', null, 'Clients (' + data.clients.length + ')'),
-      h('p', { class: 'muted' }, "Suspendre ou laisser expirer la licence bloque aussitôt la connexion et les sessions ouvertes de ce client, sans toucher aux autres. Le lien d'invitation fonctionne aussi en QR code."),
+    wrap.replaceChildren(licencesCard(data), demoCard(), form, res, h('section', { class: 'card' }, h('h2', null, 'Abonnés (' + data.clients.length + ')'),
+      h('p', { class: 'muted' }, "Suspendre ou laisser expirer la licence bloque aussitôt la connexion et les sessions ouvertes de cet abonné, sans toucher aux autres. Le lien d'invitation fonctionne aussi en QR code."),
       h('div', { class: 'gridwrap' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, ['Code', 'Société', 'Statut', 'Fin de licence', 'Vitrine', 'Adresse /exec dédiée (facultatif)', 'Actions'].map(function (t) { return h('th', null, t); }))), h('tbody', null, rows)))), cardContact, cardSmtp);
   }
   load();
@@ -1867,8 +1870,22 @@ function NouveautesPage() {
   });
 }
 
-// ---------- Setup : un onglet par sujet ----------
-var SETUP_TABS = [['prestataire', 'Prestataire (mon entreprise)'], ['client', 'Client'], ['contrat', 'Contrat'], ['rotation', 'Rotation'], ['demandes', 'Demandes'], ['maintenance', 'Maintenance']];
+// ---------- Vitrine (éditeur) : mes abonnés (sociétés qui achètent Sijil) et mes prospects ----------
+function VitrinePage() {
+  var tabs = [['clients', 'Abonnés'], ['prospects', 'Prospects']];
+  var tab = S.vitrineTab === 'prospects' ? 'prospects' : 'clients';
+  var wrap = h('div', { style: 'display:grid;gap:16px' }); var body = h('div');
+  function show() {
+    wrap.replaceChildren(h('nav', { class: 'tabs', role: 'tablist' }, tabs.map(function (t) {
+      return h('button', { type: 'button', role: 'tab', class: t[0] === tab ? 'on' : '', 'aria-selected': t[0] === tab ? 'true' : 'false', onclick: function () { S.vitrineTab = t[0]; tab = t[0]; show(); } }, t[1]);
+    })), body);
+    body.replaceChildren(tab === 'prospects' ? ProspectsPage() : ClientsPage());
+  }
+  show();
+  return wrap;
+}
+// ---------- Paramètres : un onglet par sujet ----------
+var SETUP_TABS = [['prestataire', 'Prestataire (mon entreprise)'], ['client', 'Client du contrat'], ['contrat', 'Contrat'], ['agents', 'Agents'], ['rotation', 'Rotation'], ['demandes', 'Demandes'], ['maintenance', 'Maintenance'], ['connexions', 'Connexions']];
 var SETUP_INTRO = {
   prestataire: "Le prestataire est la société qui utilise l'application : son nom apparaît dans l'en-tête, les documents et les e-mails. Les champs vides sont remplis automatiquement à la lecture du bordereau.",
   client: "L'autre partie du contrat : son nom, son en-tête et son adresse de facturation apparaissent sur la fiche de pointage, l'attachement et la facture. Le nom est pré-rempli à la lecture du bordereau.",
@@ -1880,7 +1897,7 @@ function SetupPage() {
   wrap.append(loading());
   call('setupGet').then(function (data) {
     var tab = S.setupTab || 'prestataire';
-    var tabs = SETUP_TABS.filter(function (t) { return t[0] !== 'maintenance' || data.isAdmin; });
+    var tabs = SETUP_TABS.filter(function (t) { return (t[0] !== 'maintenance' && t[0] !== 'connexions') || data.isAdmin; });
     if (!tabs.some(function (t) { return t[0] === tab; })) tab = 'prestataire';
     function bar() {
       return h('nav', { class: 'tabs', role: 'tablist' }, tabs.map(function (t) {
@@ -1955,6 +1972,8 @@ function SetupPage() {
       var nodes;
       if (tab === 'contrat') nodes = [ContratsPage({ embedded: true, onSaved: show }), contratsCard(), paramsForm('contrat')];
       else if (tab === 'demandes') nodes = [typesDemandeCard()];
+      else if (tab === 'agents') nodes = [AgentsPage()];
+      else if (tab === 'connexions') nodes = [ConnexionsPage()];
       else if (tab === 'maintenance') nodes = [exportCard(), importCard(), maintenanceCard(data.status), backupCard()];
       else nodes = [paramsForm(tab)];
       body.replaceChildren.apply(body, nodes);

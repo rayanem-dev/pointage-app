@@ -162,7 +162,7 @@ text(s, 0.6, 6.55, 12.1, 0.5, "Reçue  ›  Direction  ›  Réponse  ›  Clôt
 
 s = new(); title(s, "Une demande pour toute l'équipe, en une fois", "Le responsable coche les agents : un seul envoi part à la direction, avec la liste")
 pic(s, '71-demandes-groupees.png', 0.6, 1.7, w=7.6)
-bullets(s, 8.5, 1.9, 4.4, ["Un, plusieurs ou tous les agents — une demande par personne, avec son suivi", "Types réglables — « Certificat de travail » en deux clics dans Setup → Demandes", "Un seul message à la direction — modèle prêt, liste des agents concernés", "Réponse, clôture, document remis — l'agent est prévenu par e-mail"], size=16, gap=14)
+bullets(s, 8.5, 1.9, 4.4, ["Un, plusieurs ou tous les agents — une demande par personne, avec son suivi", "Types réglables — « Certificat de travail » en deux clics dans Paramètres → Demandes", "Un seul message à la direction — modèle prêt, liste des agents concernés", "Réponse, clôture, document remis — l'agent est prévenu par e-mail"], size=16, gap=14)
 
 s = new(PAPER); title(s, 'Du contrat à la facture, sans ressaisie', 'Le bordereau des prix se lit tout seul, le reste en découle')
 pic(s, os.path.join(ROOT, 'docs/captures/crops/40a-contrat.png'), 0.6, 1.7, w=6.6)
@@ -176,7 +176,7 @@ bullets(s, 8.3, 1.9, 4.7, ["Fiche de pointage — Excel et PDF du mois", "Attach
 # 12 client
 s = new(PAPER); title(s, "La facturation, c'est vous qui décidez", "Un module que l'administrateur active ou désactive")
 pic(s, os.path.join(ROOT, 'docs/captures/crops/52-exports-facture.png'), 0.6, 1.7, w=7.4)
-bullets(s, 8.4, 1.9, 4.5, ["Module Facturation — actif ou non, dans Setup → Contrat", "Désactivé — Sijil s'arrête à l'attachement, rien n'est perdu", "Accès des responsables — selon chacun, tous, ou aucun", "Attachement validé — copie figée, la facture en découle"], size=16, gap=14)
+bullets(s, 8.4, 1.9, 4.5, ["Module Facturation — actif ou non, dans Paramètres → Contrat", "Désactivé — Sijil s'arrête à l'attachement, rien n'est perdu", "Accès des responsables — selon chacun, tous, ou aucun", "Attachement validé — copie figée, la facture en découle"], size=16, gap=14)
 
 s = new(PAPER); title(s, 'Votre client suit, et vous répond', 'Un compte de consultation créé tout seul, limité à son contrat')
 pic(s, '81-client-remarque.png', 0.6, 1.75, w=5.9, maxh=3.65); pic(s, '83-remarque-prestataire.png', 6.9, 1.75, w=5.9, maxh=3.65)

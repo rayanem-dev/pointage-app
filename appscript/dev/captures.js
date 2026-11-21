@@ -38,7 +38,7 @@ fs.mkdirSync(OUT, { recursive: true });
   }
   const shot = (p, name, o) => p.screenshot(Object.assign({ path: out(name) }, o || {}));
   const month = async (p, ym) => { const m = p.locator('input[type=month]').first(); await m.fill(ym); await m.dispatchEvent('change'); await p.waitForTimeout(1400); };
-  const tab = async (p, name) => { await p.getByText(name, { exact: true }).first().click(); await p.waitForTimeout(1000); };
+  const tab = async (p, name) => { await p.locator('main').getByText(name, { exact: true }).first().click(); await p.waitForTimeout(1000); };
 
   // ---------- connexion ----------
   { const s = await session(); await shot(s.p, '01-connexion.png'); await s.ctx.close(); }
@@ -57,14 +57,14 @@ fs.mkdirSync(OUT, { recursive: true });
     await p.getByRole('button', { name: '3 mois' }).first().click(); await p.waitForTimeout(1200); await shot(p, '13-vue-3-mois.png');
     await p.getByRole('button', { name: '1 an' }).first().click(); await p.waitForTimeout(1500); await shot(p, '14-vue-1-an.png');
     await p.setViewportSize({ width: 1360, height: 1000 });
-    await go('Agents'); await shot(p, '20-agents.png');
+    await go('Paramètres'); await tab(p, 'Agents'); await shot(p, '20-agents.png');
     await p.locator('.card').nth(1).screenshot({ path: out('22-materiel-agents.png') });
     const rows = p.locator('tbody input[type=checkbox]'); await rows.nth(6).check(); await rows.nth(7).check(); await p.waitForTimeout(500);
     await shot(p, '21-agents-groupe.png');
     await go('Demandes'); await shot(p, '30-demandes-admin.png');
     await go('Documents'); await shot(p, '31-documents-admin.png');
     await go('Exports'); await shot(p, '50-exports-full.png', { fullPage: true });
-    await go('Setup');
+    await go('Paramètres');
     await tab(p, 'Contrat'); await shot(p, '40-setup-contrat.png', { fullPage: true });
     await shot(p, '40a-contrat.png', { fullPage: true, clip: { x: 0, y: 0, width: 1360, height: 1030 } });
     { const hd = await p.getByText('Contrats : modification manuelle').first().boundingBox(); const sy = await p.evaluate(() => window.scrollY);
@@ -74,7 +74,7 @@ fs.mkdirSync(OUT, { recursive: true });
     await tab(p, 'Demandes'); await shot(p, '44-setup-demandes.png', { fullPage: true });
     await tab(p, 'Maintenance'); await shot(p, '43-setup-maintenance.png', { fullPage: true });
     await go('Aide'); await shot(p, '97-aide.png');
-    await go('Clients'); await shot(p, '95-console-clients.png');
+    await go('Vitrine'); await shot(p, '95-console-clients.png');
     await p.getByText(/version 3\./).first().click().catch(() => {}); await p.waitForTimeout(900); await shot(p, '90-nouveautes.png');
     // attachement d'août validé, puis facture (module Facturation)
     await go('Exports'); await month(p, '2026-08');
@@ -139,12 +139,12 @@ fs.mkdirSync(OUT, { recursive: true });
     await go('Pointer'); await p.locator('select').first().selectOption({ label: 'SAMIR HAMLAOUI — Technicien électricien' }).catch(() => {}); await hshot(p, 'pointer');
     await go('Pointage global'); await hshot(p, 'pointage-global');
     await p.locator('.card').first().evaluate((el) => { const w = el.querySelector('.gridwrap'); if (w) w.scrollTop = w.scrollHeight; window.scrollTo(0, 0); }).catch(() => {}); await p.waitForTimeout(400); await hshot(p, 'pointage-materiel');
-    await go('Agents'); await hshot(p, 'agents');
+    await go('Paramètres'); await tab(p, 'Agents'); await hshot(p, 'agents');
     await p.locator('.card').nth(1).scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, 120)); await p.waitForTimeout(300); await hshot(p, 'materiel');
     await go('Demandes'); await hshot(p, 'demandes');
     await go('Documents'); await hshot(p, 'documents');
     await go('Exports'); await hshot(p, 'exports');
-    await go('Setup'); await tab(p, 'Contrat'); await hshot(p, 'setup');
+    await go('Paramètres'); await tab(p, 'Contrat'); await hshot(p, 'setup');
     await tab(p, 'Demandes'); await hshot(p, 'setup-demandes'); await s.ctx.close(); }
   { const s = await session('karim@demo.local', 'demo1234', { w: 1000, h: 1000 }); await s.go('Demandes'); await hshot(s.p, 'chef-demandes');
     await s.p.getByText('Tous les agents de mon équipe').click().catch(() => {}); await s.p.waitForTimeout(400); await hshot(s.p, 'demandes-groupees'); await s.ctx.close(); }
