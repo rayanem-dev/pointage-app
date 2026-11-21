@@ -2,10 +2,6 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
-## 3.53.2 — 2026-11-21 — Menu réorganisé : tout est dans Paramètres
-
-- Le menu « Setup » devient « Paramètres » et regroupe maintenant, dans des onglets : Prestataire, Client du contrat, Contrat, Agents, Rotation, Demandes, Maintenance et Connexions. Le menu du haut est plus court.
-
 ## 3.51.0 — 2026-11-16 — Tableau de bord selon votre rôle
 
 - Le client arrive sur un tableau de bord : personnel en poste, en repos et absent aujourd'hui, matériel en service, présence des 14 derniers jours, effectif par fonction, échéance du contrat et dernier attachement validé.
