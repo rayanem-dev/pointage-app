@@ -51,3 +51,25 @@ Positionnement à reprendre partout : « Gestion du temps de travail qui prend e
 MariaDB s'installe dans le bac à sable (`apt-get update && apt-get install -y mariadb-server`, puis `mariadbd --user=mysql --bind-address=127.0.0.1 &`, base et utilisateur de test, `/tmp/sijil_test_config.php`). Après la parité, `php tests/smoke-recents.php` vérifie les modules que le scénario ne couvre pas. Envoi sur l'hébergement : `.github/workflows/deploy-php.yml` (FTP, secrets du dépôt ; ne jamais demander les accès dans la conversation).
 
 Reflète la version Apps Script : après chaque changement de `appscript/`, régénérer (`node appscript/dev/gen-php.js`), reporter à la main la logique dans `php/src/` et rejouer la parité (`SIJIL_CONFIG=/tmp/sijil_test_config.php sh php/tests/parity.sh`, MariaDB local à démarrer).
+
+## Migration vers jawladev.com : phase commerciale (à faire dans cette session)
+
+**Décisions du propriétaire (novembre 2026).** Tout le code reste sur GitHub, en dépôt **privé** (à la fin de la migration, le propriétaire passe lui-même chaque dépôt de public à privé : ne le fais pas). Plus aucun site n'est servi par GitHub Pages : tout est publié sur l'hébergement **jawladev.com** par FTPS depuis un workflow GitHub Actions, avec des secrets GitHub (Settings → Secrets and variables → Actions). La vitrine commerciale est `https://jawladev.com/` (dépôt `rayanem-dev/JawlaDev`, traité dans une autre session : ne pas y toucher d'ici). Adresse de chaque application : `https://<nom>.jawladev.com/` (un sous-domaine par application).
+
+**Contrat avec la vitrine** (à respecter pour que la vitrine puisse afficher et ouvrir cette appli) :
+1. Le site répond en HTTPS sur son adresse `https://<nom>.jawladev.com/`.
+2. À la racine du site publié : `version.json` (`{"version":"…"}`, toujours égal à la version courante) et `icon-512.png`.
+3. `.htaccess` à la racine : HTTPS obligatoire, `Cache-Control: no-cache` sur `index.html`, `sw.js`, `version.json` et `manifest.json`, et `Access-Control-Allow-Origin: https://jawladev.com` sur `version.json` (sinon la vitrine ne peut pas lire la version). Modèle : `rayanem-dev/lib` → `hebergement/`.
+4. **Aucune adresse `github.io` ni `raw.githubusercontent.com`** dans l'application, les e-mails, le kit commercial (manuel, présentation, flyers, QR codes) ni les liens du pied de page (le mot « JawlaDev » du copyright mène à `https://jawladev.com/` : recopier la brique `basdepage` à jour depuis `rayanem-dev/lib`, elle est déjà corrigée).
+5. Une **démonstration en un clic** comme Sijil (identifiant `demo`, mot de passe `demo`, données fictives relatives à la date du jour, remise à zéro chaque nuit) et une page publique « essai gratuit » ; aucune donnée réelle dans la démo.
+6. Un **parcours de test complet** (tous les écrans de tous les profils, FR / AR / EN, clair / sombre, mobile, zéro erreur JavaScript, zéro appel refusé), à rejouer après chaque correction.
+7. Quand tout est vérifié : annoncer au propriétaire « prête pour la vitrine » avec l'adresse, la version et les captures. La vitrine ne bascule une appli en ligne qu'après cette annonce et une vérification de l'adresse.
+
+**Ensuite (affinage)** : traductions (FR / AR / EN complètes, relues), kit commercial à jour (manuel, présentation, e-mails, flyer, dépliant, avec les adresses définitives et le QR code vers l'adresse `.jawladev.com`), kit réseaux sociaux si le propriétaire le demande.
+
+### Spécifique à Sijil
+- Déjà en ligne (version PHP / MySQL, workflow manuel `deploy-php.yml`, adresse actuelle `https://jawladev.com/sijil/`). Le propriétaire a choisi des **sous-domaines partout** : prévoir `https://sijil.jawladev.com/` (créer le sous-domaine, adapter `FTP_PUBLIC_DIR` / `FTP_APP_DIR`, installer, garder une redirection permanente de `/sijil/` vers le sous-domaine) ; tant que la bascule n'est pas faite, la vitrine ouvre `jawladev.com/sijil/`. Dire au propriétaire laquelle des deux adresses est la bonne avant de refaire les liens du kit.
+- Remplacer les adresses `rayanem-dev.github.io/pointage-app/` et `rayanem-dev.github.io/JawlaDev/` : `mail/build_mails.py` (`BASE`, `APP`), `mail/email-presentation.txt` et `.html`, `confidentialite.html`, kit (`docs/build/`, `Kit-Sijil/`), puis régénérer les e-mails, le manuel et la présentation.
+- La section « Vitrine JawlaDev » plus haut est périmée : la vitrine n'est plus publiée par GitHub Pages mais par FTPS sur `jawladev.com` (dépôt `rayanem-dev/JawlaDev`, branche de travail, workflow `hebergement.yml`). Corriger ce texte.
+- `version.json` publié à côté de l'application (`/sijil/version.json` : même origine que la vitrine, pas de réglage CORS nécessaire tant que l'adresse reste sur `jawladev.com`).
+- Le dépôt est déjà privé. Rejouer le parcours `SIJIL_DEMO=1 node dev/e2e-demo.js` après les changements.
