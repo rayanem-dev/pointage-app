@@ -76,7 +76,7 @@ text(s, 5.6, 1.6, 7.2, 1.6, 'Gestion du temps de travail', size=40, color=NAVY, 
 text(s, 5.6, 3.0, 7.2, 0.5, 'avec prise en charge des rotations', size=20, color=TEAL, bold=True)
 text(s, 5.6, 3.7, 7.0, 1.4, "La mise à disposition du personnel et du matériel de prestation de services, de A à Z : du bordereau des prix jusqu'à l'attachement et à la facture (module facturation activable par l'administrateur).", size=18, color=INK)
 text(s, 5.6, 5.4, 7, 0.5, 'En français, en arabe et en anglais · sur ordinateur et sur téléphone', size=16, color=BLUE, bold=True)
-text(s, 5.6, 6.6, 7, 0.4, "Version 3.51.0 · Octobre 2026 · Captures : entreprise fictive", size=11, color=GREY)
+text(s, 5.6, 6.6, 7, 0.4, "Version 3.54.0 · Novembre 2026 · Captures : entreprise fictive", size=11, color=GREY)
 
 # 2 problème
 s = new(); title(s, "Un personnel en rotation, c'est vite le désordre", "Fichiers Excel, messages, papiers : chacun a sa version")
@@ -100,7 +100,7 @@ tiles = [("Temps de travail et rotations", ["Pointage T / R / ABS en un clic", "
          ("Personnel et matériel", ["Agents, responsables, administrateurs", "Camions, rétrochargeurs, 4x4 pointés aussi", "Effectifs bornés par le contrat", "Accès envoyés par e-mail"]),
          ("Du contrat à la facture", ["Bordereau des prix lu automatiquement", "Attachement calculé, validé, figé", "Facture en option (module activable)", "Excel et PDF avec votre logo"]),
          ("Demandes", ["Titre de congé, attestations, certificat de travail…", "Types réglables par l'administrateur", "Demandes groupées pour toute l'équipe", "Un seul envoi à la direction, suivi et clôture"]),
-         ("Documents", ["Lus et renommés sur votre PC, puis envoyés", "Photos converties en PDF, aperçu, doublons", "Rangés dans Google Drive", "Pastilles et e-mails au bon moment"]),
+         ("Documents", ["Lus et renommés sur votre PC, puis envoyés", "Photos converties en PDF, aperçu, doublons", "Rangés dans l'espace de l'agent", "Pastilles et e-mails au bon moment"]),
          ("Client, droits et confort", ["Compte client en lecture et remarques", "Droits réglables par profil", "Français, arabe, anglais, mode sombre", "Installable, données chez vous"])]
 for i, (h_, b) in enumerate(tiles):
     card(s, 0.6 + (i % 3) * 4.15, 1.75 + (i // 3) * 2.65, 3.95, 2.5, h_, ['● ' + x for x in b], size=13, hc=[BLUE, TEAL, NAVY, BLUE, TEAL, NAVY][i])
@@ -153,7 +153,7 @@ text(s, 11.0, 2.3, 2.2, 3.2, ["« Le jour de votre départ, votre solde sera de 
 s = new(); title(s, 'Demandes et documents, sans courir après', 'Du titre de congé à la fiche de paie')
 pic(s, '70-demandes-chef.png', 0.6, 1.75, w=5.9, maxh=3.65); pic(s, '64-documents-agent.png', 6.9, 1.75, w=5.9, maxh=3.65)
 bullets(s, 0.6, 5.5, 6.1, ["Demandes regroupées par thème — une seule demande part à la direction", "Date de reprise calculée — départ + durée du repos"], size=15, gap=8)
-bullets(s, 6.9, 5.5, 6.1, ["Documents rangés tout seuls — type, période, nom, dossier Drive", "Pastille et e-mail — l'agent est prévenu"], size=15, gap=8)
+bullets(s, 6.9, 5.5, 6.1, ["Documents rangés tout seuls — type, période, nom, dossier de l'agent", "Pastille et e-mail — l'agent est prévenu"], size=15, gap=8)
 
 # 10 contrat
 s = new(PAPER); title(s, "Chaque demande, en un coup d'œil", "Une jauge remplace les longues phrases : on voit où en est la demande")
@@ -197,15 +197,15 @@ pic(s, '92-arabe.png', 0.6, 1.75, w=5.9, maxh=3.65); pic(s, '91-mode-sombre.png'
 text(s, 0.6, 5.75, 12.1, 1.5, ["Application installable sur téléphone, en plein écran.", "Langue et mode sombre : un petit sélecteur discret en bas à droite."], size=18, color=NAVY)
 
 # 15 sécurité
-s = new(); title(s, 'Vos données restent chez vous', 'Un classeur Google par entreprise, jamais mélangé')
-bullets(s, 0.6, 1.9, 6.2, ["Un classeur par entreprise — vous pouvez l'ouvrir à tout moment", "Mots de passe — jamais stockés en clair, connexions limitées", "Droits par profil — chacun ne voit que son périmètre", "Textes saisis — jamais exécutés comme des formules", "Sauvegarde et restauration — en un clic", "Export et import Excel — vos données ne sont pas prisonnières", "Charte de confidentialité — visible sur chaque page"], size=16, gap=10)
+s = new(); title(s, 'Vos données restent chez vous', 'Un espace de données par entreprise, jamais mélangé')
+bullets(s, 0.6, 1.9, 6.2, ["Un espace par entreprise — jamais mélangé avec un autre", "Mots de passe — jamais stockés en clair, connexions limitées", "Droits par profil — chacun ne voit que son périmètre", "Textes saisis — jamais exécutés comme des formules", "Sauvegarde et restauration — en un seul fichier", "Export et import Excel — vos données ne sont pas prisonnières", "Charte de confidentialité — visible sur chaque page"], size=16, gap=10)
 pic(s, os.path.join(ROOT, 'docs/captures/crops/43-setup-maintenance.png'), 7.6, 1.75, h=5.1)
 
 # 16 toutes les fonctions
 s = new(PAPER); title(s, 'Et ce n\'est pas tout', 'Toutes les fonctions utiles au quotidien')
-cols = [["Pointage automatique chaque jour", "Rattraper les jours oubliés", "Vues 1 mois, 3, 6, 12 mois", "Jours fériés algériens", "Solde T − CR et solde au départ", "Rotation propre à chaque agent", "Modification de plusieurs agents", "Matériel : camions, engins, 4x4", "Effectifs bornés par le contrat", "Import et export Excel"],
-        ["Demandes groupées pour l'équipe", "Types de demande personnalisés", "Suivi et clôture des demandes", "Date de reprise calculée", "Lecture et renommage sur votre PC", "Photos converties en PDF, doublons", "Documents rangés et renommés", "Pastilles et notifications", "Accès par e-mail", "Mot de passe oublié, rester connecté"],
-        ["Bordereau des prix lu (OCR)", "Attachement figé, puis facture", "Module Facturation activable", "Historique et reste à facturer", "Fiche de pointage Excel / PDF", "Compte client et remarques", "Droits réglables par profil", "Qui est en ligne ?", "Sauvegarde et restauration", "Arabe, anglais, mode sombre, mobile"]]
+cols = [["Pointage automatique chaque jour", "Rattraper les jours oubliés", "Vues 1 mois, 3, 6, 12 mois", "Jours fériés algériens", "Solde T − CR et solde au départ", "Rotation propre à chaque agent", "Modification de plusieurs agents", "Matériel : camions, engins, 4x4", "Effectifs bornés par le contrat", "Import et export Excel et agents", "Tableau de bord par rôle"],
+        ["Demandes groupées pour l'équipe", "Types de demande personnalisés", "Suivi et clôture des demandes", "Date de reprise calculée", "Lecture et renommage sur votre PC", "Photos converties en PDF, doublons", "Documents rangés et renommés", "Pastilles et notifications", "Accès par e-mail", "Mot de passe oublié, rester connecté", "Documents RH établis par Sijil"],
+        ["Bordereau des prix lu (OCR)", "Attachement figé, puis facture", "Module Facturation activable", "Historique et reste à facturer", "Fiche de pointage Excel / PDF", "Compte client et remarques", "Droits réglables par profil", "Qui est en ligne ?", "Sauvegarde en un fichier", "Arabe, anglais, mode sombre, mobile", "Plusieurs entreprises, un site"]]
 for i, c in enumerate(cols):
     tb = s.shapes.add_textbox(Inches(0.6 + i * 4.2), Inches(1.8), Inches(4.0), Inches(5))
     tf = tb.text_frame; tf.word_wrap = True

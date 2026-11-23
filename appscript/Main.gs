@@ -20,7 +20,7 @@ function doGet(e) {
   // La page ne dépend d'aucun paramètre : le code entreprise est lu côté navigateur (google.script.url.getLocation).
   return HtmlService.createTemplateFromFile('Index').evaluate()
     .setTitle('Sijil')
-    .setFaviconUrl('https://rayanem-dev.github.io/pointage-app/favicon-32.png')
+    .setFaviconUrl('https://sijil.jawladev.com/favicon-32.png')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }

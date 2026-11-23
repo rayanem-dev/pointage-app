@@ -28,7 +28,7 @@ im = op('43-setup-maintenance'); im.crop((0, 121, im.size[0], im.size[1])).save(
 im = op('50-exports-full'); im.crop((0, 132, 1360, min(im.size[1], 132 + 1040))).save(os.path.join(CROPS, '50-exports.png'))
 im = op('52-exports-facture-full'); im.crop((0, 132, 1360, im.size[1])).save(os.path.join(CROPS, '52-exports-facture.png'))
 
-# e-mails (hébergées par le site : https://rayanem-dev.github.io/pointage-app/mail/img/)
+# e-mails (hébergées par le site : https://sijil.jawladev.com/mail/img/)
 M = os.path.join(ROOT, 'mail', 'img')
 for dest, src in [('agent', '60-agent-accueil'), ('annee', '14-vue-1-an'), ('client', '80-client-pointage'), ('completer', '11-completer'), ('demandes', '70-demandes-chef'),
                   ('mois', '12-global-mois'), ('materiel', '15-materiel-pointage'), ('arabe', '92-arabe'), ('groupees', '71-demandes-groupees'), ('contrat', '82-client-contrat'), ('demo', '98-demo-connexion'), ('jauge', '62-demandes-agent'), ('suivi', '70-demandes-chef')]:

@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Génère les deux e-mails (HTML + texte). Usage : python3 mail/build_mails.py  — les images sont servies par la page d'accueil (GitHub Pages)."""
+"""Génère les deux e-mails (HTML + texte). Usage : python3 mail/build_mails.py  — les images, la présentation et le manuel sont servis par le site (https://sijil.jawladev.com/)."""
 import os, html
-BASE = os.environ.get('MAIL_IMG', 'https://rayanem-dev.github.io/pointage-app/mail/img/')
-APP = 'https://rayanem-dev.github.io/pointage-app/'
+BASE = os.environ.get('MAIL_IMG', 'https://sijil.jawladev.com/mail/img/')
+APP = 'https://sijil.jawladev.com/'
 DEMO = APP + '?c=DEMO'  # essai immédiat : identifiant demo, mot de passe demo
-PRES = 'https://docs.google.com/presentation/d/1ziQ3U7c2lvkEywjihQnhlqHUNaRj0OjS/edit?usp=sharing&ouid=100581094853869883670&rtpof=true&sd=true'
-DOC = 'https://drive.google.com/file/d/1A5EqFAm2lkxheq45ONfrDexYiD7oTxrp/view?usp=sharing'
+PRES = APP + 'docs/Sijil-Presentation.pptx'  # servi par le site (déploiement PHP)
+DOC = APP + 'docs/Sijil-Manuel.pdf'
 NAVY, BLUE, TEAL, INK, GREY, PAPER = '#0E4377', '#16598D', '#2FB5B4', '#12263A', '#6B7785', '#F2F7F8'
 e = html.escape
 
@@ -36,7 +36,7 @@ def page(title, preheader, hero_t, hero_s, intro, blocks, extra, cta_rows, sign)
 {extra}
 {cta}
 <tr><td style="padding:18px 24px 26px;font:15px/1.6 Arial,Helvetica,sans-serif;color:{INK}">{sign}</td></tr>
-<tr><td bgcolor="{NAVY}" align="center" style="padding:16px 24px;font:12px/1.5 Arial,Helvetica,sans-serif;color:#B8C8D8">Sijil · Gestion du temps de travail et des rotations<br>© 2026 <a href="https://rayanem-dev.github.io/JawlaDev/" target="_blank" style="color:#B8C8D8">JawlaDev</a> — Tous droits réservés</td></tr>
+<tr><td bgcolor="{NAVY}" align="center" style="padding:16px 24px;font:12px/1.5 Arial,Helvetica,sans-serif;color:#B8C8D8">Sijil · Gestion du temps de travail et des rotations<br>© 2026 <a href="https://jawladev.com/" target="_blank" style="color:#B8C8D8">JawlaDev</a> — Tous droits réservés</td></tr>
 </table></td></tr></table></body></html>'''
 
 def ul(items):

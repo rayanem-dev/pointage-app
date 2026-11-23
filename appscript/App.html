@@ -268,7 +268,7 @@ var NAV = {
   admin: [['#/', 'Tableau de bord'], ['#/pointer', 'Pointer'], ['#/groupe', 'Pointage global'], ['#/agents', 'Agents'], ['#/demandes', 'Demandes'], ['#/documents', 'Documents'], ['#/exports', 'Exports'], ['#/connexions', 'Connexions'], ['#/apropos', 'À propos'], ['#/aide', 'Aide']]
 };
 // ---------- aide ----------
-var HELP_IMG = 'https://rayanem-dev.github.io/pointage-app/help/'; // captures d'écran de l'aide (entreprise fictive), servies par le site
+var HELP_IMG = 'https://sijil.jawladev.com/help/'; // captures d'écran de l'aide (entreprise fictive), servies par le site
 function HelpPage() {
   var li = { fr: 0, en: 1, ar: 2 }[LANG] || 0; var role = S.user.role;
   var q = h('input', { type: 'search', placeholder: "Rechercher dans l'aide", 'aria-label': "Rechercher dans l'aide" });
@@ -353,7 +353,7 @@ function navHeight() {
   if (!top._ro && window.ResizeObserver) { top._ro = new ResizeObserver(function () { document.documentElement.style.setProperty('--navh', top.offsetHeight + 'px'); }); top._ro.observe(top); }
 }
 // « © 2026 JawlaDev — Tous droits réservés » : le mot JawlaDev est un lien vers le portfolio, dans un nouvel onglet.
-var MARQUE = 'JawlaDev'; var MARQUE_URL = 'https://rayanem-dev.github.io/JawlaDev/';
+var MARQUE = 'JawlaDev'; var MARQUE_URL = 'https://jawladev.com/';
 function copyrightNodes(texte) {
   texte = String(texte || ''); var i = texte.indexOf(MARQUE);
   if (i < 0) return [texte];

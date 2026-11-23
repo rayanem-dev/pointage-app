@@ -2,8 +2,8 @@
 var CFG = {
   EDITEUR: 'Rayane M.', // éditeur du logiciel (charte de confidentialité)
   CODE_EDITEUR: 'ADMIN', // code réservé : connexion à la console de l'éditeur (gestion des clients)
-  APP_SHELL_URL: 'https://rayanem-dev.github.io/pointage-app/', // page d'accueil installable (liens d'invitation ?c=CODE)
-  COPYRIGHT: '© 2026 JawlaDev — Tous droits réservés', MARQUE: 'JawlaDev', MARQUE_URL: 'https://rayanem-dev.github.io/JawlaDev/', // propriétaire du logiciel : à modifier ici, affiché sur toutes les pages
+  APP_SHELL_URL: 'https://sijil.jawladev.com/', // page d'accueil installable (liens d'invitation ?c=CODE)
+  COPYRIGHT: '© 2026 JawlaDev — Tous droits réservés', MARQUE: 'JawlaDev', MARQUE_URL: 'https://jawladev.com/', // propriétaire du logiciel : à modifier ici, affiché sur toutes les pages
   VERSION: '3.54.0',
   TABLES: {
     Params: ['cle', 'valeur'],

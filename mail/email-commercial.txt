@@ -4,7 +4,7 @@ Bonjour,
 
 Vous mettez du personnel à disposition de vos clients ? Entre les fichiers Excel, les jours oubliés et les calculs à la main, chaque fin de mois coûte du temps et expose à l'erreur.
 
-ESSAYEZ TOUT DE SUITE, SANS COMPTE : https://rayanem-dev.github.io/pointage-app/?c=DEMO — identifiant demo, mot de passe demo (entreprise fictive complète, tout peut être testé).
+ESSAYEZ TOUT DE SUITE, SANS COMPTE : https://sijil.jawladev.com/?c=DEMO — identifiant demo, mot de passe demo (entreprise fictive complète, tout peut être testé).
 
 Sijil relie tout, du bordereau des prix jusqu'à l'attachement et à la facture :
 - le bordereau des prix se lit tout seul (PDF scanné, photo, Excel) ;
@@ -14,8 +14,8 @@ Sijil relie tout, du bordereau des prix jusqu'à l'attachement et à la facture 
 - les demandes (groupées pour toute l'équipe, types réglables) et les documents du personnel au même endroit ;
 - la facturation est en option : vous activez ou désactivez le module et réglez ce que voient vos responsables d'équipe.
 
-Essai gratuit : https://rayanem-dev.github.io/pointage-app/
-Présentation : https://docs.google.com/presentation/d/1ziQ3U7c2lvkEywjihQnhlqHUNaRj0OjS/edit?usp=sharing&ouid=100581094853869883670&rtpof=true&sd=true
+Essai gratuit : https://sijil.jawladev.com/
+Présentation : https://sijil.jawladev.com/docs/Sijil-Presentation.pptx
 
 Je vous propose une démonstration de 20 minutes, sur votre propre cas. Répondez à ce message ou appelez-moi.
 

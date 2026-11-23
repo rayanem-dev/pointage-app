@@ -2,10 +2,36 @@
 DirectoryIndex index.php
 Options -Indexes
 AddType application/manifest+json .webmanifest
-<FilesMatch "\.(sql|md|json)$">
+
+# HTTPS obligatoire
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# fichiers techniques fermés ; version.json (lu par la vitrine) et manifest restent ouverts
+<FilesMatch "\.(sql|md)$">
   Require all denied
+</FilesMatch>
+<FilesMatch "\.json$">
+  <If "%{REQUEST_URI} !~ m#/version\.json$#">
+    Require all denied
+  </If>
 </FilesMatch>
 <Files "_boot.php">
   Require all denied
 </Files>
+
+# jamais de vieille version en cache pour l'application, le service worker, la version et le manifeste
+<IfModule mod_headers.c>
+<FilesMatch "^(index\.php|sw\.js|version\.json|manifest\.webmanifest|pwa-install\.js|essai\.js)$">
+  Header set Cache-Control "no-cache"
+</FilesMatch>
+<Files "version.json">
+  Header set Access-Control-Allow-Origin "https://jawladev.com"
+</Files>
+</IfModule>
+
 Require all granted
