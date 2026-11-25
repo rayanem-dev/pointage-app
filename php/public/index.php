@@ -16,7 +16,7 @@ header('Referrer-Policy: same-origin');
 $code = preg_replace('/[^A-Z0-9_-]/', '', strtoupper((string)($_GET['c'] ?? '')));
 $html = str_replace('window.__CODE = "";', 'window.__CODE = ' . json_encode($code) . ';', (string)file_get_contents($f));
 // Installation sur l'écran d'accueil (PWA) : manifeste, icônes et bande « Installer Sijil » (app.html, généré, n'est pas modifié)
-$pwa = '<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#16598D">'
+$pwa = '<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#16598D">'
      . '<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">'
      . '<link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes">'
      . '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sijil">';

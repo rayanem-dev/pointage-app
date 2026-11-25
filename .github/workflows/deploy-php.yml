@@ -70,7 +70,7 @@ jobs:
           cp php/data/.htaccess out/app/data/.htaccess
           cp php/public/.htaccess php/public/_boot.php php/public/api.php php/public/app.html php/public/index.php out/public/
           # installation sur l'écran d'accueil (PWA) : manifeste, service worker, bande « Installer », icônes
-          cp php/public/manifest.webmanifest php/public/sw.js php/public/pwa-install.js php/public/essai.js php/public/*.png out/public/
+          cp php/public/manifest.json php/public/sw.js php/public/pwa-install.js php/public/essai.js php/public/*.png out/public/
           # contrat avec la vitrine jawladev.com : version.json à la racine ; captures de l'aide et des e-mails servies par le site
           cp version.json out/public/version.json
           mkdir -p out/public/help out/public/mail/img

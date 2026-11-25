@@ -5,8 +5,8 @@ AddType application/manifest+json .webmanifest
 <FilesMatch "\.(sql|md)$">
   Require all denied
 </FilesMatch>
-# les fichiers .json restent fermés, sauf version.json (lu par la vitrine jawladev.com)
-<FilesMatch "^(?!version\.json$).+\.json$">
+# les fichiers .json restent fermés, sauf version.json (lu par la vitrine jawladev.com) et manifest.json (installation sur l'écran d'accueil)
+<FilesMatch "^(?!(version|manifest)\.json$).+\.json$">
   Require all denied
 </FilesMatch>
 <Files "_boot.php">
@@ -18,6 +18,9 @@ Require all granted
 <IfModule mod_headers.c>
 <Files "version.json">
   Header set Access-Control-Allow-Origin "https://jawladev.com"
+  Header set Cache-Control "no-cache"
+</Files>
+<Files "manifest.json">
   Header set Cache-Control "no-cache"
 </Files>
 Header unset Content-Security-Policy
