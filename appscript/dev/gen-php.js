@@ -31,6 +31,10 @@ const SHIM = `<script>window.google={script:{url:{getLocation:function(cb){cb({p
  if(name==='withFailureHandler')return function(f){return mk(ok,f)};
  return function(token,fn,args){var a=Array.prototype.slice.call(arguments);fetch('api.php',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({token:a[0],name:a[1],args:a[2]})}).then(function(r){return r.json()}).then(ok).catch(fail)}}})}return mk(function(){},function(){})})()}};</script>`;
 const page = read('Index.html').replace('<body>', '<body><script>window.__CODE = ""; window.__PHP = true;</script>').replace(/<\?!= include\('(\w+)'\); \?>/g, (m, n) => (n === 'App' ? SHIM : '') + read(`${n}.html`));
+// Point d'accès pour le pied de page de la brique « basdepage » (php/public/pied.js) : l'application est enfermée dans une fonction.
+const HOOK = 'window.__sijil = { S: S, go: go, actualiser: actualiser, render: render, langSave: langSave, applyTheme: applyTheme };\nboot();\n})();';
+if (!page.includes('\nboot();\n})();')) throw new Error("gen-php : fin de l'application introuvable (point d'accès du pied de page)");
+const pageHook = page.replace('\nboot();\n})();', '\n' + HOOK);
 fs.mkdirSync(path.join(OUT, 'public'), { recursive: true });
-fs.writeFileSync(path.join(OUT, 'public', 'app.html'), page);
+fs.writeFileSync(path.join(OUT, 'public', 'app.html'), pageHook);
 console.log('php/ : Generated.php, schema.sql, public/app.html (' + Object.keys(CFG.TABLES).length + ' tables, ' + CHANGELOG.length + ' versions)');

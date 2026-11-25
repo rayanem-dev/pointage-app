@@ -1,5 +1,7 @@
 # Sijil — consignes pour Claude
 
+**Décision du propriétaire (novembre 2026) : on ne code plus rien pour la version Apps Script. Seule la version PHP / MySQL (`php/`, celle qui est en ligne sur https://sijil.jawladev.com/) évolue. Le pied de page (langue, thème, version, copyright) est la brique `basdepage` de `rayanem-dev/lib` (`php/public/basdepage.js` + `pied.js`, accroché par `window.__sijil` que `appscript/dev/gen-php.js` ajoute à `php/public/app.html`) ; l'ancien pied de page de `App.html` est masqué par `index.php`.**
+
 Répondre en français. Commit et push directement sur `main` (déploiement automatique Apps Script via `.github/workflows/deploy.yml` quand `appscript/**` change). Chaque version : `Config.gs` (VERSION), `Changelog.gs` (Nouveautés publiques ; `# ` = personnel, `§ ` = éditeur), puis `gen-changelog.js`, `gen-version.js`, `gen-i18n.js`, `gen-php.js`, et `node --test dev/*.test.js` dans `appscript/`.
 
 ## Le kit commercial comprend la vitrine JawlaDev

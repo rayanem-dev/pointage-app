@@ -21,5 +21,7 @@ $pwa = '<link rel="manifest" href="manifest.json"><meta name="theme-color" conte
      . '<link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes">'
      . '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sijil">';
 $html = str_replace('</head>', $pwa . '</head>', $html);
-$html = str_replace('</body>', '<script src="pwa-install.js"></script><script src="essai.js"></script></body>', $html);
+// Pied de page : brique « basdepage » (lib) ; l'ancien pied de page et les anciens sélecteurs de l'interface sont masqués
+$html = str_replace('</head>', '<style>footer.muted,#prefs{display:none!important}</style></head>', $html);
+$html = str_replace('</body>', '<script src="pwa-install.js"></script><script src="essai.js"></script><script src="basdepage.js"></script><script src="pied.js"></script></body>', $html);
 echo $html;
