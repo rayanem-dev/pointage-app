@@ -2,7 +2,11 @@
 DirectoryIndex index.php
 Options -Indexes
 AddType application/manifest+json .webmanifest
-<FilesMatch "\.(sql|md|json)$">
+<FilesMatch "\.(sql|md)$">
+  Require all denied
+</FilesMatch>
+# les fichiers .json restent fermés, sauf version.json (lu par la vitrine jawladev.com)
+<FilesMatch "^(?!version\.json$).+\.json$">
   Require all denied
 </FilesMatch>
 <Files "_boot.php">
@@ -12,6 +16,10 @@ Require all granted
 
 # Politique de sécurité de l'application : remplace celle d'un .htaccess parent ou de l'hébergeur (qui bloquait les scripts de la page)
 <IfModule mod_headers.c>
+<Files "version.json">
+  Header set Access-Control-Allow-Origin "https://jawladev.com"
+  Header set Cache-Control "no-cache"
+</Files>
 Header unset Content-Security-Policy
 Header always unset Content-Security-Policy
 Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https:; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src 'self' blob: data:; media-src 'self' blob: data:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
