@@ -17,7 +17,7 @@ const BORDEREAU = `<html><body><p>Contrat SH /SARL HORIZON SERVICES N° I/24/ DE
 <tr><td>Magasinier</td><td>1</td><td>9 500,00</td><td>540</td><td>5 130 000,00</td></tr>
 <tr><td>Total (DA) en (HT)</td><td></td><td></td><td></td><td>40 500 000,00</td></tr></table></body></html>`;
 // OCR_MODE=texte : simule un OCR sans tableau (texte en vrac avec du bruit), comme sur un vrai scan.
-const EN_VRAC = 'energie du sud\nContrat SH /SARL HORIZON SERVICES N° 1/24/ DEMO-SRV/2025\nANNEXE : 02\nBORDEREAU DES PRIX\nDésignation\nNombre\nTarif\nJournalier\n(DA)\nDélai de\nmobilisation\n(jours)\nMontant\n(DA)\nTechnicien électricien\n2\n14 000,00\n540\n15 120 000,00\nSoudeur qualifié\n2\n12 500,00\n540\n13 500 000,00\nChauffeur poids lourd\n1\n12 500,00\n540\n6 750 000,00\nMagasinier\n1\n9 500,00\n540\n5 130 000,00\nTotal (DA) en (HT)\n40 500 000,00\nArrêté le présent bordereau des prix à la somme de : Quarante Millions Cinq Cent Mille Dinars Algériens( 40 500 000,00 DA)';
+const EN_VRAC = 'energie demo\nContrat SH /SARL HORIZON SERVICES N° 1/24/ DEMO-SRV/2025\nANNEXE : 02\nBORDEREAU DES PRIX\nDésignation\nNombre\nTarif\nJournalier\n(DA)\nDélai de\nmobilisation\n(jours)\nMontant\n(DA)\nTechnicien électricien\n2\n14 000,00\n540\n15 120 000,00\nSoudeur qualifié\n2\n12 500,00\n540\n13 500 000,00\nChauffeur poids lourd\n1\n12 500,00\n540\n6 750 000,00\nMagasinier\n1\n9 500,00\n540\n5 130 000,00\nTotal (DA) en (HT)\n40 500 000,00\nArrêté le présent bordereau des prix à la somme de : Quarante Millions Cinq Cent Mille Dinars Algériens( 40 500 000,00 DA)';
 app.env.fetchHandler = (url) => {
   if (process.env.OCR_MODE === 'texte') {
     if (url.startsWith('https://www.googleapis.com/upload/drive/v3/files')) return { code: 200, body: JSON.stringify({ id: 'docOCR' }) };
@@ -38,10 +38,10 @@ function seed() {
   }
   run("Setup.install('admin@demo.local', 'admin1234', 'Administrateur')");
   const admin = ok(call(null, 'login', 'admin@demo.local', 'admin1234')).token;
-  ok(call(admin, 'setupSave', { prestataire_nom: 'SARL HORIZON SERVICES', direction_nom: 'Direction RH', direction_email: 'direction@client.dz', prestataire_ville: 'Hassi Demo', prestataire_capital: '10 000 000,00 DA', client_entete: 'DIRECTION RÉGIONALE\nHASSI DEMO', signature_client: 'P/ENERGIE DU SUD', signature_prestataire: 'le prestataire SARL HORIZON SERVICES' }));
+  ok(call(admin, 'setupSave', { prestataire_nom: 'SARL HORIZON SERVICES', direction_nom: 'Direction RH', direction_email: 'direction@client.dz', prestataire_ville: 'Hassi Demo', prestataire_capital: '10 000 000,00 DA', client_entete: 'DIRECTION RÉGIONALE\nHASSI DEMO', signature_client: 'P/ÉNERGIE DÉMO', signature_prestataire: 'le prestataire SARL HORIZON SERVICES' }));
   const C = 'I/24/DEMO-SRV/2025';
   ok(call(admin, 'contratsSave', {
-    contrats: [{ numero: C, client: 'ENERGIE DU SUD Division Production Direction Régionale Hassi Demo', objet: "Mise à disposition de personnel et de véhicules pour les opérations de maintenance du site", date_contrat: '15/01/2025', ref_mois: '2026-08', ref_attachement: 9, rep_prestataire: '', rep_client: 'DP DEMO' }],
+    contrats: [{ numero: C, client: 'ÉNERGIE DÉMO Direction Régionale Sud', objet: "Mise à disposition de personnel et de véhicules pour les opérations de maintenance du site", date_contrat: '15/01/2025', ref_mois: '2026-08', ref_attachement: 9, rep_prestataire: '', rep_client: 'DP DEMO' }],
     fonctions: [
       { contrat: C, designation: 'Technicien Électricien', libelle: 'Technicien électricien', positions: 2, delai: 540, prix_unitaire: 14000, qte_precedente_ref: 600 },
       { contrat: C, designation: 'Soudeur qualifié', libelle: 'Soudeur', positions: 2, delai: 540, prix_unitaire: 12500, qte_precedente_ref: 600 },
@@ -58,7 +58,7 @@ function seed() {
     ['FARID OUALI', 'Magasinier', 'R8T23'], ['LYES MAHDI', 'Chauffeur poids lourd', 'R18T13'], ['TAREK ZIANI', 'Chauffeur poids lourd', 'T15R16'],
   ];
   const chef = ok(call(admin, 'agentCreate', { nom: rows[0][0], fonction: rows[0][1], email: 'karim@demo.local', role: 'chef', contrat: C, affectation: 'Hassi Demo', password: 'demo1234' })).agent;
-  ok(call(admin, 'agentCreate', { nom: 'Client Énergie du Sud (veille)', email: 'client@demo.local', role: 'client', contrat: C, password: 'demo1234' }));
+  ok(call(admin, 'agentCreate', { nom: 'Client Énergie Démo (veille)', email: 'client@demo.local', role: 'client', contrat: C, password: 'demo1234' }));
   { const cg = ok(call(admin, 'contratsGet')); cg.contrats[0].date_debut = '2025-02-01'; cg.contrats[0].duree_mois = '24'; cg.contrats[0].client_email = 'client@demo.local'; ok(call(admin, 'contratsSave', { contrats: cg.contrats, fonctions: cg.fonctions })); }
   const chefTok = ok(call(null, 'login', 'karim@demo.local', 'demo1234')).token;
   const ids = { [rows[0][0]]: chef.id };

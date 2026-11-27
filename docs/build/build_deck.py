@@ -112,7 +112,7 @@ for i, (n, h_, b) in enumerate(steps):
     sh = s.shapes.add_shape(MSO_SHAPE.PENTAGON if i < 5 else MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(2.0), Inches(1.95), Inches(1.0)); sh.fill.solid(); sh.fill.fore_color.rgb = NAVY if i % 2 == 0 else BLUE; sh.line.fill.background(); sh.shadow.inherit = False
     text(s, x + 0.08, 2.1, 1.65, 0.8, n + ". " + h_, size=13, color=WHITE, bold=True, anchor=MSO_ANCHOR.MIDDLE)
     text(s, x, 3.2, 1.95, 2.4, b, size=14, color=INK)
-text(s, 0.6, 5.7, 12.1, 1.2, ["Un seul outil, une seule saisie : le bordereau des prix lu au départ alimente le contrat, les effectifs, le pointage, l'attachement et la facture.", "Le client suit le pointage et laisse ses remarques ; vos données restent dans votre classeur Google."], size=17, color=NAVY, bold=True)
+text(s, 0.6, 5.7, 12.1, 1.2, ["Un seul outil, une seule saisie : le bordereau des prix lu au départ alimente le contrat, les effectifs, le pointage, l'attachement et la facture.", "Le client suit le pointage et laisse ses remarques ; vos données restent dans votre espace, séparé de celui des autres entreprises."], size=17, color=NAVY, bold=True)
 
 # 4 profils
 s = new(); title(s, 'Quatre profils, quatre espaces', "Chaque personne retrouve l'essentiel dès l'ouverture")

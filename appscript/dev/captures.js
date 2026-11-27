@@ -13,6 +13,12 @@ fs.mkdirSync(OUT, { recursive: true });
 (async () => {
   const server = await start(0); const URL = 'http://localhost:' + server.address().port;
   const browser = await chromium.launch();
+  // SIJIL_LANG=en|ar : la navigation reste en français ; la langue est basculée juste pour chaque capture (manuels et dépliants en anglais et en arabe)
+  if (process.env.SIJIL_LANG) {
+    const LG = process.env.SIJIL_LANG; const nc = browser.newContext.bind(browser);
+    const setLang = async (pg, l) => { try { const sel = pg.locator('#prefs select').first(); if (await sel.count()) { await sel.selectOption(l); await pg.waitForTimeout(450); } } catch (e) { /* ignore */ } };
+    browser.newContext = async (o) => { const c = await nc(o); c.on('page', (pg) => { const orig = pg.screenshot.bind(pg); pg.screenshot = async (opt) => { await setLang(pg, LG); try { return await orig(opt); } finally { await setLang(pg, 'fr'); } }; }); return c; };
+  }
   const out = (name) => path.join(OUT, name);
   if (process.env.SIJIL_DEMO) { // mode démonstration (entreprise DEMO) : écran de connexion avec l'essai immédiat et bandeau de la démonstration
     const ctx = await browser.newContext({ viewport: { width: 1360, height: 820 }, locale: 'fr-FR' }); await ctx.clock.setFixedTime(new Date(DATE)); const p = await ctx.newPage();

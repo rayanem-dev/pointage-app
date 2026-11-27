@@ -74,8 +74,8 @@ jobs:
           # contrat avec la vitrine jawladev.com : version.json à la racine ; captures de l'aide et des e-mails servies par le site
           cp version.json out/public/version.json
           mkdir -p out/public/help out/public/mail/img
-          cp help/* out/public/help/ && cp mail/img/* out/public/mail/img/
-          mkdir -p out/public/docs && cp docs/Sijil-Presentation.pptx docs/Sijil-Manuel.pdf out/public/docs/
+          cp help/* out/public/help/ && cp -r mail/img/. out/public/mail/img/
+          mkdir -p out/public/docs && cp docs/Sijil-Presentation.pptx kit/Sijil-manuel-*.pdf out/public/docs/
           [ "$AVEC_INSTALL" = "true" ] && cp php/public/install.php out/public/ || true
           printf '%s' "${SERVER_APP_PATH%/}" > out/public/base.txt
           # le dossier privé ne doit jamais être servi, même s'il se retrouve par erreur sous le site
