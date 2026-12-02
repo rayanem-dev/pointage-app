@@ -6,7 +6,7 @@ import os, re, subprocess, glob, html, sys, tempfile
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); KIT = os.path.join(ROOT, 'kit')
 INTERDITS = [('github.io', r'github\.io'), ('raw.githubusercontent', r'raw\.githubusercontent'), ('gmail', r'gmail'), ('whatsapp', r'whatsapp'),
   ('téléphone', r'(?<!\d)(?:\+?213|0)[ .\-]?[567](?:[ .\-]?\d){8}(?!\d)|(?<!\d)0\d(?:[ .\-]?\d{2}){4}(?!\d)'), ('Apps Script / Google', r'apps ?script|google|drive|classeur'),
-  ('ancienne signature', r'rayane'), ('noms réels', r'energie du sud|énergie du sud|sonelgaz|sonatrach|naftal|cosider')]
+  ('ancienne signature', r'rayane'), ('contenu interne (console / éditeur / licences)', r'console|éditeur|editeur|publisher|licen[cs]e|licence|mode support|support mode|prospect|abonné|subscriber|الناشر|التراخيص|وضع الدعم|لوحة التحكم|الزبائن \(الناشر'), ('noms réels', r'energie du sud|énergie du sud|sonelgaz|sonatrach|naftal|cosider')]
 def texte(path):
     if path.endswith('.pdf'): return subprocess.run(['pdftotext', '-layout', path, '-'], capture_output=True, text=True).stdout
     if path.endswith('.html'): return html.unescape(re.sub(r'<[^>]+>', ' ', open(path, encoding='utf-8').read())) + '\n' + '\n'.join(re.findall(r'(?:href|src)="([^"]+)"', open(path, encoding='utf-8').read()))

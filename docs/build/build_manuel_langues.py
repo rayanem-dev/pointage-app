@@ -29,6 +29,7 @@ def load(lang):
         from en1 import EN1; from en2 import EN2; T = {**EN1, **EN2}
     else:
         from ar1 import AR1; from ar2 import AR2; T = {**AR1, **AR2}
+    T = {(k if k < 114 else k - 2): v for k, v in T.items() if k not in (114, 115)}  # contenu interne retiré du kit (passage d'une entreprise à l'autre) : ces deux textes n'existent plus
     n = len(strings(M_FR, F_FR)); assert sorted(T) == list(range(n)), (lang, n, len(T))
     it = iter(range(n)); nx = lambda: T[next(it)]
     M = []
