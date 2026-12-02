@@ -23,5 +23,7 @@ $pwa = '<link rel="manifest" href="manifest.json"><meta name="theme-color" conte
 $html = str_replace('</head>', $pwa . '</head>', $html);
 // Pied de page : brique « basdepage » (lib) ; l'ancien pied de page et les anciens sélecteurs de l'interface sont masqués
 $html = str_replace('</head>', '<style>footer.muted,#prefs{display:none!important}</style></head>', $html);
-$html = str_replace('</body>', '<script src="pwa-install.js"></script><script src="essai.js"></script><script src="basdepage.js"></script><script src="pied.js"></script></body>', $html);
+// La configuration du pied de page (pied.js : BasDePage.monter, copyright JawlaDev -> jawladev.com) est placée dans la page même
+$pied = is_file(__DIR__ . '/pied.js') ? '<script>' . str_replace('</script', '<\\/script', (string)file_get_contents(__DIR__ . '/pied.js')) . '</script>' : '';
+$html = str_replace('</body>', '<script src="pwa-install.js"></script><script src="essai.js"></script><script src="basdepage.js"></script>' . $pied . '</body>', $html);
 echo $html;
