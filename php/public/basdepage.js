@@ -22,7 +22,7 @@
     surVersion: null,            // function (ev) : à la place du lien (routeur d'une application monopage)
     comparer: null,              // { urlSite: 'version.json' } : compare avec la version publiée du site → ✓ à jour, ⚠ à déployer (réservé à l'éditeur : ne passer l'option que pour lui)
     copyright: '',               // ex. '© 2026 JawlaDev — Tous droits réservés'
-    copyrightLien: null,         // { texte: 'JawlaDev', href: 'https://rayanem-dev.github.io/JawlaDev/' } : transforme ce mot du copyright en lien (nouvel onglet)
+    copyrightLien: null,         // { texte: 'JawlaDev', href: 'https://jawladev.com' } : transforme ce mot du copyright en lien (nouvel onglet)
     liens: [],                   // [{ label, href, titre, surClic }]
     actualiser: null,            // function () : ajoute le lien « ↻ Actualiser » ; ou { label, titre, surClic }
     langues: [['fr', 'Français'], ['ar', 'العربية'], ['en', 'English']],
