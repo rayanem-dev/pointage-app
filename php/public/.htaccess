@@ -1,6 +1,11 @@
 # Sijil (PHP / MySQL) : Apache
 DirectoryIndex index.php
 Options -Indexes
+
+# HTTPS obligatoire (certificat AutoSSL du sous-domaine actif) : redirection permanente (modèle rayanem-dev/lib → hebergement/htaccess.modele).
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 AddType application/manifest+json .webmanifest
 <FilesMatch "\.(sql|md)$">
   Require all denied
@@ -22,6 +27,7 @@ RewriteRule ^jawla-admin/v1/(clients|ping)/?$ jawla-admin.php [L]
 
 # Politique de sécurité de l'application : remplace celle d'un .htaccess parent ou de l'hébergeur (qui bloquait les scripts de la page)
 <IfModule mod_headers.c>
+Header always set Strict-Transport-Security "max-age=31536000"
 <Files "version.json">
   Header set Access-Control-Allow-Origin "https://jawladev.com"
   Header set Cache-Control "no-cache"
