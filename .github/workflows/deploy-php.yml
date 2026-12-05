@@ -76,6 +76,7 @@ jobs:
           mkdir -p out/public/help out/public/mail/img
           cp help/* out/public/help/ && cp -r mail/img/. out/public/mail/img/
           mkdir -p out/public/docs && cp docs/Sijil-Presentation.pptx kit/Sijil-manuel-*.pdf out/public/docs/
+          mkdir -p out/public/fonts && cp docs/build/fonts/Cairo-*.ttf out/public/fonts/   # police des e-mails arabes
           [ "$AVEC_INSTALL" = "true" ] && cp php/public/install.php out/public/ || true
           printf '%s' "${SERVER_APP_PATH%/}" > out/public/base.txt
           # le dossier privé ne doit jamais être servi, même s'il se retrouve par erreur sous le site

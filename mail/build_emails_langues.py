@@ -50,8 +50,8 @@ def page(lang, d):
 <tr><td style="padding:18px 24px 26px;font:15px/1.6 Arial,Helvetica,sans-serif;color:{INK};text-align:{al}">{d["sign"]}</td></tr>
 <tr><td bgcolor="{NAVY}" align="center" style="padding:16px 24px;font:12px/1.5 Arial,Helvetica,sans-serif;color:#B8C8D8">{e(f1)}<br>© 2026 <a href="https://jawladev.com/" target="_blank" style="color:#B8C8D8">JawlaDev</a> — {e(f2)}<br><a href="mailto:{MAIL}" style="color:#B8C8D8">{MAIL}</a></td></tr>
 </table></td></tr></table></body></html>'''
-    if rtl:   # arabe : police Cairo (chargée par les messageries qui acceptent les polices web, Arial sinon)
-        h = h.replace('Arial,Helvetica,sans-serif', "Cairo,Arial,Helvetica,sans-serif").replace('<title>', '<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet"><style>body,td,h1,h3,p,div,span{font-family:Cairo,Arial,Helvetica,sans-serif}</style><title>', 1)
+    if rtl:   # arabe : police Cairo hébergée sur le site (chargée par les messageries qui acceptent les polices web, Arial sinon)
+        h = h.replace('Arial,Helvetica,sans-serif', "Cairo,Arial,Helvetica,sans-serif").replace('<title>', '<style>' + ''.join("@font-face{font-family:Cairo;font-weight:%d;src:url(%sfonts/Cairo-%d.ttf) format('truetype')}" % (w, APP, w) for w in (400, 600, 700)) + 'body,td,h1,h3,p,div,span{font-family:Cairo,Arial,Helvetica,sans-serif}</style><title>', 1)
     return h
 def p(t): return f'<p style="margin:0 0 12px">{t}</p>'
 SIGN = {'fr': 'Cordialement,<br><b>JawlaDev</b><br><span style="color:' + GREY + '">Sijil — Gestion du temps de travail et des rotations<br>' + MAIL + '</span>',
