@@ -14,6 +14,12 @@ AddType application/manifest+json .webmanifest
 </Files>
 Require all granted
 
+# API d'administration JawlaDev (lecture seule, signée) : réécriture interne, sans redirection
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^jawla-admin/v1/(clients|ping)/?$ jawla-admin.php [L]
+</IfModule>
+
 # Politique de sécurité de l'application : remplace celle d'un .htaccess parent ou de l'hébergeur (qui bloquait les scripts de la page)
 <IfModule mod_headers.c>
 <Files "version.json">

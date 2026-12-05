@@ -60,3 +60,6 @@ Aucune migration : l'installation existante est l'espace principal (tables sans 
 ## v3.53.0 — dates de contrat de l'agent
 Nouvelles colonnes `contrat_debut` et `contrat_fin` dans la table `agents` (préfixée `c_<code>_` pour chaque société) : sur une installation existante, passez pour chaque jeu de tables :
 `ALTER TABLE agents ADD COLUMN contrat_debut VARCHAR(190) NOT NULL, ADD COLUMN contrat_fin VARCHAR(190) NOT NULL;` (voir `schema.sql` pour le type exact des colonnes).
+
+## v3.55.0 — API d'administration JawlaDev (lecture seule)
+`GET /jawla-admin/v1/clients` et `/jawla-admin/v1/ping` (`public/jawla-admin.php`, `src/JawlaAdmin.php`, réécriture dans `.htaccess`), signées en HMAC-SHA256 avec la clé secrète `JAWLA_ADMIN_KEY` (variable d'environnement de l'hébergement, ou `jawla_admin_key` de `config.php` ; jamais dans le dépôt). Aucune écriture dans la base : jetons à usage unique, compteur (30 appels / minute) et journal sont des fichiers de `data/jawla-admin/`. Aucune migration. Test : `php tests/jawla_admin.php`.
