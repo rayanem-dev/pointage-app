@@ -7,6 +7,6 @@ const path = require('path');
   await p.goto('file://' + path.resolve(input)); await p.waitForTimeout(1500);
   const opts = { path: output, format, printBackground: true, preferCSSPageSize: format === 'CSS' };
   if (format === 'CSS') delete opts.format;
-  if (footer) { opts.displayHeaderFooter = true; opts.headerTemplate = '<span></span>'; opts.footerTemplate = '<div style="width:100%;font-size:8px;color:#6B7785;text-align:center;font-family:DejaVu Sans,Arial">' + footer + ' · <span class="pageNumber"></span> / <span class="totalPages"></span></div>'; opts.margin = { top: '14mm', bottom: '16mm', left: '12mm', right: '12mm' }; }
+  if (footer) { opts.displayHeaderFooter = true; opts.headerTemplate = '<span></span>'; opts.footerTemplate = '<div style="width:100%;font-size:8px;color:#6B7785;text-align:center;font-family:Cairo,DejaVu Sans,Arial">' + footer + ' · <span class="pageNumber"></span> / <span class="totalPages"></span></div>'; opts.margin = { top: '14mm', bottom: '16mm', left: '12mm', right: '12mm' }; }
   await p.pdf(opts); await b.close();
 })();

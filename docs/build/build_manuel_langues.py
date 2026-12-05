@@ -5,7 +5,7 @@ import os, sys, html, copy
 sys.path.insert(0, os.path.dirname(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'trad'))
 from content import M as M_FR, FEATURES as F_FR
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-LOGO = os.path.join(ROOT, 'brand', 'logo-sijil-complet.png')
+LOGO = os.path.join(ROOT, 'brand', 'logo-sijil-complet.png'); FONTS = os.path.join(ROOT, 'docs', 'build', 'fonts')
 VERSION = os.environ.get('SIJIL_VERSION', '3.54.0')
 LAB = {
  'fr': dict(dir='ltr', title="Manuel d'utilisation", sub='Gestion du temps de travail et des rotations', ver=f'Version {VERSION} · Novembre 2026', fict="Toutes les captures d'écran utilisent une entreprise fictive (SARL Horizon Services).", toc='Sommaire', copy='© 2026 JawlaDev — Tous droits réservés', page='Page', contact='Contact : sijil@jawladev.com · https://sijil.jawladev.com/'),
@@ -50,8 +50,9 @@ def img_path(lang, f):
     return p if os.path.exists(p) else None
 def build_html(lang, path):
     L = LAB[lang]; M, F = load(lang); esc = html.escape; rtl = L['dir'] == 'rtl'; al = 'right' if rtl else 'left'
-    font = '"DejaVu Sans","Liberation Sans",Arial,sans-serif' if rtl else '"Liberation Sans","DejaVu Sans",Arial,sans-serif'
-    css = f'''@page{{size:A4;margin:18mm 17mm 20mm}}*{{box-sizing:border-box}}body{{font:10.4pt/1.6 {font};color:#12263A;margin:0}}
+    font = '"Cairo","DejaVu Sans",Arial,sans-serif' if rtl else '"Liberation Sans","DejaVu Sans",Arial,sans-serif'   # arabe : police Cairo (docs/build/fonts, OFL)
+    face = ("@font-face{font-family:'Cairo';font-weight:400;src:url('file://" + FONTS + "/Cairo-400.ttf')}@font-face{font-family:'Cairo';font-weight:600;src:url('file://" + FONTS + "/Cairo-600.ttf')}@font-face{font-family:'Cairo';font-weight:700;src:url('file://" + FONTS + "/Cairo-700.ttf')}") if rtl else ''
+    css = face + f'''@page{{size:A4;margin:18mm 17mm 20mm}}*{{box-sizing:border-box}}body{{font:10.4pt/1.6 {font};color:#12263A;margin:0}}
 h1{{font-size:21pt;color:#0E4377;margin:0 0 8mm;padding-bottom:3mm;border-bottom:3px solid #2FB5B4;page-break-before:always}}h1.first{{page-break-before:avoid}}
 h2{{font-size:14pt;color:#16598D;margin:7mm 0 2.5mm;page-break-after:avoid}}p{{margin:0 0 3mm;text-align:{al}}}
 figure{{margin:3mm 0 5mm;text-align:center;page-break-inside:avoid}}figure img{{max-width:100%;border:1px solid #D9DFE5;border-radius:3px}}figcaption{{font-size:8.6pt;color:#6B7785;margin-top:1.5mm}}

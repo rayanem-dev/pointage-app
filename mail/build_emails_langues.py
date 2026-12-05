@@ -32,7 +32,7 @@ def page(lang, d):
     blocks = ''.join(block(lang, *b) for b in d['blocks'])
     mois = '' if d.get('nomois') else f'<tr><td style="padding:6px 24px"><img src="{IMG}{"" if lang == "fr" else lang + "/"}mois.jpg" width="552" alt="{e(ALT_MOIS[lang])}" style="display:block;width:100%;height:auto;border:1px solid #D9DFE5;border-radius:10px"></td></tr>'
     f1, f2 = FOOT[lang]
-    return f'''<!doctype html><html lang="{lang}" dir="{'rtl' if rtl else 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(d["title"])}</title></head>
+    h = f'''<!doctype html><html lang="{lang}" dir="{'rtl' if rtl else 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(d["title"])}</title></head>
 <body style="margin:0;padding:0;background:#E6EDF2"><span style="display:none;max-height:0;overflow:hidden;opacity:0">{e(d["pre"])}</span>
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#E6EDF2"><tr><td align="center" style="padding:20px 8px">
 <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:14px;overflow:hidden;font-family:Arial,Helvetica,sans-serif">
@@ -50,6 +50,9 @@ def page(lang, d):
 <tr><td style="padding:18px 24px 26px;font:15px/1.6 Arial,Helvetica,sans-serif;color:{INK};text-align:{al}">{d["sign"]}</td></tr>
 <tr><td bgcolor="{NAVY}" align="center" style="padding:16px 24px;font:12px/1.5 Arial,Helvetica,sans-serif;color:#B8C8D8">{e(f1)}<br>© 2026 <a href="https://jawladev.com/" target="_blank" style="color:#B8C8D8">JawlaDev</a> — {e(f2)}<br><a href="mailto:{MAIL}" style="color:#B8C8D8">{MAIL}</a></td></tr>
 </table></td></tr></table></body></html>'''
+    if rtl:   # arabe : police Cairo (chargée par les messageries qui acceptent les polices web, Arial sinon)
+        h = h.replace('Arial,Helvetica,sans-serif', "Cairo,Arial,Helvetica,sans-serif").replace('<title>', '<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet"><style>body,td,h1,h3,p,div,span{font-family:Cairo,Arial,Helvetica,sans-serif}</style><title>', 1)
+    return h
 def p(t): return f'<p style="margin:0 0 12px">{t}</p>'
 SIGN = {'fr': 'Cordialement,<br><b>JawlaDev</b><br><span style="color:' + GREY + '">Sijil — Gestion du temps de travail et des rotations<br>' + MAIL + '</span>',
         'en': 'Kind regards,<br><b>JawlaDev</b><br><span style="color:' + GREY + '">Sijil — Working-time and rotation management<br>' + MAIL + '</span>',

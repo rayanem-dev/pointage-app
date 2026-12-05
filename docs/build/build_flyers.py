@@ -4,7 +4,7 @@ Sortie : kit/Sijil-flyer-<lang>.pdf et kit/Sijil-depliant-<lang>.pdf.  Usage : p
 import os, sys, subprocess, html
 import segno
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); KIT = os.path.join(ROOT, 'kit'); os.makedirs(KIT, exist_ok=True)
-APP = 'https://sijil.jawladev.com/'; FORM = 'https://jawladev.com/#contact/sijil'; MAIL = 'sijil@jawladev.com'; LOGO = os.path.join(ROOT, 'brand', 'logo-sijil-complet.png')
+APP = 'https://sijil.jawladev.com/'; FORM = 'https://jawladev.com/#contact/sijil'; MAIL = 'sijil@jawladev.com'; LOGO = os.path.join(ROOT, 'brand', 'logo-sijil-complet.png'); FONTS = os.path.join(ROOT, 'docs', 'build', 'fonts')
 e = html.escape
 def qr(url): return segno.make(url, error='m').png_data_uri(scale=10, border=2)
 def cap(lang, name):
@@ -32,7 +32,7 @@ T = {
      secu=['One data space per company', 'Passwords never stored in clear', 'Rights by profile: everyone sees only their scope', 'HR information reserved for the administrator', 'Full backup you can download'])),
  'ar': dict(dir='rtl', copy='© 2026 JawlaDev — جميع الحقوق محفوظة', name='تسيير وقت العمل والتناوب',
    pos='تسيير وقت العمل مع نظام التناوب؛ ويسيّر تقديم الأعوان والعتاد في إطار عقود الخدمات من الألف إلى الياء: من جدول الأسعار إلى كشف الإنجاز والفاتورة.',
-   head='من جدول الأسعار إلى الفاتورة دون إعادة إدخال', demo='تجربة فورية: المعرّف <b>demo</b> وكلمة المرور <b>demo</b>', scan='امسحوا الرمز لفتح Sijil', contact='للتواصل', form='النموذج',
+   head='تسيير وقت العمل للمستخدمين بنظام المناوبة', demo='تجربة فورية: المعرّف <b>demo</b> وكلمة المرور <b>demo</b>', scan='امسحوا الرمز لفتح Sijil', contact='للتواصل', form='النموذج',
    bullets=['<b>التناوب</b> 28/28 و14/14 و6/2…: توقعات تلقائية وأرصدة وعطل رسمية', '<b>الأعوان والعتاد</b> (شاحنات وحفّارات ومركبات 4x4) في الجدول نفسه', '<b>جدول الأسعار يُقرأ تلقائيًا</b>، ثم كشف الإنجاز والفاتورة (وحدة اختيارية)', '<b>الطلبات والوثائق</b> في مكان واحد وتُصنَّف تلقائيًا', '<b>حساب زبون</b> للاطلاع فقط مع ملاحظات على كل يوم', 'الفرنسية والعربية والإنجليزية · وضع داكن · قابل للتثبيت على الهاتف'],
    dep=dict(p1t='Sijil', p1s='كل وقت العمل، من الألف إلى الياء', p2t='ما يستطيعه Sijil', p3t='لكل صنف', p4t='من الألف إلى الياء', p5t='بياناتكم', p6t='جرّبوا الآن',
      profils=[('عون', 'وضعيته اليومية وحضوره وطلباته ووثائقه'), ('رئيس الفريق', 'يسجّل حضور فريقه ويجمّع الطلبات ويودع الوثائق'), ('مسؤول', 'العقود وكشوف الإنجاز والفواتير والصلاحيات والنسخ الاحتياطية'), ('زبون', 'يتابع حضور عقده وكشوف الإنجاز ويترك ملاحظات')],
@@ -46,7 +46,8 @@ BASE = '''*{box-sizing:border-box;margin:0}body{font:9.6pt/1.45 %(font)s;color:#
 .shot{width:100%%;border:.2mm solid #D9DFE5;border-radius:1mm;display:block}.ct{direction:ltr;text-align:%(al)s;font-size:8.4pt;color:#16598D}'''
 def css(L, qrw):
     rtl = L['dir'] == 'rtl'
-    return BASE % dict(font='"DejaVu Sans","Liberation Sans",Arial,sans-serif' if rtl else '"Liberation Sans","DejaVu Sans",Arial,sans-serif', dir=L['dir'], al='right' if rtl else 'left', al2='right' if rtl else 'left', qrw=qrw)
+    face = ''.join(f"@font-face{{font-family:'Cairo';font-weight:{w};src:url('file://{FONTS}/Cairo-{w}.ttf')}}" for w in (400, 600, 700)) if rtl else ''   # arabe : police Cairo (docs/build/fonts, OFL)
+    return face + BASE % dict(font='"Cairo","DejaVu Sans",Arial,sans-serif' if rtl else '"Liberation Sans","DejaVu Sans",Arial,sans-serif', dir=L['dir'], al='right' if rtl else 'left', al2='right' if rtl else 'left', qrw=qrw)
 def flyer(lang):
     L = T[lang]; c = css(L, 26)
     s = f'''<!doctype html><html lang="{lang}" dir="{L['dir']}"><head><meta charset="utf-8"><style>@page{{size:148mm 210mm;margin:0}}{c}
