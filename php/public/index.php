@@ -25,5 +25,5 @@ $html = str_replace('</head>', $pwa . '</head>', $html);
 $html = str_replace('</head>', '<style>footer.muted,#prefs{display:none!important}</style></head>', $html);
 // La configuration du pied de page (pied.js : BasDePage.monter, copyright JawlaDev -> jawladev.com) est placée dans la page même
 $pied = is_file(__DIR__ . '/pied.js') ? '<script>' . str_replace('</script', '<\\/script', (string)file_get_contents(__DIR__ . '/pied.js')) . '</script>' : '';
-$html = str_replace('</body>', '<script src="pwa-install.js"></script><script src="essai.js"></script><script src="basdepage.js"></script>' . $pied . '</body>', $html);
+$html = str_replace('</body>', '<script src="pwa-install.js"></script><script src="essai.js"></script><script src="invitation.js"></script><script src="basdepage.js"></script>' . $pied . '</body>', $html);
 echo $html;

@@ -15,6 +15,8 @@ final class Tenants {
     private static function prefixeDe(string $code): string { return 'c_' . strtolower($code) . '_'; }
     private static function liste(): array { if (self::$annuaire === null) { try { self::$annuaire = Store::withPrefixe('', fn() => Store::readTable('Clients')); } catch (Throwable $e) { self::$annuaire = []; } } return self::$annuaire; }
     private static function oublier(): void { self::$annuaire = null; }
+    /** Relit l'annuaire (après une écriture faite hors de cette classe, par l'API d'administration JawlaDev). */
+    public static function recharger(): void { self::$annuaire = null; }
     private static function sauver(array $rows): void { Store::withPrefixe('', fn() => Store::writeTable('Clients', array_values($rows))); self::oublier(); }
     private static function trouver(string $code): ?array { foreach (self::liste() as $c) if ($c['code'] === $code) return $c; return null; }
     public static function multi(): bool { return count(self::liste()) > 0; }
@@ -89,8 +91,10 @@ final class Tenants {
         array_unshift($rows, ['code' => $code, 'nom' => ($p['prestataire_nom'] ?? '') ?: 'Espace principal', 'classeur_id' => '', 'statut' => 'actif', 'fin_licence' => '', 'contact' => '', 'exec_url' => '', 'cree_le' => Dates::today(), 'note' => 'Espace principal (éditeur)', 'vitrine' => '0']);
         return $rows;
     }
-    public static function create(array $u, ?array $o): array {
-        self::requireOwner($u); $o = $o ?? [];
+    public static function create(array $u, ?array $o): array { self::requireOwner($u); return self::creer($o); }
+    /** Création d'une société sans contrôle de droits : réservée à des appelants déjà authentifiés (console de l'éditeur ci-dessus, API d'administration JawlaDev signée). */
+    public static function creer(?array $o): array {
+        $o = $o ?? [];
         $code = self::norm($o['code'] ?? ''); $nom = trim((string)($o['nom'] ?? '')); $email = strtolower(trim((string)($o['admin_email'] ?? '')));
         if (!self::validCode($code)) throw httpErr('Code : 2 à 20 caractères (lettres, chiffres, - ou _)');
         if ($nom === '') throw httpErr('Nom de la société obligatoire');
