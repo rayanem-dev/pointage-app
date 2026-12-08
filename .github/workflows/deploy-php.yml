@@ -58,6 +58,8 @@ jobs:
           case "$FTP_PUBLIC_DIR$FTP_APP_DIR$SERVER_APP_PATH" in *[!A-Za-z0-9/._~-]*) echo "::error::Les dossiers ne doivent contenir que lettres, chiffres, / . _ ~ -"; exit 1;; esac
           for f in $(find php -name '*.php'); do php -l "$f" > /dev/null || { echo "::error::Erreur de syntaxe PHP : $f"; exit 1; }; done
           echo "Code PHP vérifié."
+          # notes de version publiques : la première version de nouveautes.json doit être celle de version.json (sinon générer : node appscript/dev/gen-nouveautes.js)
+          node -e "const v=require('./version.json').version, n=require('./nouveautes.json').versions; if(!n.length||n[0].version!==v||n.length>20){console.error('::error::nouveautes.json (' + (n[0]&&n[0].version) + ') ne correspond pas à version.json (' + v + ')');process.exit(1)}"
 
       - name: Préparer les fichiers
         env:
@@ -73,6 +75,7 @@ jobs:
           cp php/public/manifest.json php/public/sw.js php/public/pwa-install.js php/public/essai.js php/public/invitation.js php/public/basdepage.js php/public/pied.js php/public/*.png out/public/
           # contrat avec la vitrine jawladev.com : version.json à la racine ; captures de l'aide et des e-mails servies par le site
           cp version.json out/public/version.json
+          cp nouveautes.json out/public/nouveautes.json
           mkdir -p out/public/help out/public/mail/img
           cp help/* out/public/help/ && cp -r mail/img/. out/public/mail/img/
           mkdir -p out/public/docs && cp docs/Sijil-Presentation.pptx kit/Sijil-manuel-*.pdf out/public/docs/

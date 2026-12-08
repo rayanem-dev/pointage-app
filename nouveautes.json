@@ -1,0 +1,205 @@
+{
+ "versions": [
+  {
+   "version": "3.57.0",
+   "date": "2026-12-08",
+   "fr": [
+    "Les nouveautés de Sijil sont publiées automatiquement sur la vitrine JawlaDev."
+   ],
+   "en": [
+    "What's new in Sijil is now published automatically on the JawlaDev showcase."
+   ],
+   "ar": [
+    "تُنشر مستجدات Sijil تلقائيًا في واجهة JawlaDev."
+   ]
+  },
+  {
+   "version": "3.56.0",
+   "date": "2026-12-05",
+   "fr": [
+    "Améliorations de fonctionnement et de fiabilité."
+   ],
+   "en": [
+    "Operating and reliability improvements."
+   ],
+   "ar": [
+    "تحسينات في التشغيل والموثوقية."
+   ]
+  },
+  {
+   "version": "3.55.0",
+   "date": "2026-12-05",
+   "fr": [
+    "Petites améliorations de fonctionnement."
+   ],
+   "en": [
+    "Small operating improvements."
+   ],
+   "ar": [
+    "تحسينات صغيرة في التشغيل."
+   ]
+  },
+  {
+   "version": "3.54.2",
+   "date": "2026-12-02",
+   "fr": [
+    "Le pied de page de l'application s'affiche plus fiablement."
+   ],
+   "en": [
+    "The application footer displays more reliably."
+   ],
+   "ar": [
+    "يظهر تذييل التطبيق بشكل أكثر ثباتًا."
+   ]
+  },
+  {
+   "version": "3.54.1",
+   "date": "2026-12-02",
+   "fr": [
+    "Le pied de page de l'application est mis à jour."
+   ],
+   "en": [
+    "The application footer is updated."
+   ],
+   "ar": [
+    "تم تحديث تذييل التطبيق."
+   ]
+  },
+  {
+   "version": "3.54.0",
+   "date": "2026-11-21",
+   "fr": [
+    "Totaux du mois et cumulés dans la grille et dans la fiche de pointage Excel et PDF, statistiques du mois sur le tableau de bord.",
+    "Nouveau type de poste « à la demande » (un topographe, par exemple), facturé seulement sur les jours pointés."
+   ],
+   "en": [
+    "Monthly and cumulative totals in the grid and in the Excel and PDF attendance sheet, monthly statistics on the dashboard.",
+    "New “on call” position type (a surveyor, for example), invoiced only for the days recorded."
+   ],
+   "ar": [
+    "مجاميع الشهر والمجاميع التراكمية في الجدول وفي ورقة الحضور بصيغة Excel وPDF، وإحصائيات الشهر في لوحة المتابعة.",
+    "نوع جديد من الوظائف «عند الطلب» (مساح مثلًا)، يُفوتَر فقط عن الأيام المسجَّلة."
+   ]
+  },
+  {
+   "version": "3.53.2",
+   "date": "2026-11-21",
+   "fr": [
+    "Menu simplifié : tous les réglages sont regroupés sous « Paramètres »."
+   ],
+   "en": [
+    "Simpler menu: all settings are grouped under “Settings”."
+   ],
+   "ar": [
+    "قائمة أبسط: جميع الإعدادات مجمَّعة تحت «الإعدادات»."
+   ]
+  },
+  {
+   "version": "3.53.1",
+   "date": "2026-11-21",
+   "fr": [
+    "Les e-mails envoyés par Sijil sont plus fiables."
+   ],
+   "en": [
+    "E-mails sent by Sijil are more reliable."
+   ],
+   "ar": [
+    "رسائل البريد الإلكتروني التي يرسلها Sijil أكثر موثوقية."
+   ]
+  },
+  {
+   "version": "3.53.0",
+   "date": "2026-11-19",
+   "fr": [
+    "Chaque agent a sa date d'entrée et les dates de son contrat, reprises dans les documents et à l'import.",
+    "Dans le titre de congé, le reste du droit au congé se calcule à l'écran."
+   ],
+   "en": [
+    "Each agent has an entry date and contract dates, used in documents and at import.",
+    "In the leave voucher, the remaining leave entitlement is calculated on screen."
+   ],
+   "ar": [
+    "لكل عون تاريخ دخول وتواريخ عقده، تُستعمل في الوثائق وعند الاستيراد.",
+    "في سند العطلة يُحسب باقي حق العطلة على الشاشة."
+   ]
+  },
+  {
+   "version": "3.52.3",
+   "date": "2026-11-19",
+   "fr": [
+    "Documents RH : les champs du formulaire suivent l'ordre du document."
+   ],
+   "en": [
+    "HR documents: the form fields follow the order of the document."
+   ],
+   "ar": [
+    "وثائق الموارد البشرية: حقول النموذج تتبع ترتيب الوثيقة."
+   ]
+  },
+  {
+   "version": "3.52.2",
+   "date": "2026-11-19",
+   "fr": [
+    "Titre de congé : la date de reprise, le dernier jour et le nombre de jours se calculent entre eux."
+   ],
+   "en": [
+    "Leave voucher: the return date, the last day and the number of days are calculated from each other."
+   ],
+   "ar": [
+    "سند العطلة: يُحسب تاريخ الاستئناف وآخر يوم وعدد الأيام بعضها من بعض."
+   ]
+  },
+  {
+   "version": "3.52.1",
+   "date": "2026-11-19",
+   "fr": [
+    "Le certificat de travail, l'attestation de travail et le titre de congé sont disponibles partout dans l'application."
+   ],
+   "en": [
+    "The employment certificate, employment attestation and leave voucher are available everywhere in the application."
+   ],
+   "ar": [
+    "شهادة العمل وإثبات العمل وسند العطلة متاحة في كل التطبيق."
+   ]
+  },
+  {
+   "version": "3.52.0",
+   "date": "2026-11-18",
+   "fr": [
+    "Export de la liste des agents en Excel, et sauvegarde complète téléchargeable en un seul fichier, restaurable en le redéposant."
+   ],
+   "en": [
+    "Export the agents list to Excel, and a full backup you can download as a single file and restore by uploading it again."
+   ],
+   "ar": [
+    "تصدير قائمة الأعوان بصيغة Excel، ونسخة احتياطية كاملة قابلة للتنزيل في ملف واحد وتُستعاد بإعادة رفعه."
+   ]
+  },
+  {
+   "version": "3.51.0",
+   "date": "2026-11-16",
+   "fr": [
+    "Un tableau de bord adapté à chaque profil : qui est en poste, en repos ou absent, la présence des 14 derniers jours et ce qui est à traiter."
+   ],
+   "en": [
+    "A dashboard for each profile: who is working, resting or absent, attendance over the last 14 days and what needs handling."
+   ],
+   "ar": [
+    "لوحة متابعة لكل صنف: من هو في العمل أو في الراحة أو غائب، والحضور خلال آخر 14 يومًا وما يجب معالجته."
+   ]
+  },
+  {
+   "version": "3.50.2",
+   "date": "2026-11-16",
+   "fr": [
+    "Le responsable d'équipe suit et pointe d'office les agents de son contrat."
+   ],
+   "en": [
+    "The team manager automatically follows and records the agents of their contract."
+   ],
+   "ar": [
+    "يتابع رئيس الفريق أعوان عقده ويسجّل حضورهم تلقائيًا."
+   ]
+  }
+ ]
+}
