@@ -1750,6 +1750,11 @@
   "راحة هذا الشهر"
  ],
  [
+  "Cache vidé : les données sont relues depuis la base.",
+  "Cache cleared: data is re-read from the database.",
+  "تم مسح الذاكرة المؤقتة: تُقرأ البيانات من جديد من قاعدة البيانات."
+ ],
+ [
   "Cache vidé : les données sont relues depuis le classeur.",
   "Cache cleared: data is re-read from the workbook.",
   "تم مسح الذاكرة المؤقتة: تُقرأ البيانات من جديد من المصنّف."
@@ -5730,6 +5735,11 @@
   "لتسليم نسخة فارغة إلى مؤدٍّ جديد: انسخ المصنّف ثم اختر «هيكل فارغ كليًا»."
  ],
  [
+  "Pour livrer une copie vierge à un nouveau prestataire : faites d’abord une sauvegarde en fichier, puis choisissez « Coquille vide complète ».",
+  "To hand over a blank copy to a new provider: first make a file backup, then choose “Completely empty shell”.",
+  "لتسليم نسخة فارغة لمقاول جديد: أنشئ أولًا نسخة احتياطية في ملف ثم اختر «هيكل فارغ كامل»."
+ ],
+ [
   "Pour vous ou pour un agent de votre équipe ; elle arrive dans « Demandes en cours ».",
   "For you or for an agent of your team; it arrives in \"Pending requests\".",
   "لك أو لأحد أعوان فريقك؛ تظهر في «الطلبات الجارية»."
@@ -6520,6 +6530,11 @@
   "تم إنشاء نسخة احتياطية في Drive / Sauvegardes"
  ],
  [
+  "Sauvegarde créée sur le serveur",
+  "Backup created on the server",
+  "تم إنشاء النسخة الاحتياطية على الخادم"
+ ],
+ [
   "Sauvegarde en fichier",
   "Backup file",
   "نسخة احتياطية في ملف"
@@ -6568,6 +6583,11 @@
   "Sauvegarder maintenant",
   "Back up now",
   "احفظ نسخة الآن"
+ ],
+ [
+  "Sauvegardes et maintenance",
+  "Backups and maintenance",
+  "النسخ الاحتياطي والصيانة"
  ],
  [
   "Se connecter",
@@ -6643,6 +6663,11 @@
   "Si l'e-mail de notification ne peut pas partir (adresse absente ou invalide, limite d'envoi de Google), la raison est indiquée au moment de l'envoi ; le document est bien dans l'espace de l'agent.",
   "If the notification e-mail cannot be sent (missing or invalid address, Google sending limit), the reason is shown at sending time; the document is in the agent's space.",
   "إذا تعذّر إرسال بريد الإشعار (عنوان مفقود أو غير صالح، حد الإرسال لدى Google) يُذكر السبب عند الإرسال؛ والمستند موجود في مساحة العون."
+ ],
+ [
+  "Si une liste vous semble périmée ou incohérente, « Actualiser les données » force la relecture des données. Rechargez aussi la page (Ctrl+F5) pour récupérer la dernière version de l’application.",
+  "If a list looks outdated or inconsistent, \"Refresh data\" forces the data to be re-read. Also reload the page (Ctrl+F5) to get the latest version of the app.",
+  "إذا بدت قائمة قديمة أو غير متسقة فإن «تحديث البيانات» يفرض إعادة قراءة البيانات. أعد أيضًا تحميل الصفحة (Ctrl+F5) للحصول على آخر إصدار من التطبيق."
  ],
  [
   "Si une liste vous semble périmée ou incohérente, « Actualiser les données » force la relecture du classeur. Rechargez aussi la page (Ctrl+F5) pour récupérer la dernière version de l’application.",
@@ -7248,6 +7273,11 @@
   "Une sauvegarde de sécurité sera faite avant.",
   "A safety backup will be made first.",
   "ستُنشأ نسخة احتياطية احترازية أولا."
+ ],
+ [
+  "Une sauvegarde est une copie complète des données (agents, pointages, contrats, paramètres) conservée sur le serveur. Pour en garder une copie sur votre poste, utilisez « Sauvegarde en fichier » ci-dessous.",
+  "A backup is a full copy of the data (agents, attendance, contracts, settings) kept on the server. To keep a copy on your computer, use “File backup” below.",
+  "النسخة الاحتياطية نسخة كاملة من البيانات (الأعوان والحضور والعقود والإعدادات) محفوظة على الخادم. للاحتفاظ بنسخة على حاسوبك استعمل «نسخة احتياطية في ملف» أدناه."
  ],
  [
   "Une sauvegarde est une copie complète du classeur (agents, pointages, contrats, paramètres) rangée dans le dossier « Sauvegardes » de Drive, à côté du classeur. Les documents des agents restent dans leur dossier Drive.",

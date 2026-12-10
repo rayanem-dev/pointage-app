@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.60.0",
+   "date": "2026-12-10",
+   "fr": [
+    "Les réglages sont mieux rangés : sauvegardes et maintenance regroupées, export et import du pointage Excel dans la page Exports."
+   ],
+   "en": [
+    "Settings are better organised: backups and maintenance grouped together, Excel attendance export and import on the Exports page."
+   ],
+   "ar": [
+    "إعدادات أفضل ترتيبًا: النسخ الاحتياطي والصيانة معًا، وتصدير واستيراد حضور Excel في صفحة التصدير."
+   ]
+  },
+  {
    "version": "3.59.0",
    "date": "2026-12-10",
    "fr": [
@@ -186,19 +199,6 @@
    ],
    "ar": [
     "شهادة العمل وإثبات العمل وسند العطلة متاحة في كل التطبيق."
-   ]
-  },
-  {
-   "version": "3.52.0",
-   "date": "2026-11-18",
-   "fr": [
-    "Export de la liste des agents en Excel, et sauvegarde complète téléchargeable en un seul fichier, restaurable en le redéposant."
-   ],
-   "en": [
-    "Export the agents list to Excel, and a full backup you can download as a single file and restore by uploading it again."
-   ],
-   "ar": [
-    "تصدير قائمة الأعوان بصيغة Excel، ونسخة احتياطية كاملة قابلة للتنزيل في ملف واحد وتُستعاد بإعادة رفعه."
    ]
   }
  ]

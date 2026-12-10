@@ -781,14 +781,14 @@
    },
    {
     "t": [
-     "Maintenance : export, import, sauvegarde",
-     "Maintenance: export, import, backup",
-     "الصيانة: التصدير والاستيراد والنسخ الاحتياطي"
+     "Sauvegardes, maintenance et échange de pointage",
+     "Backups, maintenance and attendance exchange",
+     "النسخ الاحتياطي والصيانة وتبادل الحضور"
     ],
     "x": [
-     "Exporter un pointage en Excel avec le contrat, les prix, les agents et les attachements ; l'importer ailleurs ou le relire. Importer un pointage d'un fichier Excel (un mois par onglet, noms rapprochés des agents). Sauvegarder maintenant, restaurer une sauvegarde, ou vider les données (avec confirmation). Sauvegarde en fichier : « Télécharger la sauvegarde complète » produit un seul fichier (.json) avec toutes les données et, si vous cochez la case, les documents et logos ; « Restaurer depuis un fichier » le remet en place (tapez RESTAURER ; une sauvegarde préalable est faite). Ce fichier se restaure aussi dans la version PHP / MySQL de Sijil.",
-     "Export an attendance record to Excel with the contract, prices, agents and statements; import it elsewhere or read it back. Import attendance from an Excel file (one month per tab, names matched with agents). Back up now, restore a backup, or clear the data (with confirmation). Backup file: “Download the full backup” produces a single file (.json) with all the data and, if you tick the box, documents and logos; “Restore from a file” puts it back (type RESTAURER; a prior backup is made). This file can also be restored in the PHP / MySQL version of Sijil.",
-     "تصدير سجل حضور إلى Excel مع العقد والأسعار والأعوان وكشوف الإنجاز؛ واستيراده في مكان آخر أو إعادة قراءته. استيراد حضور من ملف Excel (شهر لكل تبويب مع مطابقة الأسماء). حفظ نسخة الآن واستعادة نسخة أو مسح البيانات (بتأكيد). نسخة احتياطية في ملف: يُنتج «تنزيل النسخة الاحتياطية الكاملة» ملفا واحدا (.json) يضم كل البيانات ومع تحديد الخانة الوثائق والشعارات؛ ويعيدها «استعادة من ملف» (اكتب RESTAURER؛ تُنشأ نسخة سابقة). يمكن استعادة هذا الملف أيضا في نسخة PHP / MySQL من Sijil."
+     "Paramètres → Sauvegardes et maintenance : sauvegarder maintenant, restaurer une sauvegarde, télécharger ou restaurer une sauvegarde en fichier, réparer la structure, actualiser les données ou remettre à zéro (confirmation par saisie). L'export et l'import d'un pointage Excel (contrat, prix, agents, attachements ; un mois par onglet) sont dans la page Exports.",
+     "Settings → Backups and maintenance: back up now, restore a backup, download or restore a backup file, repair the structure, refresh data or reset (typed confirmation). Exporting and importing an Excel attendance record (contract, prices, agents, statements; one month per tab) are on the Exports page.",
+     "الإعدادات ← النسخ الاحتياطي والصيانة: أخذ نسخة الآن، استعادة نسخة، تنزيل أو استعادة نسخة في ملف، إصلاح البنية، تحديث البيانات أو التصفير (تأكيد بالكتابة). أما تصدير واستيراد سجل حضور Excel (العقد والأسعار والأعوان وكشوف الإنجاز؛ شهر لكل ورقة) فيوجدان في صفحة التصدير."
     ]
    },
    {
@@ -1041,8 +1041,8 @@
      "قائمة تبدو قديمة أو غريبة"
     ],
     "x": [
-     "Cliquez sur « ↻ Actualiser » en bas de la page : Sijil relit les données. Pour l'administrateur, Paramètres → Maintenance → « Actualiser les données » vide aussi le cache du classeur. Rechargez enfin la page (Ctrl+F5) pour être sûr d'avoir la dernière version de l'application.",
-     "Click \"↻ Refresh\" at the bottom of the page: Sijil re-reads the data. For the administrator, Settings → Maintenance → \"Refresh data\" also clears the workbook cache. Finally reload the page (Ctrl+F5) to be sure you have the latest version of the app.",
+     "Cliquez sur « ↻ Actualiser » en bas de la page : Sijil relit les données. Pour l'administrateur, Paramètres → Sauvegardes et maintenance → « Actualiser les données » vide aussi le cache. Rechargez enfin la page (Ctrl+F5) pour être sûr d'avoir la dernière version de l'application.",
+     "Click \"↻ Refresh\" at the bottom of the page: Sijil re-reads the data. For the administrator, Settings → Backups and maintenance → \"Refresh data\" also clears the cache. Finally reload the page (Ctrl+F5) to be sure you have the latest version of the app.",
      "انقر «↻ تحديث» أسفل الصفحة: يعيد Sijil قراءة البيانات. وللمسؤول، يمسح «تحديث البيانات» في الإعدادات ← الصيانة أيضًا الذاكرة المؤقتة للمصنّف. وأخيرًا أعد تحميل الصفحة (Ctrl+F5) للتأكد من آخر إصدار للتطبيق."
     ]
    }

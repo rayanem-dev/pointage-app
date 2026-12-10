@@ -2041,7 +2041,7 @@ function VitrinePage() {
   return wrap;
 }
 // ---------- Paramètres : un onglet par sujet ----------
-var SETUP_TABS = [['prestataire', 'Prestataire (mon entreprise)'], ['client', 'Client du contrat'], ['contrat', 'Contrat'], ['agents', 'Moyens humains et matériels'], ['rotation', 'Rotation'], ['demandes', 'Demandes'], ['maintenance', 'Maintenance'], ['connexions', 'Connexions']];
+var SETUP_TABS = [['prestataire', 'Prestataire (mon entreprise)'], ['client', 'Client du contrat'], ['contrat', 'Contrat'], ['rotation', 'Rotation'], ['agents', 'Moyens humains et matériels'], ['demandes', 'Types de demande'], ['maintenance', 'Sauvegardes et maintenance'], ['connexions', 'Connexions']]; // dans l'ordre de la mise en route
 var SETUP_INTRO = {
   prestataire: "Le prestataire est la société qui utilise l'application : son nom apparaît dans l'en-tête, les documents et les e-mails. Les champs vides sont remplis automatiquement à la lecture du bordereau.",
   client: "L'autre partie du contrat : son nom, son en-tête et son adresse de facturation apparaissent sur la fiche de pointage, l'attachement et la facture. Le nom est pré-rempli à la lecture du bordereau.",
@@ -2130,7 +2130,7 @@ function SetupPage() {
       else if (tab === 'demandes') nodes = [typesDemandeCard()];
       else if (tab === 'agents') nodes = [AgentsPage()];
       else if (tab === 'connexions') nodes = [ConnexionsPage()];
-      else if (tab === 'maintenance') nodes = [exportCard(), importCard(), maintenanceCard(data.status), backupCard()];
+      else if (tab === 'maintenance') nodes = [backupCard(), maintenanceCard(data.status)];
       else nodes = [paramsForm(tab)];
       body.replaceChildren.apply(body, nodes);
       wrap.replaceChildren(bar(), body);
@@ -2330,7 +2330,7 @@ function maintenanceCard(status) {
   var repair = h('button', null, 'Réparer / mettre à jour la structure');
   repair.onclick = function () { act(repair, box, function () { return call('repairStructure'); }, 'Structure à jour (données conservées).'); };
   var cacheBtn = h('button', { type: 'button' }, 'Actualiser les données (vider le cache)');
-  cacheBtn.onclick = function () { act(cacheBtn, box, function () { return call('cacheVider'); }, 'Cache vidé : les données sont relues depuis le classeur.').then(function (r) { if (r) { S.badges = null; S.verCheck = null; S.clientsFetched = false; S.usersByCode = {}; } }); };
+  cacheBtn.onclick = function () { act(cacheBtn, box, function () { return call('cacheVider'); }, 'Cache vidé : les données sont relues depuis la base.').then(function (r) { if (r) { S.badges = null; S.verCheck = null; S.clientsFetched = false; S.usersByCode = {}; } }); };
   var mode = h('select', null, h('option', { value: 'donnees' }, 'Vider les données (agents, pointages, demandes, documents) — garder la configuration'), h('option', { value: 'tout' }, 'Coquille vide complète (données + prestataire, contrats, paramètres)'));
   var conf = h('input', { placeholder: 'Tapez VIDER pour confirmer' }); var vb = h('button', { class: 'danger' }, 'Vider');
   vb.onclick = function () {
@@ -2338,8 +2338,8 @@ function maintenanceCard(status) {
     act(vb, box, function () { return call('vider', mode.value, conf.value.trim()); }, 'Données vidées. Votre compte administrateur est conservé.').then(function (r) { if (r) conf.value = ''; });
   };
   return h('section', { class: 'card danger-zone' }, h('h2', null, 'Maintenance'),
-    h('p', { class: 'muted' }, 'Version ' + status.version + ' · structure ' + (status.installed ? 'installée' : 'incomplète')), repair, ' ', cacheBtn, h('p', { class: 'muted' }, 'Si une liste vous semble périmée ou incohérente, « Actualiser les données » force la relecture du classeur. Rechargez aussi la page (Ctrl+F5) pour récupérer la dernière version de l’application.'),
-    h('h3', { style: 'margin-top:16px' }, 'Remise à zéro'), h('p', { class: 'muted' }, "Pour livrer une copie vierge à un nouveau prestataire : créez une copie du classeur puis choisissez « Coquille vide complète »."),
+    h('p', { class: 'muted' }, 'Version ' + status.version + ' · structure ' + (status.installed ? 'installée' : 'incomplète')), repair, ' ', cacheBtn, h('p', { class: 'muted' }, 'Si une liste vous semble périmée ou incohérente, « Actualiser les données » force la relecture des données. Rechargez aussi la page (Ctrl+F5) pour récupérer la dernière version de l’application.'),
+    h('h3', { style: 'margin-top:16px' }, 'Remise à zéro'), h('p', { class: 'muted' }, "Pour livrer une copie vierge à un nouveau prestataire : faites d’abord une sauvegarde en fichier, puis choisissez « Coquille vide complète »."),
     h('div', { class: 'row' }, field('Mode', mode, 'grow2'), field('Confirmation', conf)), box, vb);
 }
 
@@ -2457,7 +2457,7 @@ function backupCard() {
   function load() {
     call('backupList').then(function (list) {
       var mk = h('button', { class: 'primary' }, 'Sauvegarder maintenant');
-      mk.onclick = function () { act(mk, box, function () { return call('backupCreate'); }, 'Sauvegarde créée dans Drive / Sauvegardes').then(load); };
+      mk.onclick = function () { act(mk, box, function () { return call('backupCreate'); }, 'Sauvegarde créée sur le serveur').then(load); };
       var conf = h('input', { placeholder: 'Tapez RESTAURER pour confirmer' });
       var rows = list.map(function (b) {
         var rs = h('button', { class: 'danger' }, 'Restaurer'); var del = h('button', { type: 'button' }, 'Supprimer');
@@ -2469,7 +2469,7 @@ function backupCard() {
         return h('tr', null, h('td', null, h('a', { href: b.url, target: '_blank', rel: 'noopener' }, b.nom)), h('td', null, rs, ' ', del));
       });
       host.replaceChildren.apply(host, [h('h2', null, 'Sauvegarde et restauration'),
-        h('p', { class: 'muted' }, "Une sauvegarde est une copie complète du classeur (agents, pointages, contrats, paramètres) rangée dans le dossier « Sauvegardes » de Drive, à côté du classeur. Les documents des agents restent dans leur dossier Drive."),
+        h('p', { class: 'muted' }, "Une sauvegarde est une copie complète des données (agents, pointages, contrats, paramètres) conservée sur le serveur. Pour en garder une copie sur votre poste, utilisez « Sauvegarde en fichier » ci-dessous."),
         mk, list.length ? h('div', { class: 'gridwrap' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, h('th', null, 'Sauvegarde'), h('th', null, ''))), h('tbody', null, rows))) : h('p', { class: 'muted' }, 'Aucune sauvegarde pour le moment.'),
         list.length ? h('div', { class: 'row' }, field('Confirmation avant de restaurer', conf)) : null, box, fichierBloc()].filter(Boolean));
     }).catch(function (e) { host.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
@@ -2679,7 +2679,7 @@ function ExportsPage() {
           buttons('Facture', function () { return { facture_numero: fnum.value, date: fdate.value }; }));
       }).catch(function (e) { prev.replaceChildren(h('p', { class: 'msg err' }, e.message)); fsec.replaceChildren(h('h2', null, '3. Facture')); });
     }
-    wrap.replaceChildren(top, host); draw();
+    wrap.replaceChildren.apply(wrap, [top, host].concat(ro ? [] : [exportCard(), importCard()])); draw(); // l'administrateur échange aussi des pointages Excel ici
   }).catch(function (e) { wrap.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
   return wrap;
 }

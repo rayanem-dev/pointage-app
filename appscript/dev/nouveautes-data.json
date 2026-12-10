@@ -1,4 +1,15 @@
 {
+ "3.60.0": {
+  "fr": [
+   "Les réglages sont mieux rangés : sauvegardes et maintenance regroupées, export et import du pointage Excel dans la page Exports."
+  ],
+  "en": [
+   "Settings are better organised: backups and maintenance grouped together, Excel attendance export and import on the Exports page."
+  ],
+  "ar": [
+   "إعدادات أفضل ترتيبًا: النسخ الاحتياطي والصيانة معًا، وتصدير واستيراد حضور Excel في صفحة التصدير."
+  ]
+ },
  "3.59.0": {
   "fr": [
    "Nouveau : une checklist « Mise en route » guide l'administrateur, étape par étape, pour installer un nouveau client."
