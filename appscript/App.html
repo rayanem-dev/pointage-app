@@ -262,10 +262,10 @@ function forgotView() {
 }
 // ---------- structure ----------
 var NAV = {
-  agent: [['#/', 'Accueil'], ['#/groupe', 'Mon pointage'], ['#/demandes', 'Mes demandes'], ['#/documents', 'Mes documents'], ['#/aide', 'Aide']],
-  chef: [['#/', 'Mon espace'], ['#/pointer', 'Pointer'], ['#/groupe', 'Mon groupe'], ['#/contrats', 'Contrat'], ['#/agents', 'Agents'], ['#/demandes', 'Demandes'], ['#/documents', 'Documents'], ['#/exports', 'Exports'], ['#/aide', 'Aide']],
-  client: [['#/', 'Tableau de bord'], ['#/groupe', 'Pointage'], ['#/contrats', 'Contrat et attachements'], ['#/aide', 'Aide']],
-  admin: [['#/', 'Tableau de bord'], ['#/pointer', 'Pointer'], ['#/groupe', 'Pointage global'], ['#/agents', 'Agents'], ['#/demandes', 'Demandes'], ['#/documents', 'Documents'], ['#/exports', 'Exports'], ['#/connexions', 'Connexions'], ['#/apropos', 'À propos'], ['#/aide', 'Aide']]
+  agent: [['#/', 'Accueil'], ['#/groupe', 'Mon pointage'], ['#/demandes', 'Mes demandes'], ['#/documents', 'Mes documents'], ['#/dossier', 'Mon dossier'], ['#/aide', 'Aide']],
+  chef: [['#/', 'Mon espace'], ['#/pointer', 'Pointer'], ['#/groupe', 'Mon groupe'], ['#/contrats', 'Contrat'], ['#/agents', 'Agents'], ['#/demandes', 'Demandes'], ['#/documents', 'Documents'], ['#/dossier', 'Dossiers agents'], ['#/exports', 'Exports'], ['#/aide', 'Aide']],
+  client: [['#/', 'Tableau de bord'], ['#/groupe', 'Pointage'], ['#/contrats', 'Contrat et attachements'], ['#/dossier', 'Dossiers du personnel'], ['#/aide', 'Aide']],
+  admin: [['#/', 'Tableau de bord'], ['#/pointer', 'Pointer'], ['#/groupe', 'Pointage global'], ['#/agents', 'Agents'], ['#/demandes', 'Demandes'], ['#/documents', 'Documents'], ['#/dossier', 'Dossiers agents'], ['#/exports', 'Exports'], ['#/connexions', 'Connexions'], ['#/apropos', 'À propos'], ['#/aide', 'Aide']]
 };
 // ---------- aide ----------
 var HELP_IMG = 'https://sijil.jawladev.com/help/'; // captures d'écran de l'aide (entreprise fictive), servies par le site
@@ -294,7 +294,7 @@ var ROUTES = {
     if (S.user.role === 'chef' && !S.user.origine) return h('div', { style: 'display:grid;gap:16px' }, DashboardPage(), HomePage());
     return DashboardPage();
   },
-  '/demandes': function () { return DemandesPage(); }, '/documents': function () { return DocumentsPage(); },
+  '/demandes': function () { return DemandesPage(); }, '/documents': function () { return DocumentsPage(); }, '/dossier': function () { return DossierPage(); },
   '/pointer': function () { return PointerPage(); }, '/groupe': function () { return GroupePage(); },
   '/agents': function () { return AgentsPage(); }, '/setup': function () { return SetupPage(); }, '/vitrine': function () { return VitrinePage(); },
   '/version': function () { return VersionPage(); }, '/connexions': function () { return ConnexionsPage(); }, '/exports': function () { return ExportsPage(); }, '/contrats': function () { return ContratsPage(); }, '/motdepasse': function () { return PasswordPage(); }, '/nouveautes': function () { return NouveautesPage(); }, '/confidentialite': function () { return CharteBlock(); }, '/clients': function () { return ClientsPage(); }, '/prospects': function () { return ProspectsPage(); }, '/apropos': function () { return AProposPage(); }, '/aide': function () { return HelpPage(); }
@@ -365,7 +365,7 @@ function render() {
   var role = S.user.role;
   // Compte de l'éditeur : son espace normal + onglets « Clients » et « Prospects ». Espace d'un client : l'application seule.
   var MOVED = { '/contrats': 'contrat', '/agents': 'agents', '/connexions': 'connexions' }; // pour qui a accès aux Paramètres : contrat, agents et connexions s'y trouvent
-  var links = NAV[role].filter(function (l) { return !(S.canSetup && MOVED[l[0].slice(1)]); });
+  var links = NAV[role].filter(function (l) { return !(S.canSetup && MOVED[l[0].slice(1)]) && !(l[0] === '#/dossier' && role === 'chef' && S.user.acces_rh !== '1'); }); // dossiers : responsable seulement avec la case « acces_rh »
   if (S.canSetup) links.push(['#/setup', 'Paramètres']);
   if (S.owner) { links = links.filter(function (l) { return l[0] !== '#/apropos'; }); links.push(['#/vitrine', 'Vitrine']); } // l'éditeur n'a pas besoin de « À propos » // compte unique de l'éditeur : sa société + la console
   var path = S.path || (location.hash.replace(/^#/, '') || '/');
@@ -1182,6 +1182,92 @@ function DemandesPage() {
     return out;
   }
   wrap.append(loading()); load();
+  return wrap;
+}
+
+// ---------- dossier administratif de l'agent (pièces scannées) ----------
+function DossierPage() {
+  var role = S.user.role; var self = role === 'agent';
+  var wrap = h('div', { style: 'display:grid;gap:16px' });
+  var box = msgBox(); var over = h('section', { class: 'card', hidden: self }); var detail = h('section', { class: 'card' }, loading()); var jour = h('section', { class: 'card', hidden: true });
+  var cats = {}; var current = self ? S.user.id : '';
+  function fmtDate(iso) { return iso ? iso.split('-').reverse().join('/') : ''; }
+  function catLib(id) { return (cats[id] && cats[id].libelle) || id; }
+  function loadOverview() {
+    if (self) return Promise.resolve();
+    return call('dossierResume').then(function (r) {
+      r.categories.forEach(function (c) { cats[c.id] = c; });
+      var inc = h('input', { type: 'checkbox' });
+      var tbody = h('tbody');
+      function draw() {
+        var rows = r.agents.filter(function (a) { return !inc.checked || !a.complet; });
+        tbody.replaceChildren.apply(tbody, rows.length ? rows.map(function (a) {
+          var go = h('button', { type: 'button', class: a.id === current ? 'primary' : '' }, 'Ouvrir'); go.onclick = function () { current = a.id; draw(); loadDetail(); detail.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+          var etat = a.complet ? h('b', { style: 'color:var(--pos,#2e9e4f)' }, '✓ Complet') : h('b', { style: 'color:#b45309' }, (a.manque.length ? a.manque.length + ' pièce(s) manquante(s)' : '') + (a.manque.length && a.expirees ? ' · ' : '') + (a.expirees ? a.expirees + ' expirée(s)' : ''));
+          return h('tr', null, h('td', null, a.nom, h('small', { class: 'muted', style: 'display:block' }, a.fonction || '')), h('td', null, String(a.nb)), h('td', null, etat, a.bientot ? h('small', { style: 'display:block;color:#b45309' }, a.bientot + ' à renouveler bientôt') : null), h('td', null, go));
+        }) : [h('tr', null, h('td', { colspan: 4, class: 'muted' }, 'Aucun agent.'))]);
+      }
+      inc.onchange = draw; draw();
+      var nbInc = r.agents.filter(function (a) { return !a.complet; }).length;
+      over.replaceChildren(h('h2', null, 'Dossiers administratifs du personnel'), h('p', { class: 'muted' }, 'Pièces scannées de chaque agent (identité, diplômes, RIB…), distinctes des documents produits par Sijil. Dossier confidentiel : visible par l’agent concerné, le prestataire, le client et les responsables autorisés.'),
+        h('p', null, h('b', null, String(nbInc)), ' dossier(s) incomplet(s) sur ', String(r.agents.length), '.'),
+        h('label', { style: 'display:flex;gap:6px;align-items:center;margin:8px 0' }, inc, 'Afficher seulement les dossiers incomplets'),
+        h('div', { style: 'overflow:auto' }, h('table', null, h('thead', null, h('tr', null, h('th', null, 'Agent'), h('th', null, 'Pièces'), h('th', null, 'État'), h('th', null, ''))), tbody)));
+      if (!current && r.agents.length) { current = r.agents[0].id; }
+    });
+  }
+  function loadDetail() {
+    if (!current) { detail.replaceChildren(h('h2', null, 'Dossier administratif'), h('p', { class: 'muted' }, 'Aucun agent.')); return; }
+    detail.replaceChildren(loading());
+    call('dossierList', current).then(function (r) {
+      r.categories.forEach(function (c) { cats[c.id] = c; });
+      var byCat = {}; r.pieces.forEach(function (p) { (byCat[p.categorie] = byCat[p.categorie] || []).push(p); });
+      var head = h('h2', null, self ? 'Mon dossier administratif' : 'Dossier de ' + r.agent.nom);
+      var resume = r.etat.complet ? h('p', { style: 'color:var(--pos,#2e9e4f)' }, h('b', null, '✓ Dossier complet')) : h('p', { style: 'color:#b45309' }, h('b', null, 'Dossier incomplet : '), (r.etat.manque.length ? 'manque ' + r.etat.manque.map(catLib).join(', ') : '') + (r.etat.manque.length && r.etat.expirees ? ' ; ' : '') + (r.etat.expirees ? r.etat.expirees + ' pièce(s) expirée(s)' : ''));
+      var lines = r.categories.map(function (c) {
+        var ps = byCat[c.id] || [];
+        var tag = ps.length ? null : (c.obligatoire ? h('span', { class: 'badge', style: 'background:#b45309;color:#fff' }, 'Manquante') : h('span', { class: 'muted' }, 'Non fournie'));
+        return h('li', null, h('div', null, h('b', null, c.libelle), c.obligatoire ? h('small', { class: 'muted' }, ' (obligatoire)') : null, ' ', tag),
+          ps.map(function (p) {
+            var pv = h('button', { type: 'button' }, 'Aperçu'); pv.onclick = function () { act(pv, box, function () { return call('dossierDownload', p.id).then(previewFile); }); };
+            var dl = h('button', { type: 'button' }, 'Télécharger'); dl.onclick = function () { act(dl, box, function () { return call('dossierDownload', p.id).then(saveFile); }); };
+            var del = r.peut_ecrire ? h('button', { type: 'button', class: 'danger' }, 'Supprimer') : null;
+            if (del) del.onclick = function () { if (window.confirm('Supprimer « ' + p.nom_original + ' » ?')) act(del, box, function () { return call('dossierDelete', p.id); }).then(function () { loadDetail(); loadOverview(); }); };
+            var ech = p.expire_le ? h('small', { style: p.expiree ? 'color:#c0392b' : p.bientot ? 'color:#b45309' : '' }, (p.expiree ? 'Expirée le ' : 'Valable jusqu’au ') + fmtDate(p.expire_le)) : null;
+            return h('div', { class: 'pick', style: 'margin:4px 0' }, h('div', null, h('span', null, p.libelle ? p.libelle + ' — ' : '', p.nom_original), h('small', { class: 'muted', style: 'display:block' }, 'Déposé le ' + fmtDate((p.depose_le || '').slice(0, 10)) + (p.depose_par ? ' par ' + p.depose_par : '')), ech), h('div', null, pv, dl, del));
+          }));
+      });
+      var form = null;
+      if (r.peut_ecrire) {
+        var csel = h('select', null, r.categories.map(function (c) { return h('option', { value: c.id }, c.libelle); }));
+        var lib = h('input', { placeholder: 'Précision (facultatif) : par exemple « Licence en droit »' });
+        var exp = h('input', { type: 'date' }); var expF = field('Valable jusqu’au', exp);
+        var file = h('input', { type: 'file', multiple: true, accept: '.pdf,.png,.jpg,.jpeg,.gif,.webp,.bmp' });
+        var pdf = h('input', { type: 'checkbox', checked: true }); var up = h('button', { class: 'primary', type: 'button' }, 'Ajouter au dossier');
+        var sync = function () { var c = cats[csel.value]; expF.hidden = !(c && c.expire); }; csel.onchange = sync; sync();
+        up.onclick = function () {
+          var fs = Array.prototype.slice.call(file.files); if (!fs.length) { box.show(tr('Choisissez au moins un fichier.')); return; }
+          act(up, box, function () {
+            return fs.reduce(function (p, f) { return p.then(function () { return fileToBase64(f).then(function (b64) { return call('dossierAdd', { agent_id: current, categorie: csel.value, libelle: lib.value, expire_le: exp.value, nom: f.name, base64: b64, pdf: pdf.checked }); }); }); }, Promise.resolve());
+          }, 'Pièce(s) ajoutée(s) au dossier').then(function (ok) { if (ok !== undefined) { file.value = ''; lib.value = ''; loadDetail(); loadOverview(); } });
+        };
+        form = h('div', { style: 'display:grid;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#ddd)' }, h('h3', null, 'Ajouter des pièces'), field('Type de pièce', csel), field('Précision', lib), expF, field('Fichier(s) scanné(s)', file), h('label', { style: 'display:flex;gap:6px;align-items:center' }, pdf, 'Convertir les photos en PDF'), up);
+      }
+      detail.replaceChildren(head, resume, h('ul', { class: 'docs' }, lines), form, box);
+    }).catch(function (e) { detail.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
+  }
+  function loadJournal() {
+    if (role !== 'admin') return;
+    call('dossierJournal').then(function (j) {
+      jour.hidden = false;
+      var VERBE = { ajout: 'Ajout', modification: 'Modification', suppression: 'Suppression', consultation: 'Consultation' };
+      jour.replaceChildren(h('h2', null, 'Journal des accès au dossier'), h('p', { class: 'muted' }, 'Qui a ajouté, consulté ou supprimé une pièce (les 300 derniers événements). Les consultations par l’agent lui-même ne sont pas inscrites.'),
+        j.length ? h('div', { style: 'overflow:auto;max-height:300px' }, h('table', null, h('thead', null, h('tr', null, h('th', null, 'Date'), h('th', null, 'Par'), h('th', null, 'Action'), h('th', null, 'Agent'), h('th', null, 'Pièce'))),
+          h('tbody', null, j.slice(0, 100).map(function (x) { return h('tr', null, h('td', null, fmtDate((x.le || '').slice(0, 10)) + ' ' + (x.le || '').slice(11, 16)), h('td', null, x.par), h('td', null, VERBE[x.action] || x.action), h('td', null, x.agent), h('td', null, x.detail)); })))) : h('p', { class: 'muted' }, 'Aucun événement.'));
+    }).catch(function () {});
+  }
+  wrap.append(over, detail, jour);
+  loadOverview().then(function () { loadDetail(); loadJournal(); }).catch(function (e) { detail.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
   return wrap;
 }
 

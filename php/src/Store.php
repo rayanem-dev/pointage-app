@@ -35,7 +35,12 @@ final class Store {
     public static function readTable(string $name): array {
         if (isset(self::$memo[$name])) return self::$memo[$name];
         $cols = CFG()['TABLES'][$name];
-        $rows = self::pdo()->query('SELECT `' . implode('`,`', $cols) . '` FROM ' . self::table($name) . ' ORDER BY seq')->fetchAll();
+        $sql = 'SELECT `' . implode('`,`', $cols) . '` FROM ' . self::table($name) . ' ORDER BY seq';
+        try { $rows = self::pdo()->query($sql)->fetchAll(); }
+        catch (PDOException $e) {
+            if ($e->getCode() !== '42S02') throw $e; // table absente (installation antérieure à une nouvelle table) : création sans toucher aux données, puis nouvel essai
+            Setup::createTables(); $rows = self::pdo()->query($sql)->fetchAll();
+        }
         $out = [];
         foreach ($rows as $r) { $o = []; foreach ($cols as $c) $o[$c] = (string)($r[$c] ?? ''); $out[] = $o; }
         return self::$memo[$name] = $out;

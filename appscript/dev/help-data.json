@@ -677,6 +677,18 @@
      "chef",
      "admin"
     ]
+   },
+   {
+    "t": [
+     "Dossier administratif de l'agent",
+     "Agent's administrative file",
+     "الملف الإداري للعون"
+    ],
+    "x": [
+     "Page « Dossiers agents » (« Mon dossier » pour l'agent) : les pièces scannées de l'agent (identité, extrait de naissance, photo, diplômes, permis, RIB / CCP, carte CNAS…), séparées des documents produits par Sijil. Choisissez le type de pièce, la date de validité si elle existe, puis les fichiers : les photos sont converties en PDF. Sijil indique les pièces obligatoires manquantes et les pièces expirées ; le filtre « dossiers incomplets » les liste. Confidentialité : l'agent ne voit que son dossier ; le prestataire et le client le consultent sans pouvoir le modifier ; un responsable d'équipe y accède seulement avec la case « Établir les documents RH » accordée par l'administrateur. Les accès sont inscrits dans un journal.",
+     "\"Staff files\" page (\"My file\" for the agent): the agent's scanned papers (ID, birth certificate, photo, diplomas, licence, bank details, CNAS card…), separate from the documents produced by Sijil. Choose the type of paper, the validity date if any, then the files: photos are converted to PDF. Sijil shows missing required papers and expired ones; the \"incomplete files\" filter lists them. Confidentiality: the agent only sees their own file; the provider and the client can read but not change it; a team manager has access only with the \"Issue HR documents\" box granted by the administrator. Access is recorded in a log.",
+     "صفحة «ملفات الأعوان» («ملفي» بالنسبة للعون»): الوثائق الممسوحة ضوئيًا للعون (الهوية، مستخرج الميلاد، الصورة، الشهادات، الرخصة، الحساب البنكي، بطاقة الضمان…) منفصلة عن الوثائق التي ينتجها Sijil. اختر نوع الوثيقة وتاريخ الصلاحية إن وجد ثم الملفات: تُحوَّل الصور إلى PDF. يُبيّن Sijil الوثائق الإلزامية الناقصة والمنتهية، ويعرضها مرشّح «الملفات غير المكتملة». السرّية: لا يرى العون إلا ملفه؛ ويطّلع عليه المقاول والزبون دون تعديل؛ ولا يصل إليه مسؤول الفريق إلا بخانة «إعداد وثائق الموارد البشرية» التي يمنحها المدير. تُسجَّل عمليات الوصول في سجلّ."
+    ]
    }
   ]
  },

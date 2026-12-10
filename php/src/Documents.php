@@ -110,7 +110,7 @@ final class Documents {
     }
 
     // ----- nom final : NOM_Prenom et règles par type -----
-    private static function whoOf(array $a): string {
+    public static function whoOf(array $a): string {
         $toks = preg_split('/\s+/', trim(Format::stripAccents($a['nom'] ?: 'agent')), -1, PREG_SPLIT_NO_EMPTY);
         $nom = mb_strtoupper(array_shift($toks) ?: 'AGENT');
         $pre = implode('-', array_map(fn($x) => mb_strtoupper(mb_substr($x, 0, 1)) . mb_strtolower(mb_substr($x, 1)), $toks));
@@ -318,7 +318,7 @@ final class Documents {
         return array_map(fn($d) => ['date' => $d['date'], 'nom' => $d['nom_original'] ?: $d['titre']], array_slice($l, 0, 20));
     }
     public static function count($agentId): int { return count(array_filter(Store::readTable('Documents'), fn($d) => $d['agent_id'] === $agentId)); }
-    public static function purgeFiles(): void { foreach (array_merge(Store::readTable('Documents'), Store::readTable('Depots')) as $d) Files::delete($d['file_id']); }
+    public static function purgeFiles(): void { foreach (array_merge(Store::readTable('Documents'), Store::readTable('Depots'), DossierAdmin::toutes()) as $d) Files::delete($d['file_id']); }
 
     // ----- dépôt en vrac -----
     private static function visibles(array $user): array { return array_values(array_filter(Agents::visibleTo($user), fn($a) => Agents::isPerson($a) && $a['type'] !== 'vehicule')); }

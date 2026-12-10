@@ -2,6 +2,11 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.58.0 — 2026-12-10 — Dossier administratif de l'agent
+
+- Nouvel espace « Dossiers agents » (« Mon dossier » pour l'agent) : le dossier scanné de chaque agent (pièce d'identité, extrait de naissance, photo, diplômes, permis, certificat médical, RIB / CCP, carte CNAS…), distinct des documents produits par Sijil. La liste des pièces obligatoires manquantes et des pièces expirées s'affiche pour chaque agent, avec un filtre sur les dossiers incomplets.
+- Confidentialité : l'agent ne voit que son propre dossier ; le prestataire (administrateur) et le client du contrat le consultent en lecture seule ; un responsable d'équipe n'y accède que si l'administrateur lui accorde la case « Établir les documents RH ». Les fichiers ne sont jamais envoyés par e-mail.
+
 ## 3.54.0 — 2026-11-21 — Totaux cumulés, statistiques du mois, postes à la demande
 
 - Pointage global et fiche de pointage (Excel / PDF) : totaux T, CR, ABS du mois, totaux cumulés depuis le début (ΣT, ΣCR, ΣABS) et Solde, avec une ligne Total en bas. À l'écran, les totaux restent visibles à droite.
