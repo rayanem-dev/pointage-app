@@ -91,6 +91,7 @@ final class Rpc {
             }],
             'agentCreate' => ['roles' => $S, 'write' => true, 'fn' => fn($u, $a) => Agents::create($u, $a[0] ?? [])],
             'agentsUpdateMany' => ['roles' => $S, 'write' => true, 'fn' => fn($u, $a) => Agents::updateMany($u, $a[0] ?? [], $a[1] ?? [])],
+            'agentDelete' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => Agents::supprimer($u, $a[0] ?? '', $a[1] ?? '')],
             'agentUpdate' => ['roles' => $S, 'write' => true, 'fn' => fn($u, $a) => Agents::update($u, $a[0] ?? '', $a[1] ?? [])],
             'agentEnvoyerAcces' => ['roles' => $S, 'write' => true, 'fn' => fn($u, $a) => Agents::sendAccess($u, $a[0] ?? '', $a[1] ?? '')],
             'agentPassword' => ['roles' => $S, 'write' => true, 'fn' => function ($u, $a) { Agents::setPassword($u, $a[0] ?? '', (string)($a[1] ?? '')); return true; }],

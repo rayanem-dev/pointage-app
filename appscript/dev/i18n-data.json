@@ -2325,6 +2325,11 @@
   "تأكيد غير صحيح: اكتب RESTAURER"
  ],
  [
+  "Confirmation incorrecte : tapez SUPPRIMER",
+  "Wrong confirmation: type SUPPRIMER",
+  "تأكيد غير صحيح: اكتب SUPPRIMER"
+ ],
+ [
   "Confirmation incorrecte : tapez VIDER",
   "Incorrect confirmation: type VIDER",
   "تأكيد غير صحيح: اكتب VIDER"
@@ -3348,6 +3353,11 @@
   "Désactiver",
   "Disable",
   "تعطيل"
+ ],
+ [
+  "Désactivez d'abord ce compte, puis supprimez-le",
+  "Deactivate this account first, then delete it",
+  "عطّل هذا الحساب أولًا ثم احذفه"
  ],
  [
   "Désactivé",
@@ -6965,6 +6975,11 @@
   "الرصيد عند المغادرة وحضور العون"
  ],
  [
+  "Son pointage, ses documents et son dossier seront effacés. Cette action est irréversible : pensez à faire une sauvegarde. Tapez SUPPRIMER pour confirmer.",
+  "Their attendance, documents and file will be erased. This cannot be undone: make a backup first. Type SUPPRIMER to confirm.",
+  "سيتم محو حضوره ووثائقه وملفه. لا يمكن التراجع عن هذا الإجراء: أنشئ نسخة احتياطية أولًا. اكتب SUPPRIMER للتأكيد."
+ ],
+ [
   "Statut",
   "Status",
   "الحالة"
@@ -7005,6 +7020,11 @@
   "حذف"
  ],
  [
+  "Supprime définitivement le compte et ses données (pointage, documents, dossier)",
+  "Permanently deletes the account and its data (attendance, documents, file)",
+  "يحذف الحساب وبياناته نهائيًا (الحضور والوثائق والملف)"
+ ],
+ [
   "Supprimer",
   "Delete",
   "حذف"
@@ -7028,6 +7048,11 @@
   "Supprimer cette sauvegarde ?",
   "Delete this backup?",
   "حذف هذه النسخة الاحتياطية؟"
+ ],
+ [
+  "Supprimer définitivement",
+  "Delete permanently",
+  "حذف نهائي"
  ],
  [
   "Supprimer le client « ",
@@ -7715,6 +7740,11 @@
   "لا يمكنك تعديل هذا العون"
  ],
  [
+  "Vous ne pouvez pas supprimer votre propre compte",
+  "You cannot delete your own account",
+  "لا يمكنك حذف حسابك الخاص"
+ ],
+ [
   "Vous n’avez pas accès au dossier de cet agent.",
   "You do not have access to this agent’s file.",
   "ليس لديك صلاحية الاطلاع على ملف هذا العون."
@@ -7863,6 +7893,11 @@
   "code, ex. HORIZON",
   "code, e.g. HORIZON",
   "الرمز، مثال: HORIZON"
+ ],
+ [
+  "compte supprimé",
+  "account deleted",
+  "تم حذف الحساب"
  ],
  [
   "confidentielle",

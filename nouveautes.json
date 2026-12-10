@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.64.0",
+   "date": "2026-12-11",
+   "fr": [
+    "L'administrateur peut maintenant supprimer définitivement un compte désactivé."
+   ],
+   "en": [
+    "The administrator can now permanently delete a deactivated account."
+   ],
+   "ar": [
+    "يمكن للمدير الآن حذف حساب معطّل نهائيًا."
+   ]
+  },
+  {
    "version": "3.63.0",
    "date": "2026-12-10",
    "fr": [
@@ -183,19 +196,6 @@
    ],
    "ar": [
     "قائمة أبسط: جميع الإعدادات مجمَّعة تحت «الإعدادات»."
-   ]
-  },
-  {
-   "version": "3.53.1",
-   "date": "2026-11-21",
-   "fr": [
-    "Les e-mails envoyés par Sijil sont plus fiables."
-   ],
-   "en": [
-    "E-mails sent by Sijil are more reliable."
-   ],
-   "ar": [
-    "رسائل البريد الإلكتروني التي يرسلها Sijil أكثر موثوقية."
    ]
   }
  ]

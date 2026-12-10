@@ -131,6 +131,25 @@ final class Agents {
         $copy = $a; unset($a);
         return $copy;
     }
+    /** Suppression définitive d'un compte (administrateur) : le compte doit être désactivé d'abord ; ses données personnelles sont effacées avec lui. */
+    public static function supprimer(array $user, $id, $confirm): array {
+        if ($user['role'] !== 'admin') throw httpErr('Accès refusé', 'FORBIDDEN');
+        if ($confirm !== 'SUPPRIMER') throw httpErr('Confirmation incorrecte : tapez SUPPRIMER');
+        $all = self::list(); $cible = null; foreach ($all as $x) if ($x['id'] === $id) $cible = $x;
+        if (!$cible) throw httpErr('Agent introuvable');
+        if ($id === $user['id']) throw httpErr('Vous ne pouvez pas supprimer votre propre compte');
+        if ($cible['actif'] === '1') throw httpErr("Désactivez d'abord ce compte, puis supprimez-le");
+        if ($cible['role'] === 'admin' && self::activeAdmins($all) < 1) throw httpErr('Il faut au moins un administrateur');
+        foreach (Store::readTable('Documents') as $d) if ($d['agent_id'] === $id) Files::delete($d['file_id']);
+        foreach (Store::readTable('Depots') as $d) if ($d['agent_id'] === $id) Files::delete($d['file_id']);
+        foreach (Store::readTable('DossierAdmin') as $d) if ($d['agent_id'] === $id) Files::delete($d['file_id']);
+        foreach (['Documents', 'Depots', 'DossierAdmin', 'FichesRH', 'Demandes', 'Remarques'] as $n) Store::writeTable($n, array_values(array_filter(Store::readTable($n), fn($r) => ($r['agent_id'] ?? '') !== $id)));
+        Store::pdo()->prepare('DELETE FROM ' . Store::t('pointage') . ' WHERE agent_id=?')->execute([$id]);
+        Auth::revokeAll('', $id);
+        $reste = []; foreach ($all as $x) { if ($x['id'] === $id) continue; if ($x['chef_id'] === $id) $x['chef_id'] = ''; $reste[] = $x; }
+        Store::writeTable('Agents', $reste);
+        return ['supprime' => $cible['nom']];
+    }
     public static function setPassword(array $user, $id, string $password): void {
         $all = self::list(); $idx = null; foreach ($all as $i => $x) if ($x['id'] === $id) { $idx = $i; break; }
         if ($idx === null) throw httpErr('Agent introuvable');

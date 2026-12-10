@@ -1727,6 +1727,11 @@ function AgentsPage() {
       var pick = h('input', { type: 'checkbox', 'aria-label': 'Sélectionner ' + a.nom, checked: !!picked[a.id] });
       pick.onchange = function () { picked[a.id] = pick.checked; drawList(); };
       var tg = h('button', null, a.actif === '1' ? 'Désactiver' : 'Réactiver');
+      var sup = (isAdmin && a.actif !== '1' && a.id !== S.user.id) ? h('button', { type: 'button', class: 'danger', title: 'Supprime définitivement le compte et ses données (pointage, documents, dossier)' }, 'Supprimer') : null;
+      if (sup) sup.onclick = function () {
+        var c = window.prompt(tr('Supprimer définitivement') + ' « ' + a.nom + ' » ? ' + tr('Son pointage, ses documents et son dossier seront effacés. Cette action est irréversible : pensez à faire une sauvegarde. Tapez SUPPRIMER pour confirmer.')); if (c === null) return;
+        sup.disabled = true; call('agentDelete', a.id, c.trim()).then(function () { alert(a.nom + ' : ' + tr('compte supprimé')); load(); }).catch(function (e) { sup.disabled = false; alert(e.message); });
+      };
       tg.onclick = function () { call('agentUpdate', a.id, { actif: a.actif !== '1' }).then(load).catch(function (e) { alert(e.message); }); };
       var ed = h('button', null, 'Modifier'); ed.onclick = function () { editing = a; st = fromAgent(a); drawForm(); window.scrollTo(0, 0); };
       var rp = vh ? null : h('button', null, 'Mot de passe'); if (rp) rp.onclick = function () { var p = window.prompt('Nouveau mot de passe pour ' + a.nom + ' (6 caractères min.)'); if (p) call('agentPassword', a.id, p).then(function () { alert('Mot de passe modifié'); }).catch(function (e) { alert(e.message); }); };
@@ -1734,7 +1739,7 @@ function AgentsPage() {
       if (sa) sa.onclick = function () { if (window.confirm('Envoyer à ' + a.nom + ' (' + a.email + ') un e-mail avec ses accès ? Un nouveau mot de passe provisoire sera généré : l\'ancien ne fonctionnera plus.')) { sa.disabled = true; call('agentEnvoyerAcces', a.id).then(function (x) { alert('Accès envoyés à ' + x.to); }).catch(function (e) { alert(e.message); }).then(function () { sa.disabled = false; }); } };
       var chefNom = (agents.filter(function (c) { return c.id === a.chef_id; })[0] || {}).nom || '';
       return h('tr', { class: (a.actif !== '1' ? 'off ' : '') + (picked[a.id] ? 'picked' : '') }, h('td', null, pick), h('td', null, h('b', null, nomLien(a), vh ? h('span', { class: 'badge' }, 'VH') : null), h('small', null, vh ? 'Véhicule' : a.email)),
-        h('td', null, vh ? '—' : { agent: 'Agent', chef: 'Responsable d’équipe', admin: 'Admin', client: 'Client (lecture)' }[a.role] + (a.role === 'chef' ? [a.acces_rh === '1' ? tr('documents RH') : '', a.acces_exports === '1' ? tr('attachement et facture') : '', a.acces_setup === '1' ? tr('réglages') : ''].filter(Boolean).map(function (x) { return ' · ' + x; }).join('') : '')), h('td', null, a.fonction), h('td', null, a.affectation), h('td', null, vh ? '' : a.rotation || 'défaut'), h('td', null, a.contrat), h('td', null, chefNom), h('td', { class: 'actions' }, ed, rp, sa, tg));
+        h('td', null, vh ? '—' : { agent: 'Agent', chef: 'Responsable d’équipe', admin: 'Admin', client: 'Client (lecture)' }[a.role] + (a.role === 'chef' ? [a.acces_rh === '1' ? tr('documents RH') : '', a.acces_exports === '1' ? tr('attachement et facture') : '', a.acces_setup === '1' ? tr('réglages') : ''].filter(Boolean).map(function (x) { return ' · ' + x; }).join('') : '')), h('td', null, a.fonction), h('td', null, a.affectation), h('td', null, vh ? '' : a.rotation || 'défaut'), h('td', null, a.contrat), h('td', null, chefNom), h('td', { class: 'actions' }, ed, rp, sa, tg, sup));
     });
     var actifs = agents.filter(function (a) { return a.actif === '1'; });
     listHost.replaceChildren.apply(listHost, [h('section', { class: 'card' }, h('h2', null, 'Personnel et véhicules (' + actifs.filter(function (a) { return a.type !== 'vehicule'; }).length + ' agents, ' + actifs.filter(function (a) { return a.type === 'vehicule'; }).length + ' véhicules actifs)'),

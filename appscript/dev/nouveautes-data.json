@@ -1,4 +1,15 @@
 {
+ "3.64.0": {
+  "fr": [
+   "L'administrateur peut maintenant supprimer définitivement un compte désactivé."
+  ],
+  "en": [
+   "The administrator can now permanently delete a deactivated account."
+  ],
+  "ar": [
+   "يمكن للمدير الآن حذف حساب معطّل نهائيًا."
+  ]
+ },
  "3.63.0": {
   "fr": [
    "Nouveau : la fiche agent réunit en un clic le poste, le pointage et le dossier administratif d'une personne."

@@ -2,6 +2,10 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.64.0 — 2026-12-11 — Supprimer un compte
+
+- Agents : l'administrateur peut supprimer définitivement un compte (agent, responsable ou client) une fois qu'il est désactivé. Son pointage, ses documents et son dossier sont effacés avec lui ; il faut taper SUPPRIMER pour confirmer. On ne peut pas supprimer son propre compte.
+
 ## 3.63.0 — 2026-12-10 — Fiche agent : tout sur une personne
 
 - Un clic sur le nom d'un agent (pointage global, liste des agents, dossiers) ouvre sa fiche : poste, contrat et rotation, pointage du mois avec totaux, cumuls et solde, dossier administratif (validation des pièces sur place), demandes, documents et fiche RH.
