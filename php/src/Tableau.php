@@ -6,6 +6,20 @@ final class Tableau {
         foreach ($rows as $r) { $d = $r['days'][$i] ?? []; $s = $d['statut'] ?? ''; if (in_array($s, ['T', 'R', 'ABS'], true)) $c[$s]++; elseif (empty($r['demande'])) { $c['vide']++; if (($d['prevu'] ?? '') === 'T') $c['prevuT']++; if (($d['prevu'] ?? '') === 'R') $c['prevuR']++; } }
         return $c;
     }
+    /** Étapes de mise en route d'une nouvelle entreprise, cochées d'après les données déjà saisies (administrateur seulement). */
+    private static function miseEnRoute(array $tous, array $agentsP, array $chefs): array {
+        $p = Params::get(); $client = trim((string)($p['client_nom'] ?? ''));
+        $steps = [
+            ['id' => 'identite', 'cible' => 'setup:prestataire', 'fait' => trim((string)($p['prestataire_nom'] ?? '')) !== '' && $client !== '' && $client !== 'Client'],
+            ['id' => 'contrat', 'cible' => 'setup:contrat', 'fait' => count(Contrats::contrats()) > 0 && count(Contrats::fonctions()) > 0],
+            ['id' => 'personnel', 'cible' => 'setup:agents', 'fait' => count($agentsP) > 0],
+            ['id' => 'affectation', 'cible' => 'setup:agents', 'fait' => count(array_filter($agentsP, fn($a) => $a['contrat'] !== '' && $a['fonction'] !== '')) > 0],
+            ['id' => 'responsables', 'cible' => 'setup:agents', 'fait' => count($chefs) > 0],
+            ['id' => 'pointage', 'cible' => '/pointer', 'fait' => count(Pointage::monthsWithData()) > 0],
+            ['id' => 'attachement', 'cible' => '/exports', 'fait' => count(Store::readTable('AttachementsValides')) > 0],
+        ];
+        return ['etapes' => $steps, 'faites' => count(array_filter($steps, fn($x) => $x['fait'])), 'total' => count($steps)];
+    }
     public static function get(array $u): array {
         if ($u['role'] === 'agent') throw httpErr('Accès refusé', 'FORBIDDEN');
         $today = Dates::today(); $key = substr($today, 0, 7); $di = (int)substr($today, 8, 2) - 1;
@@ -51,6 +65,7 @@ final class Tableau {
                 'fiches_incompletes' => count(array_filter($suivis, fn($a) => !isset($fiches[$a['id']]) || $fiches[$a['id']]['date_naissance'] === '' || $fiches[$a['id']]['nss'] === ''))];
             $mp = Dates::addMonths($key, -1); $valides = Store::readTable('AttachementsValides'); $av = [];
             foreach (Contrats::contrats() as $c) { $okv = false; foreach ($valides as $v) if ($v['contrat'] === $c['numero'] && $v['mois'] === $mp) $okv = true; if (!$okv) $av[] = $c['numero']; }
+            $out['mise_en_route'] = self::miseEnRoute($tous, $agentsP, $chefs);
             $out['attachement'] = ['mois' => $mp, 'a_valider' => $av]; $out['licence'] = null; // une installation = une société : pas de licence à suivre
         }
         if ($u['role'] === 'client') {

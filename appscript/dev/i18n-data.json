@@ -1100,6 +1100,11 @@
   "التعيين"
  ],
  [
+  "Affecter chaque agent à son contrat, sa fonction et sa rotation",
+  "Assign each agent to their contract, function and rotation",
+  "تعيين كل عون على عقده ووظيفته ونظام مناوبته"
+ ],
+ [
   "Afficher cette entreprise dans la liste « Ils nous font confiance » de la page d'accueil (avec son accord)",
   "Show this company in the \"They trust us\" list on the home page (with its consent)",
   "إظهار هذه المؤسسة في قائمة «يثقون بنا» في الصفحة الرئيسية (بموافقتها)"
@@ -2190,6 +2195,11 @@
   "الأعمدة المعتمدة"
  ],
  [
+  "Commencer",
+  "Start",
+  "ابدأ"
+ ],
+ [
   "Compléter : ne remplace aucun pointage existant",
   "Complete: does not replace any existing record",
   "إكمال: لا يستبدل أي تسجيل موجود"
@@ -2525,6 +2535,16 @@
   "إنشاء الزبون"
  ],
  [
+  "Créer le personnel et le matériel",
+  "Create the staff and equipment",
+  "إنشاء الأعوان والعتاد"
+ ],
+ [
+  "Créer les responsables d’équipe",
+  "Create the team managers",
+  "إنشاء مسؤولي الفرق"
+ ],
+ [
   "Créer l’abonné",
   "Create the subscriber",
   "إنشاء المشترك"
@@ -2553,6 +2573,11 @@
   "Cycle en cours",
   "Current cycle",
   "الدورة الحالية"
+ ],
+ [
+  "C’est ce qui permet de prévoir ses jours de travail et de repos.",
+  "This is what allows planning their working and rest days.",
+  "هذا ما يتيح التخطيط لأيام عمله وراحته."
  ],
  [
   "Dans Setup, les onglets sont dans un nouvel ordre : Prestataire (mon entreprise), Client, Contrat, Rotation.",
@@ -3063,6 +3088,11 @@
   "Dès le premier pointage, l'application prévoit les jours de travail et de repos suivants. Un pointage réel n'est jamais remplacé.",
   "From the first record, the application forecasts the following work and rest days. A real record is never replaced.",
   "منذ أول تسجيل يتوقّع التطبيق أيام العمل والراحة التالية. لا يُستبدل أي تسجيل فعلي أبدًا."
+ ],
+ [
+  "Dès qu’un mois est pointé : attachement validé, puis facture.",
+  "Once a month is recorded: validate the statement, then invoice.",
+  "بمجرد تسجيل شهر كامل: اعتماد كشف الإنجاز ثم الفاتورة."
  ],
  [
   "Début du congé",
@@ -3785,6 +3815,11 @@
   "مفوتر: لا يمكن إعادة فتحه."
  ],
  [
+  "Faire le premier pointage",
+  "Record the first attendance",
+  "تسجيل أول حضور"
+ ],
+ [
   "Fait à",
   "Done at",
   "حُرّر في"
@@ -4068,6 +4103,11 @@
   "Il vous reste ",
   "You have ",
   "لديك "
+ ],
+ [
+  "Ils pointent leur groupe ; vous leur accordez les accès (exports, documents RH).",
+  "They record their group’s attendance; you grant them access (exports, HR documents).",
+  "يسجّلون حضور فريقهم؛ وتمنحونهم الصلاحيات (التصدير، وثائق الموارد البشرية)."
  ],
  [
   "Immatriculation / identifiant",
@@ -4835,6 +4875,11 @@
   "رسالة فارغة أو طويلة جدًا"
  ],
  [
+  "Mise en route",
+  "Getting started",
+  "البدء"
+ ],
+ [
   "Mise à jour",
   "Updated",
   "آخر تحديث"
@@ -5180,6 +5225,11 @@
   "الاسم إلزامي"
  ],
  [
+  "Nom, adresse et en-têtes qui figureront sur les fiches de pointage, attachements et factures.",
+  "Name, address and headers that will appear on attendance sheets, statements and invoices.",
+  "الاسم والعنوان والترويسات التي ستظهر على جداول الحضور وكشوف الإنجاز والفواتير."
+ ],
+ [
   "Nombre",
   "Number",
   "العدد"
@@ -5353,6 +5403,11 @@
   "Numéro de contrat obligatoire",
   "Contract number is required",
   "رقم العقد إلزامي"
+ ],
+ [
+  "Numéro, dates et fonctions avec leurs prix : le bordereau peut être importé depuis un fichier.",
+  "Number, dates and functions with their prices: the schedule can be imported from a file.",
+  "الرقم والتواريخ والوظائف مع أسعارها: يمكن استيراد الجدول من ملف."
  ],
  [
   "N° CCP / RIB",
@@ -5638,6 +5693,11 @@
   "Pointer",
   "Record",
   "تسجيل"
+ ],
+ [
+  "Pointer le personnel et le matériel d’une journée.",
+  "Record the staff and equipment for one day.",
+  "تسجيل حضور الأعوان والعتاد ليوم واحد."
  ],
  [
   "Pointer un agent",
@@ -6060,6 +6120,11 @@
   "إعادة التسمية في مجلدي"
  ],
  [
+  "Renseigner le prestataire et le client",
+  "Fill in the provider and the client",
+  "إدخال بيانات المقاول والزبون"
+ ],
+ [
   "Renvoyer par e-mail",
   "Send again by e-mail",
   "إعادة الإرسال بالبريد الإلكتروني"
@@ -6425,6 +6490,11 @@
   "معلَّق"
  ],
  [
+  "Saisir le contrat et son bordereau des prix",
+  "Enter the contract and its price schedule",
+  "إدخال العقد وجدول الأسعار"
+ ],
+ [
   "Saisissez d’abord une adresse e-mail.",
   "Enter an e-mail address first.",
   "أدخل عنوان بريد إلكتروني أولًا."
@@ -6653,6 +6723,11 @@
   "Structure à jour (données conservées).",
   "Structure up to date (data kept).",
   "الهيكل محدَّث (البيانات محفوظة)."
+ ],
+ [
+  "Suivez ces étapes dans l’ordre : elles se cochent toutes seules dès que les informations sont saisies.",
+  "Follow these steps in order: they tick themselves as soon as the information is entered.",
+  "اتبع هذه الخطوات بالترتيب: تُؤشَّر تلقائيًا بمجرد إدخال المعلومات."
  ],
  [
   "Suivre la rotation prévue au lieu de répéter le dernier statut",
@@ -7095,6 +7170,11 @@
   "تبويب لكل شهر («شهر: ماي 2025» أو تبويب 2025-05)، الأسماء في العمود A، الأيام من 1 إلى 31. يتم التعرّف على T وR (أو CR) وABS (أو AB). يُقرأ تصدير الحضور من التطبيق كاملًا: العقد والأسعار والأعوان وكشوف الإنجاز."
  ],
  [
+  "Un par un, ou en important la fiche RH de vos agents (Excel ou CSV).",
+  "One by one, or by importing your agents’ HR sheet (Excel or CSV).",
+  "واحدًا واحدًا، أو باستيراد جدول الموارد البشرية لأعوانكم (Excel أو CSV)."
+ ],
+ [
   "Un seul bouton pour rattraper les jours oubliés : du lendemain du dernier pointage jusqu'à aujourd'hui, chaque agent garde son dernier statut (T, R ou ABS).",
   "One button to catch up on forgotten days: from the day after the last record until today, each agent keeps their last status (T, R or ABS).",
   "زر واحد لتدارك الأيام المنسية: من اليوم الموالي لآخر تسجيل حتى اليوم، يحتفظ كل عون بآخر حالة له (T أو R أو ABS)."
@@ -7213,6 +7293,11 @@
   "Valider le pointage",
   "Validate the attendance",
   "اعتماد الحضور"
+ ],
+ [
+  "Valider un premier attachement",
+  "Validate a first statement",
+  "اعتماد أول كشف إنجاز"
  ],
  [
   "Validez d'abord l'attachement : la facture est générée à partir de l'attachement validé.",

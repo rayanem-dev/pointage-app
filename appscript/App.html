@@ -604,6 +604,21 @@ function DashboardPage() {
     var staff = d.role !== 'client'; var j = d.jour; var np = d.effectif.personnes; var out = [];
     out.push(h('section', { class: 'card' }, h('h2', null, tr('Tableau de bord') + ' — ' + frDate(d.today)),
       h('p', { class: 'muted' }, d.role === 'admin' ? 'Toute l’entreprise, aujourd’hui.' : d.role === 'client' ? 'Le personnel et le matériel mis à votre disposition, aujourd’hui.' : 'Votre équipe, aujourd’hui.')));
+    // 0. mise en route (administrateur, tant que les 7 étapes ne sont pas toutes faites)
+    if (d.mise_en_route && d.mise_en_route.faites < d.mise_en_route.total) {
+      var MER = { identite: ['Renseigner le prestataire et le client', 'Nom, adresse et en-têtes qui figureront sur les fiches de pointage, attachements et factures.'], contrat: ['Saisir le contrat et son bordereau des prix', 'Numéro, dates et fonctions avec leurs prix : le bordereau peut être importé depuis un fichier.'], personnel: ['Créer le personnel et le matériel', 'Un par un, ou en important la fiche RH de vos agents (Excel ou CSV).'], affectation: ['Affecter chaque agent à son contrat, sa fonction et sa rotation', 'C’est ce qui permet de prévoir ses jours de travail et de repos.'], responsables: ['Créer les responsables d’équipe', 'Ils pointent leur groupe ; vous leur accordez les accès (exports, documents RH).'], pointage: ['Faire le premier pointage', 'Pointer le personnel et le matériel d’une journée.'], attachement: ['Valider un premier attachement', 'Dès qu’un mois est pointé : attachement validé, puis facture.'] };
+      var mer = d.mise_en_route; var prochaine = mer.etapes.filter(function (e) { return !e.fait; })[0];
+      out.push(h('section', { class: 'card', id: 'mise-en-route' }, h('h3', null, tr('Mise en route') + ' — ' + mer.faites + ' / ' + mer.total),
+        h('p', { class: 'muted' }, 'Suivez ces étapes dans l’ordre : elles se cochent toutes seules dès que les informations sont saisies.'),
+        h('div', { class: 'tb-bar', role: 'img', 'aria-label': mer.faites + ' / ' + mer.total }, h('span', { style: 'width:' + Math.round(mer.faites / mer.total * 100) + '%;background:var(--pos,#2e9e4f)' })),
+        h('ol', { class: 'docs', style: 'list-style:none;padding:0;margin-top:10px' }, mer.etapes.map(function (e, i) {
+          var go1 = function (ev) { ev.preventDefault(); if (e.cible.indexOf('setup:') === 0) { S.setupTab = e.cible.slice(6); go('/setup'); } else go(e.cible); };
+          var libs = MER[e.id];
+          return h('li', { style: 'display:flex;gap:10px;align-items:flex-start;padding:6px 0' }, h('b', { style: 'min-width:1.6em;color:' + (e.fait ? 'var(--pos,#2e9e4f)' : '#b45309') }, e.fait ? '✓' : String(i + 1)),
+            h('div', { style: 'flex:1' }, h('b', { style: e.fait ? 'text-decoration:line-through;opacity:.65' : '' }, libs[0]), e.fait ? null : h('small', { class: 'muted', style: 'display:block' }, libs[1])),
+            e.fait ? null : h('a', { href: '#', class: e === prochaine ? 'btnlike primary' : 'btnlike', onclick: go1 }, e === prochaine ? 'Commencer' : 'Ouvrir'));
+        }))));
+    }
     // 1. aujourd'hui et ce mois-ci : deux anneaux, et l'essentiel à surveiller
     var prevu = j.vide ? (j.prevuT || j.prevuR ? tr('prévus') + ' : ' + j.prevuT + ' T · ' + j.prevuR + ' R' : '') : '';
     var fait = function (val, label, cls, href, sous) {

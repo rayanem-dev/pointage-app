@@ -15,6 +15,18 @@
   "items": [
    {
     "t": [
+     "Mise en route d'un nouveau client",
+     "Setting up a new client",
+     "إعداد زبون جديد"
+    ],
+    "x": [
+     "Sur le tableau de bord, la carte « Mise en route » liste 7 étapes : prestataire et client, contrat et bordereau, personnel et matériel, affectations, responsables d'équipe, premier pointage, premier attachement. Chaque étape se coche toute seule ; le bouton « Commencer » ouvre l'écran à remplir. La carte disparaît quand tout est fait.",
+     "On the dashboard, the \"Getting started\" card lists 7 steps: provider and client, contract and price schedule, staff and equipment, assignments, team managers, first attendance, first statement. Each step ticks itself; the \"Start\" button opens the screen to fill in. The card disappears when everything is done.",
+     "في لوحة القيادة، تعرض بطاقة «البدء» 7 خطوات: المقاول والزبون، العقد وجدول الأسعار، الأعوان والعتاد، التعيينات، مسؤولو الفرق، أول حضور، أول كشف إنجاز. تُؤشَّر كل خطوة تلقائيًا؛ ويفتح زر «ابدأ» الشاشة المطلوبة. تختفي البطاقة عند اكتمال كل شيء."
+    ]
+   },
+   {
+    "t": [
      "Sijil, de A à Z",
      "Sijil, from A to Z",
      "Sijil من الألف إلى الياء"

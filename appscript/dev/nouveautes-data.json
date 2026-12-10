@@ -1,4 +1,15 @@
 {
+ "3.59.0": {
+  "fr": [
+   "Nouveau : une checklist « Mise en route » guide l'administrateur, étape par étape, pour installer un nouveau client."
+  ],
+  "en": [
+   "New: a “Getting started” checklist guides the administrator, step by step, through setting up a new client."
+  ],
+  "ar": [
+   "جديد: قائمة «البدء» ترشد المدير خطوة بخطوة لإعداد زبون جديد."
+  ]
+ },
  "3.58.0": {
   "fr": [
    "Nouveau : le dossier administratif de chaque agent (identité, diplômes, RIB…), avec la liste des pièces manquantes ou expirées."

@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.59.0",
+   "date": "2026-12-10",
+   "fr": [
+    "Nouveau : une checklist « Mise en route » guide l'administrateur, étape par étape, pour installer un nouveau client."
+   ],
+   "en": [
+    "New: a “Getting started” checklist guides the administrator, step by step, through setting up a new client."
+   ],
+   "ar": [
+    "جديد: قائمة «البدء» ترشد المدير خطوة بخطوة لإعداد زبون جديد."
+   ]
+  },
+  {
    "version": "3.58.0",
    "date": "2026-12-10",
    "fr": [
@@ -186,19 +199,6 @@
    ],
    "ar": [
     "تصدير قائمة الأعوان بصيغة Excel، ونسخة احتياطية كاملة قابلة للتنزيل في ملف واحد وتُستعاد بإعادة رفعه."
-   ]
-  },
-  {
-   "version": "3.51.0",
-   "date": "2026-11-16",
-   "fr": [
-    "Un tableau de bord adapté à chaque profil : qui est en poste, en repos ou absent, la présence des 14 derniers jours et ce qui est à traiter."
-   ],
-   "en": [
-    "A dashboard for each profile: who is working, resting or absent, attendance over the last 14 days and what needs handling."
-   ],
-   "ar": [
-    "لوحة متابعة لكل صنف: من هو في العمل أو في الراحة أو غائب، والحضور خلال آخر 14 يومًا وما يجب معالجته."
    ]
   }
  ]

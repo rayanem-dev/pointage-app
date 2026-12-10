@@ -2,6 +2,10 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.59.0 — 2026-12-10 — Mise en route guidée
+
+- Tableau de bord de l'administrateur : une checklist « Mise en route » de 7 étapes (prestataire et client, contrat et bordereau, personnel et matériel, affectations, responsables d'équipe, premier pointage, premier attachement). Chaque étape se coche toute seule dès que les informations sont saisies, et un bouton ouvre directement le bon écran. Elle disparaît quand tout est fait.
+
 ## 3.58.0 — 2026-12-10 — Dossier administratif de l'agent
 
 - Nouvel espace « Dossiers agents » (« Mon dossier » pour l'agent) : le dossier scanné de chaque agent (pièce d'identité, extrait de naissance, photo, diplômes, permis, certificat médical, RIB / CCP, carte CNAS…), distinct des documents produits par Sijil. La liste des pièces obligatoires manquantes et des pièces expirées s'affiche pour chaque agent, avec un filtre sur les dossiers incomplets.
