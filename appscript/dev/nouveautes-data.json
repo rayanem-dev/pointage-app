@@ -1,4 +1,15 @@
 {
+ "3.63.0": {
+  "fr": [
+   "Nouveau : la fiche agent réunit en un clic le poste, le pointage et le dossier administratif d'une personne."
+  ],
+  "en": [
+   "New: the agent file brings together a person's position, attendance and administrative file in one click."
+  ],
+  "ar": [
+   "جديد: ملف العون يجمع بنقرة واحدة الوظيفة والحضور والملف الإداري لكل شخص."
+  ]
+ },
  "3.62.0": {
   "fr": [
    "L'agent peut maintenant déposer ses pièces dans son dossier ; son employeur les valide ou les refuse."

@@ -2,6 +2,11 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.63.0 — 2026-12-10 — Fiche agent : tout sur une personne
+
+- Un clic sur le nom d'un agent (pointage global, liste des agents, dossiers) ouvre sa fiche : poste, contrat et rotation, pointage du mois avec totaux, cumuls et solde, dossier administratif (validation des pièces sur place), demandes, documents et fiche RH.
+- Chacun ne voit que ce qui le concerne : le client voit le poste, le pointage et le dossier administratif en lecture seule, sans demandes ni documents ni fiche RH ; le responsable d'équipe voit son groupe, le dossier seulement avec la case « Établir les documents RH » ; la fiche RH reste réservée à l'administrateur.
+
 ## 3.62.0 — 2026-12-10 — L'agent dépose ses pièces, avec validation
 
 - Dossier administratif : l'agent envoie lui-même ses pièces depuis « Mon dossier » (photo ou scan, converti en PDF). Une pièce déposée par l'agent est « à vérifier » : son employeur la valide, ou la refuse en donnant le motif, que l'agent voit pour la renvoyer. Seules les pièces validées comptent dans la complétude du dossier ; l'agent peut retirer ses dépôts tant qu'ils ne sont pas validés.

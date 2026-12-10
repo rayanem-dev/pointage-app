@@ -413,6 +413,18 @@
   "items": [
    {
     "t": [
+     "Fiche agent : tout sur une personne",
+     "Agent file: everything about a person",
+     "ملف العون: كل شيء عن الشخص"
+    ],
+    "x": [
+     "Cliquez sur le nom d'un agent (pointage global, liste des agents, dossiers) : sa fiche réunit son poste, son contrat et sa rotation, son pointage du mois (totaux, cumuls, solde), son dossier administratif (vous validez ou refusez les pièces sur place), ses demandes, ses documents et sa fiche RH. Chacun ne voit que ce qui le concerne : le client voit le poste, le pointage et le dossier en lecture seule ; la fiche RH est réservée à l'administrateur.",
+     "Click an agent's name (global attendance, agent list, files): the file brings together their position, contract and rotation, this month's attendance (totals, cumulative, balance), administrative file (validate or reject papers on the spot), requests, documents and HR file. Everyone only sees what concerns them: the client sees the position, attendance and file read-only; the HR file is for the administrator only.",
+     "انقر على اسم عون (الحضور العام، قائمة الأعوان، الملفات): يجمع ملفه وظيفته وعقده ونظام مناوبته وحضور الشهر (المجاميع والتراكمي والرصيد) وملفه الإداري (تصادق على الوثائق أو ترفضها مباشرة) وطلباته ووثائقه وبطاقة الموارد البشرية. يرى كل واحد ما يعنيه فقط: يرى الزبون الوظيفة والحضور والملف للاطلاع فقط؛ وبطاقة الموارد البشرية للمدير فقط."
+    ]
+   },
+   {
+    "t": [
      "Créer un agent",
      "Create an agent",
      "إنشاء عون"

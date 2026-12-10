@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.63.0",
+   "date": "2026-12-10",
+   "fr": [
+    "Nouveau : la fiche agent réunit en un clic le poste, le pointage et le dossier administratif d'une personne."
+   ],
+   "en": [
+    "New: the agent file brings together a person's position, attendance and administrative file in one click."
+   ],
+   "ar": [
+    "جديد: ملف العون يجمع بنقرة واحدة الوظيفة والحضور والملف الإداري لكل شخص."
+   ]
+  },
+  {
    "version": "3.62.0",
    "date": "2026-12-10",
    "fr": [
@@ -183,22 +196,6 @@
    ],
    "ar": [
     "رسائل البريد الإلكتروني التي يرسلها Sijil أكثر موثوقية."
-   ]
-  },
-  {
-   "version": "3.53.0",
-   "date": "2026-11-19",
-   "fr": [
-    "Chaque agent a sa date d'entrée et les dates de son contrat, reprises dans les documents et à l'import.",
-    "Dans le titre de congé, le reste du droit au congé se calcule à l'écran."
-   ],
-   "en": [
-    "Each agent has an entry date and contract dates, used in documents and at import.",
-    "In the leave voucher, the remaining leave entitlement is calculated on screen."
-   ],
-   "ar": [
-    "لكل عون تاريخ دخول وتواريخ عقده، تُستعمل في الوثائق وعند الاستيراد.",
-    "في سند العطلة يُحسب باقي حق العطلة على الشاشة."
    ]
   }
  ]

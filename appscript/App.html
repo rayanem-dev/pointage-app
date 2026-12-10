@@ -294,7 +294,7 @@ var ROUTES = {
     if (S.user.role === 'chef' && !S.user.origine) return h('div', { style: 'display:grid;gap:16px' }, DashboardPage(), HomePage());
     return DashboardPage();
   },
-  '/demandes': function () { return DemandesPage(); }, '/documents': function () { return DocumentsPage(); }, '/dossier': function () { return DossierPage(); },
+  '/demandes': function () { return DemandesPage(); }, '/documents': function () { return DocumentsPage(); }, '/dossier': function () { return DossierPage(); }, '/fiche': function () { return FichePage(); },
   '/pointer': function () { return PointerPage(); }, '/groupe': function () { return GroupePage(); },
   '/agents': function () { return AgentsPage(); }, '/setup': function () { return SetupPage(); }, '/vitrine': function () { return VitrinePage(); },
   '/version': function () { return VersionPage(); }, '/connexions': function () { return ConnexionsPage(); }, '/exports': function () { return ExportsPage(); }, '/contrats': function () { return ContratsPage(); }, '/motdepasse': function () { return PasswordPage(); }, '/nouveautes': function () { return NouveautesPage(); }, '/confidentialite': function () { return CharteBlock(); }, '/clients': function () { return ClientsPage(); }, '/prospects': function () { return ProspectsPage(); }, '/apropos': function () { return AProposPage(); }, '/aide': function () { return HelpPage(); }
@@ -371,7 +371,7 @@ function render() {
   var path = S.path || (location.hash.replace(/^#/, '') || '/');
   if (S.canSetup && MOVED[path]) { S.setupTab = MOVED[path]; path = '/setup'; }
   if (S.owner && (path === '/clients' || path === '/prospects')) { S.vitrineTab = path.slice(1); path = '/vitrine'; }
-  var allowed = links.map(function (l) { return l[0].replace('#', ''); }).concat(['/motdepasse', '/nouveautes', '/confidentialite']);
+  var allowed = links.map(function (l) { return l[0].replace('#', ''); }).concat(['/motdepasse', '/nouveautes', '/confidentialite', '/fiche']);
   if (allowed.indexOf(path) < 0) path = '/';
   S.path = path;
   var bar = h('header', { class: 'top' },
@@ -805,7 +805,7 @@ function GridView(o) {
           if (o.canRemark) tdd.addEventListener('click', function (ev) { openRemark(ev, r, date); });
           return tdd;
         });
-        return h('tr', null, h('td', { class: 'sticky name' }, h('div', { class: 'namecell' }, o.completer ? pickBox(r) : null, h('div', null, h('b', null, r.nom, r.type === 'vehicule' ? h('span', { class: 'badge' }, 'VH') : null), h('small', null, r.fonction)))), tds,
+        return h('tr', null, h('td', { class: 'sticky name' }, h('div', { class: 'namecell' }, o.completer ? pickBox(r) : null, h('div', null, h('b', null, nomLien(r), r.type === 'vehicule' ? h('span', { class: 'badge' }, 'VH') : null), h('small', null, r.fonction)))), tds,
           h('td', { class: 'num first tot tot1' }, r.total.T), h('td', { class: 'num tot tot2' }, r.total.R), h('td', { class: 'num tot tot3' }, r.total.ABS), h('td', { class: 'num tot tot4 ' + (r.cumul.reliquat < 0 ? 'neg' : 'pos') }, signed(r.cumul.reliquat)));
       });
       var chk = h('input', { type: 'checkbox', checked: prevu, onchange: function () { prevu = chk.checked; load(); } });
@@ -832,7 +832,7 @@ function GridView(o) {
         h('th', { class: 'tot tot1', title: 'Jours du mois' }, 'T'), h('th', { class: 'tot tot2', title: 'Jours du mois' }, 'CR'), h('th', { class: 'tot tot3', title: 'Jours du mois' }, 'ABS'), h('th', { class: 'tot tot4', title: 'Cumul depuis le début' }, 'ΣT'), h('th', { class: 'tot tot5', title: 'Cumul depuis le début' }, 'ΣCR'), h('th', { class: 'tot tot6', title: 'Cumul depuis le début' }, 'ΣABS'), h('th', { class: 'tot tot7', title: 'Cumul T − CR depuis le début' }, 'Solde'));
       var body = g.rows.map(function (r) {
         var pv = r.prevision || {}; var note = prevu && pv.etat === 'aucun' ? 'Aucun pointage : les prévisions démarrent au premier pointage (T ou R)' : null;
-        return h('tr', null, h('td', { class: 'sticky name' }, h('div', { class: 'namecell' }, o.completer ? pickBox(r) : null, h('div', null, h('b', null, r.nom, r.type === 'vehicule' ? h('span', { class: 'badge' }, 'VH') : null), h('small', null, r.fonction), note ? h('small', { class: 'prevnote', title: "Les jours prévus se calculent seuls dès le premier pointage T ou R" }, note) : null))),
+        return h('tr', null, h('td', { class: 'sticky name' }, h('div', { class: 'namecell' }, o.completer ? pickBox(r) : null, h('div', null, h('b', null, nomLien(r), r.type === 'vehicule' ? h('span', { class: 'badge' }, 'VH') : null), h('small', null, r.fonction), note ? h('small', { class: 'prevnote', title: "Les jours prévus se calculent seuls dès le premier pointage T ou R" }, note) : null))),
           r.days.map(function (d, i) {
             var s = d.statut || (prevu ? d.prevu : '');
             var dts = month + '-' + pad(i + 1);
@@ -1200,16 +1200,62 @@ function DemandesPage() {
   return wrap;
 }
 
+// ---------- fiche agent : tout sur une personne ----------
+function ouvrirFiche(id, retour) { S.fiche = { id: id, month: null, retour: retour || S.path || '/' }; go('/fiche'); }
+function nomLien(a) { if (S.user.role === 'agent') return h('span', null, a.nom); return h('a', { href: '#/fiche', class: 'nomlien', title: tr('Ouvrir la fiche'), onclick: function (ev) { ev.preventDefault(); ev.stopPropagation(); ouvrirFiche(a.id); } }, a.nom); }
+function FichePage() {
+  var wrap = h('div', { style: 'display:grid;gap:16px' }, loading()); var fi = S.fiche || {};
+  if (!fi.id) { go(S.user.role === 'client' ? '/groupe' : '/'); return wrap; }
+  function load() {
+    call('agentFiche', fi.id, fi.month).then(draw).catch(function (e) { wrap.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
+  }
+  function draw(d) {
+    var a = d.agent; var p = d.pointage; var vh = a.type === 'vehicule'; var out = [];
+    var back = h('a', { href: '#', class: 'btnlike', onclick: function (ev) { ev.preventDefault(); go(fi.retour && fi.retour !== '/fiche' ? fi.retour : '/groupe'); } }, '← ' + tr('Retour'));
+    var info = [[tr('Fonction'), a.fonction], [tr('Affectation'), a.affectation], [tr('Contrat'), a.contrat], [tr('Rotation'), a.rotation], [tr('Date d’entrée'), a.date_entree ? frDate(a.date_entree) : ''], [tr('Contrat de l’agent'), (a.contrat_debut ? frDate(a.contrat_debut) : '') + (a.contrat_fin ? ' → ' + frDate(a.contrat_fin) : '')], [tr('Responsable d’équipe'), a.chef], [tr('E-mail'), a.email]].filter(function (x) { return x[1] && String(x[1]).trim() !== '' && String(x[1]).trim() !== '→'; });
+    var dossier = d.dossier && d.dossier.autorise ? d.dossier.etat : null;
+    var voyant = dossier ? (dossier.complet ? h('span', { class: 'badge', style: 'background:var(--pos,#2e9e4f);color:#fff' }, '✓ ' + tr('Dossier complet')) : h('span', { class: 'badge', style: 'background:#b45309;color:#fff' }, tr('Dossier incomplet'))) : null;
+    out.push(h('section', { class: 'card' }, h('div', { class: 'toolbar' }, back), h('h2', null, a.nom, ' ', vh ? h('span', { class: 'badge' }, 'VH') : null, ' ', voyant, a.actif !== '1' ? h('span', { class: 'badge' }, tr('Désactivé')) : null),
+      h('div', { class: 'stats' }, info.map(function (x) { return h('div', { class: 'card tb-kpi' }, h('small', { class: 'muted' }, x[0]), h('b', { style: 'font-size:1rem' }, String(x[1]))); }))));
+    // pointage du mois
+    var fm = feriesMap(p.feries); var m = p.mois; var c = p.cumul;
+    var heads = []; var cells = [];
+    for (var i = 0; i < p.nd; i += 1) {
+      var date = p.month + '-' + (i + 1 < 10 ? '0' : '') + (i + 1); var wd = new Date(date + 'T00:00:00Z').getUTCDay(); var dd = p.days[i] || {};
+      var st = dd.statut || dd.prevu; var prevu = !dd.statut && dd.prevu;
+      heads.push(h('th', { class: 'dn' + (wd === 5 ? ' fri' : '') + ferClass(fm[date]) + (date === p.today ? ' today' : ''), title: frDate(date) }, String(i + 1)));
+      cells.push(h('td', { class: 'd' + (st ? ' st-' + st : '') + (prevu ? ' prevu' : '') + ferClass(fm[date]) + (date === p.today ? ' today' : ''), title: st ? st + ' · ' + frDate(date) + (prevu ? ' (' + tr('prévu') + ')' : '') : '' }));
+    }
+    out.push(h('section', { class: 'card' }, h('h3', null, tr('Pointage')), h('div', { class: 'toolbar' }, monthNav(p.month, function (mo) { fi.month = mo; load(); })),
+      h('div', { class: 'gridwrap' }, h('table', { class: 'grid tl', style: '--cw:22px' }, h('thead', null, h('tr', null, heads)), h('tbody', null, h('tr', null, cells)))),
+      h('p', null, h('b', null, p.label), ' : T ', h('b', null, m.T), ' · CR ', h('b', null, m.R), ' · ABS ', h('b', null, m.ABS), '   |   ', tr('Cumul'), ' : T ', h('b', null, c.T), ' · CR ', h('b', null, c.R), ' · ABS ', h('b', null, c.ABS), ' · ', tr('Solde'), ' ', h('b', null, (c.reliquat > 0 ? '+' : '') + c.reliquat)),
+      h('p', null, h('a', { href: '#/groupe', onclick: navClick(S.user.role === 'chef' || S.user.role === 'client' || S.user.role === 'admin' ? '/groupe' : '/') }, tr('Ouvrir le pointage complet') + ' →'))));
+    // dossier administratif (même écran que « Dossiers agents », pour cet agent)
+    if (d.dossier && d.dossier.autorise) out.push(DossierPage({ agent: a.id, embedded: true }));
+    else if (d.dossier && !d.dossier.autorise) out.push(h('section', { class: 'card' }, h('h3', null, tr('Dossier administratif')), h('p', { class: 'muted' }, tr('Vous n’avez pas accès au dossier de cet agent.'))));
+    if (d.demandes) out.push(h('section', { class: 'card' }, h('h3', null, tr('Demandes')), d.demandes.length ? h('ul', { class: 'docs' }, d.demandes.map(function (x) { return h('li', null, h('div', null, h('b', null, x.type_label), x.objet ? ' — ' + x.objet : '', h('small', null, frDate((x.date_creation || '').slice(0, 10)) + ' · ' + tr(STATUT_LIB_FICHE[x.statut] || x.statut)))); })) : h('p', { class: 'muted' }, tr('Aucune demande.')), h('p', null, h('a', { href: '#/demandes', onclick: navClick('/demandes') }, tr('Ouvrir les demandes') + ' →'))));
+    if (d.documents) out.push(h('section', { class: 'card' }, h('h3', null, tr('Documents Sijil') + ' (' + d.documents.nb + ')'), d.documents.derniers.length ? h('ul', { class: 'docs' }, d.documents.derniers.map(function (x) { return h('li', null, h('div', null, h('b', null, x.nom), h('small', null, (DOC_TYPES[x.type] ? tr(DOC_TYPES[x.type]) + ' · ' : '') + frDate((x.date || '').slice(0, 10))))); })) : h('p', { class: 'muted' }, tr('Aucun document.')), h('p', null, h('a', { href: '#/documents', onclick: navClick('/documents') }, tr('Ouvrir les documents') + ' →'))));
+    if (d.fiche_rh) {
+      var rh = d.fiche_rh; var RHL = [['nom_ar', 'Nom en arabe'], ['prenom_ar', 'Prénom en arabe'], ['telephone', 'Téléphone'], ['date_naissance', 'Date de naissance'], ['lieu_naissance', 'Lieu de naissance'], ['pere', 'Père'], ['mere', 'Mère'], ['adresse', 'Adresse'], ['nin', 'N° carte d’identité / NIN'], ['nss', 'N° de sécurité sociale'], ['ccp', 'CCP / RIB'], ['situation', 'Situation familiale']].filter(function (x) { return rh[x[0]]; });
+      out.push(h('section', { class: 'card' }, h('h3', null, tr('Fiche RH') + ' (' + tr('confidentielle') + ')'), RHL.length ? h('div', { class: 'stats' }, RHL.map(function (x) { return h('div', { class: 'card tb-kpi' }, h('small', { class: 'muted' }, tr(x[1])), h('b', { style: 'font-size:1rem' }, x[0] === 'date_naissance' ? frDate(rh[x[0]]) : rh[x[0]])); })) : h('p', { class: 'muted' }, tr('Fiche RH non renseignée.'))));
+    }
+    wrap.replaceChildren.apply(wrap, out);
+  }
+  load();
+  return wrap;
+}
+var STATUT_LIB_FICHE = { en_attente: 'En attente', acceptee: 'Acceptée', refusee: 'Refusée', envoyee: 'Chez la direction', traitee: 'Traitée' };
+
 // ---------- dossier administratif de l'agent (pièces scannées) ----------
-function DossierPage() {
-  var role = S.user.role; var self = role === 'agent';
+function DossierPage(opts) {
+  opts = opts || {}; var role = S.user.role; var self = role === 'agent'; var emb = !!opts.agent; // intégré à la fiche d'un agent : pas de vue d'ensemble ni de journal
   var wrap = h('div', { style: 'display:grid;gap:16px' });
-  var box = msgBox(); var over = h('section', { class: 'card', hidden: self }); var detail = h('section', { class: 'card' }, loading()); var jour = h('section', { class: 'card', hidden: true });
-  var cats = {}; var current = self ? S.user.id : '';
+  var box = msgBox(); var over = h('section', { class: 'card', hidden: self || emb }); var detail = h('section', { class: 'card' }, loading()); var jour = h('section', { class: 'card', hidden: true });
+  var cats = {}; var current = self ? S.user.id : (opts.agent || '');
   function fmtDate(iso) { return iso ? iso.split('-').reverse().join('/') : ''; }
   function catLib(id) { return (cats[id] && cats[id].libelle) || id; }
   function loadOverview() {
-    if (self) return Promise.resolve();
+    if (self || emb) return Promise.resolve();
     return call('dossierResume').then(function (r) {
       r.categories.forEach(function (c) { cats[c.id] = c; });
       var inc = h('input', { type: 'checkbox' }); var vf = h('input', { type: 'checkbox' });
@@ -1220,7 +1266,7 @@ function DossierPage() {
           var go = h('button', { type: 'button', class: a.id === current ? 'primary' : '' }, 'Ouvrir'); go.onclick = function () { current = a.id; draw(); loadDetail(); detail.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
           var verif = a.a_verifier ? h('small', { style: 'display:block;color:#1d5fa0' }, a.a_verifier + ' ' + tr('pièce(s) à valider')) : null;
           var etat = a.complet ? h('b', { style: 'color:var(--pos,#2e9e4f)' }, '✓ Complet') : h('b', { style: 'color:#b45309' }, (a.manque.length ? a.manque.length + ' pièce(s) manquante(s)' : '') + (a.manque.length && a.expirees ? ' · ' : '') + (a.expirees ? a.expirees + ' expirée(s)' : ''));
-          return h('tr', null, h('td', null, a.nom, h('small', { class: 'muted', style: 'display:block' }, a.fonction || '')), h('td', null, String(a.nb)), h('td', null, etat, a.bientot ? h('small', { style: 'display:block;color:#b45309' }, a.bientot + ' à renouveler bientôt') : null, verif), h('td', null, go));
+          return h('tr', null, h('td', null, nomLien(a), h('small', { class: 'muted', style: 'display:block' }, a.fonction || '')), h('td', null, String(a.nb)), h('td', null, etat, a.bientot ? h('small', { style: 'display:block;color:#b45309' }, a.bientot + ' à renouveler bientôt') : null, verif), h('td', null, go));
         }) : [h('tr', null, h('td', { colspan: 4, class: 'muted' }, 'Aucun agent.'))]);
       }
       inc.onchange = draw; vf.onchange = draw; draw();
@@ -1277,7 +1323,7 @@ function DossierPage() {
     }).catch(function (e) { detail.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
   }
   function loadJournal() {
-    if (role !== 'admin') return;
+    if (role !== 'admin' || emb) return;
     call('dossierJournal').then(function (j) {
       jour.hidden = false;
       var VERBE = { ajout: 'Ajout', depot: 'Dépôt par l’agent', validation: 'Validation', refus: 'Refus', modification: 'Modification', suppression: 'Suppression', consultation: 'Consultation' };
@@ -1687,7 +1733,7 @@ function AgentsPage() {
       var sa = (vh || a.actif !== '1' || !a.email) ? null : h('button', { title: "Envoyer par e-mail le lien, l'identifiant et un nouveau mot de passe provisoire" }, 'Envoyer l\'accès');
       if (sa) sa.onclick = function () { if (window.confirm('Envoyer à ' + a.nom + ' (' + a.email + ') un e-mail avec ses accès ? Un nouveau mot de passe provisoire sera généré : l\'ancien ne fonctionnera plus.')) { sa.disabled = true; call('agentEnvoyerAcces', a.id).then(function (x) { alert('Accès envoyés à ' + x.to); }).catch(function (e) { alert(e.message); }).then(function () { sa.disabled = false; }); } };
       var chefNom = (agents.filter(function (c) { return c.id === a.chef_id; })[0] || {}).nom || '';
-      return h('tr', { class: (a.actif !== '1' ? 'off ' : '') + (picked[a.id] ? 'picked' : '') }, h('td', null, pick), h('td', null, h('b', null, a.nom, vh ? h('span', { class: 'badge' }, 'VH') : null), h('small', null, vh ? 'Véhicule' : a.email)),
+      return h('tr', { class: (a.actif !== '1' ? 'off ' : '') + (picked[a.id] ? 'picked' : '') }, h('td', null, pick), h('td', null, h('b', null, nomLien(a), vh ? h('span', { class: 'badge' }, 'VH') : null), h('small', null, vh ? 'Véhicule' : a.email)),
         h('td', null, vh ? '—' : { agent: 'Agent', chef: 'Responsable d’équipe', admin: 'Admin', client: 'Client (lecture)' }[a.role] + (a.role === 'chef' ? [a.acces_rh === '1' ? tr('documents RH') : '', a.acces_exports === '1' ? tr('attachement et facture') : '', a.acces_setup === '1' ? tr('réglages') : ''].filter(Boolean).map(function (x) { return ' · ' + x; }).join('') : '')), h('td', null, a.fonction), h('td', null, a.affectation), h('td', null, vh ? '' : a.rotation || 'défaut'), h('td', null, a.contrat), h('td', null, chefNom), h('td', { class: 'actions' }, ed, rp, sa, tg));
     });
     var actifs = agents.filter(function (a) { return a.actif === '1'; });

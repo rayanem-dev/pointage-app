@@ -1625,6 +1625,11 @@
   "لا يوجد طلب للإرسال"
  ],
  [
+  "Aucune demande.",
+  "No requests.",
+  "لا توجد طلبات."
+ ],
+ [
   "Aucune fonction au contrat : rien à valider (Setup → Contrats).",
   "No function in the contract: nothing to validate (Setup → Contracts).",
   "لا توجد وظيفة في العقد: لا شيء للاعتماد (الإعداد ← العقود)."
@@ -1763,6 +1768,11 @@
   "Brouillon calculé sur les jours pointés : seul l’administrateur valide l’attachement.",
   "Draft calculated from recorded days: only the administrator validates the statement.",
   "مسودة محسوبة على الأيام المسجلة: المسؤول وحده يعتمد المحضر."
+ ],
+ [
+  "CCP / RIB",
+  "CCP / bank details",
+  "الحساب البريدي / البنكي"
  ],
  [
   "CR ce mois",
@@ -2405,6 +2415,11 @@
   "عقد ساري"
  ],
  [
+  "Contrat de l’agent",
+  "Agent’s contract",
+  "عقد العون"
+ ],
+ [
   "Contrat en double : ",
   "Duplicate contract: ",
   "عقد مكرّر: "
@@ -2593,6 +2608,11 @@
   "Créer l’entreprise de démonstration",
   "Create the demonstration company",
   "إنشاء شركة التجربة"
+ ],
+ [
+  "Cumul",
+  "Cumulative",
+  "المجموع التراكمي"
  ],
  [
   "Cumul T − CR depuis le début",
@@ -3005,6 +3025,11 @@
   "الوثائق (PDF)"
  ],
  [
+  "Documents Sijil",
+  "Sijil documents",
+  "وثائق Sijil"
+ ],
+ [
   "Documents classés chez cet agent (★ = type correspondant). Pour en ajouter un, déposez-le d’abord dans l’onglet Documents.",
   "Documents filed for this agent (★ = matching type). To add one, upload it first in the Documents tab.",
   "المستندات المحفوظة لدى هذا العون (★ = النوع المطابق). لإضافة مستند، أودعه أولًا في تبويب المستندات."
@@ -3043,6 +3068,16 @@
   "Dossier administratif",
   "Administrative file",
   "الملف الإداري"
+ ],
+ [
+  "Dossier complet",
+  "File complete",
+  "الملف مكتمل"
+ ],
+ [
+  "Dossier incomplet",
+  "File incomplete",
+  "الملف غير مكتمل"
  ],
  [
   "Dossier incomplet : ",
@@ -3933,6 +3968,11 @@
   "Fiche RH enregistrée",
   "HR sheet saved",
   "حُفظت بطاقة الموارد البشرية"
+ ],
+ [
+  "Fiche RH non renseignée.",
+  "HR file not filled in.",
+  "بطاقة الموارد البشرية غير مملوءة."
  ],
  [
   "Fiche d'émoluments",
@@ -5315,6 +5355,11 @@
   "اسم نوع الطلب: 3 أحرف على الأقل"
  ],
  [
+  "Nom en arabe",
+  "Name in Arabic",
+  "الاسم بالعربية"
+ ],
+ [
   "Nom et prénom",
   "Full name",
   "الاسم واللقب"
@@ -5643,6 +5688,26 @@
   "Ouvrir l'espace de cet abonné avec tous les droits de son administrateur (sans mot de passe)",
   "Open this subscriber's space with all its administrator's rights (no password)",
   "فتح مساحة هذا المشترك بكل صلاحيات مسؤولها (دون كلمة مرور)"
+ ],
+ [
+  "Ouvrir la fiche",
+  "Open the file",
+  "فتح الملف"
+ ],
+ [
+  "Ouvrir le pointage complet",
+  "Open the full attendance",
+  "فتح الحضور كاملًا"
+ ],
+ [
+  "Ouvrir les demandes",
+  "Open the requests",
+  "فتح الطلبات"
+ ],
+ [
+  "Ouvrir les documents",
+  "Open the documents",
+  "فتح الوثائق"
  ],
  [
   "Ouvrir un dossier (renommage sur place)",
@@ -5993,6 +6058,11 @@
   "Prénom (arabe)",
   "First name (Arabic)",
   "الاسم (بالعربية)"
+ ],
+ [
+  "Prénom en arabe",
+  "First name in Arabic",
+  "اللقب بالعربية"
  ],
  [
   "Préparer l'attachement de ",
@@ -6438,6 +6508,11 @@
   "Retirer les documents cochés",
   "Remove the ticked documents",
   "إزالة المستندات المحدّدة"
+ ],
+ [
+  "Retour",
+  "Back",
+  "رجوع"
  ],
  [
   "Retour à la connexion",
@@ -7640,6 +7715,11 @@
   "لا يمكنك تعديل هذا العون"
  ],
  [
+  "Vous n’avez pas accès au dossier de cet agent.",
+  "You do not have access to this agent’s file.",
+  "ليس لديك صلاحية الاطلاع على ملف هذا العون."
+ ],
+ [
   "Vous vérifiez et corrigez la liste, puis vous l'envoyez : rien n'arrive chez les agents avant votre accord, et chacun reçoit un seul e-mail.",
   "You check and correct the list, then send it: nothing reaches the agents before your approval, and each gets a single e-mail.",
   "تراجع القائمة وتصحّحها ثم ترسلها: لا يصل شيء إلى الأعوان قبل موافقتك، ويتلقى كل منهم بريدًا واحدًا."
@@ -7783,6 +7863,11 @@
   "code, ex. HORIZON",
   "code, e.g. HORIZON",
   "الرمز، مثال: HORIZON"
+ ],
+ [
+  "confidentielle",
+  "confidential",
+  "سرّية"
  ],
  [
   "consultation seule : vous pouvez tout voir et exporter, rien modifier.",
@@ -8098,6 +8183,11 @@
   "postes",
   "positions",
   "مناصب"
+ ],
+ [
+  "prévu",
+  "planned",
+  "متوقّع"
  ],
  [
   "prévus",

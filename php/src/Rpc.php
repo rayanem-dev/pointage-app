@@ -210,6 +210,7 @@ final class Rpc {
             'clientTest' => ['roles' => $A, 'fn' => fn($u, $a) => Tenants::test($u, $a[0] ?? '')],
             'agentsImportAnalyser' => ['roles' => $A, 'fn' => fn($u, $a) => AgentsImport::analyser($u, $a[0] ?? [])],
             'agentsImportAppliquer' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => AgentsImport::appliquer($u, $a[0] ?? [])],
+            'agentFiche' => ['roles' => $V, 'fn' => fn($u, $a) => AgentFiche::get($u, $a[0] ?? '', $a[1] ?? null)],
             // Dossier administratif (pièces scannées) : l'agent, le prestataire, le responsable autorisé (acces_rh) et le client lisent ; écriture : administrateur ou responsable autorisé.
             'dossierList' => ['roles' => ['agent', 'chef', 'admin', 'client'], 'fn' => fn($u, $a) => DossierAdmin::lister($u, $a[0] ?? null)],
             'dossierResume' => ['roles' => ['chef', 'admin', 'client'], 'fn' => fn($u) => DossierAdmin::resume($u)],
