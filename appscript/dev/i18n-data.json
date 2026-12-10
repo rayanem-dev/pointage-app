@@ -1355,6 +1355,16 @@
   "شهادة الضمان الاجتماعي (CNAS)"
  ],
  [
+  "Attestation d'affiliation CNAS (n° de sécurité sociale)",
+  "CNAS affiliation certificate (social security no.)",
+  "شهادة الانتساب للضمان الاجتماعي (رقم الضمان الاجتماعي)"
+ ],
+ [
+  "Attestation d'inscription à l'ANEM (carte de demandeur d'emploi)",
+  "ANEM registration certificate (job seeker card)",
+  "شهادة التسجيل في الوكالة الوطنية للتشغيل (بطاقة طالب عمل)"
+ ],
+ [
   "Attestation d'émoluments",
   "Earnings certificate",
   "شهادة الأجر"
@@ -1373,6 +1383,11 @@
   "Attestation de travail (AT)",
   "Work certificate (AT)",
   "شهادة عمل (AT)"
+ ],
+ [
+  "Attestations ou certificats de travail (expérience)",
+  "Work certificates (experience)",
+  "شهادات عمل (الخبرة)"
  ],
  [
   "Au",
@@ -1838,6 +1853,11 @@
   "Certificat médical / aptitude",
   "Medical / fitness certificate",
   "شهادة طبية / الكفاءة البدنية"
+ ],
+ [
+  "Certificat médical d'aptitude",
+  "Medical fitness certificate",
+  "شهادة طبية للكفاءة البدنية"
  ],
  [
   "Cet agent n'a pas d'adresse e-mail",
@@ -2465,6 +2485,16 @@
   "تحويل الصور إلى PDF"
  ],
  [
+  "Copie certifiée conforme du diplôme",
+  "Certified true copy of the diploma",
+  "نسخة مطابقة للأصل من الشهادة"
+ ],
+ [
+  "Copie de la carte d'identité nationale",
+  "Copy of the national ID card",
+  "نسخة من بطاقة التعريف الوطنية"
+ ],
+ [
   "Copie du contrat",
   "Copy of the contract",
   "نسخة من العقد"
@@ -2573,6 +2603,11 @@
   "Cumulée",
   "Cumulative",
   "التراكمي"
+ ],
+ [
+  "Curriculum vitae détaillé et signé",
+  "Detailed, signed curriculum vitae",
+  "سيرة ذاتية مفصّلة وموقّعة"
  ],
  [
   "Cycle en cours",
@@ -2713,6 +2748,11 @@
   "Demande créée pour ",
   "Request created for ",
   "تم إنشاء طلب لـ "
+ ],
+ [
+  "Demande d'emploi manuscrite",
+  "Handwritten job application",
+  "طلب عمل مكتوب بخط اليد"
  ],
  [
   "Demande envoyée ",
@@ -3795,6 +3835,11 @@
   "التصدير لمسؤول الفريق"
  ],
  [
+  "Extrait d'acte de naissance",
+  "Birth certificate extract",
+  "مستخرج من عقد الميلاد"
+ ],
+ [
   "Extrait de casier judiciaire",
   "Criminal record extract",
   "مستخرج من صحيفة السوابق العدلية"
@@ -3803,6 +3848,11 @@
   "Extrait de naissance",
   "Birth certificate extract",
   "مستخرج من عقد الميلاد"
+ ],
+ [
+  "Extrait du casier judiciaire (bulletin n° 3, moins de 3 mois)",
+  "Criminal record extract (bulletin no. 3, under 3 months old)",
+  "مستخرج من صحيفة السوابق العدلية (القسيمة رقم 3، أقل من 3 أشهر)"
  ],
  [
   "Facture",
@@ -3873,6 +3923,11 @@
   "Fiche de pointage, attachement et documents",
   "Attendance sheet, statement and documents",
   "ورقة الحضور وكشف الإنجاز والوثائق"
+ ],
+ [
+  "Fiche familiale d'état civil (agents mariés)",
+  "Family civil-status record (married agents)",
+  "بطاقة الحالة المدنية العائلية (للأعوان المتزوجين)"
  ],
  [
   "Fiches RH à compléter",
@@ -5615,6 +5670,11 @@
   "رخصة السياقة"
  ],
  [
+  "Permis de conduire (conducteurs)",
+  "Driving licence (drivers)",
+  "رخصة السياقة (للسائقين)"
+ ],
+ [
   "Personne",
   "Person",
   "شخص"
@@ -6038,6 +6098,11 @@
   "Refusées",
   "Refused",
   "المرفوضة"
+ ],
+ [
+  "Relevé d'identité bancaire ou postal (RIB / CCP)",
+  "Bank or postal account details (RIB / CCP)",
+  "كشف الهوية البنكية أو البريدية (RIB / CCP)"
  ],
  [
   "Reliquat",
@@ -6723,6 +6788,11 @@
   "Situation familiale (livret, état civil)",
   "Family status (family record, civil status)",
   "الوضعية العائلية (دفتر عائلي، الحالة المدنية)"
+ ],
+ [
+  "Situation vis-à-vis du service national",
+  "National service status",
+  "الوضعية تجاه الخدمة الوطنية"
  ],
  [
   "Société",

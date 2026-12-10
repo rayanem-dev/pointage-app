@@ -2,6 +2,10 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.61.0 — 2026-12-10 — Dossier administratif : liste officielle des pièces
+
+- Le dossier administratif de l'agent reprend la liste réelle des pièces à fournir : demande d'emploi manuscrite, CV signé, diplôme certifié conforme, attestations de travail, carte d'identité, extrait de naissance, fiche familiale (agents mariés), certificat de résidence, casier judiciaire (moins de 3 mois), service national, ANEM, attestation CNAS, RIB / CCP, certificat médical et photo. Une seule pièce par type suffit.
+
 ## 3.60.1 — 2026-12-10 — Vocabulaire : prestataire et employeur
 
 - L'onglet « Prestataire / employeur (mon entreprise) » et le texte du dossier administratif rappellent que le prestataire est aussi l'employeur des agents ; le mot « prestataire » reste utilisé pour le contrat, l'attachement et la facture.

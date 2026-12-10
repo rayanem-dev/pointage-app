@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.61.0",
+   "date": "2026-12-10",
+   "fr": [
+    "Le dossier administratif de l'agent reprend la liste officielle des pièces à fournir."
+   ],
+   "en": [
+    "The agent's administrative file now follows the official list of papers to provide."
+   ],
+   "ar": [
+    "يعتمد الملف الإداري للعون الآن القائمة الرسمية للوثائق المطلوبة."
+   ]
+  },
+  {
    "version": "3.60.1",
    "date": "2026-12-10",
    "fr": [
@@ -186,19 +199,6 @@
    ],
    "ar": [
     "وثائق الموارد البشرية: حقول النموذج تتبع ترتيب الوثيقة."
-   ]
-  },
-  {
-   "version": "3.52.2",
-   "date": "2026-11-19",
-   "fr": [
-    "Titre de congé : la date de reprise, le dernier jour et le nombre de jours se calculent entre eux."
-   ],
-   "en": [
-    "Leave voucher: the return date, the last day and the number of days are calculated from each other."
-   ],
-   "ar": [
-    "سند العطلة: يُحسب تاريخ الاستئناف وآخر يوم وعدد الأيام بعضها من بعض."
    ]
   }
  ]

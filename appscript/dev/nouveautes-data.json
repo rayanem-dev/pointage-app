@@ -1,4 +1,15 @@
 {
+ "3.61.0": {
+  "fr": [
+   "Le dossier administratif de l'agent reprend la liste officielle des pièces à fournir."
+  ],
+  "en": [
+   "The agent's administrative file now follows the official list of papers to provide."
+  ],
+  "ar": [
+   "يعتمد الملف الإداري للعون الآن القائمة الرسمية للوثائق المطلوبة."
+  ]
+ },
  "3.60.1": {
   "fr": [
    "Précision de vocabulaire : le prestataire est aussi l'employeur des agents."
