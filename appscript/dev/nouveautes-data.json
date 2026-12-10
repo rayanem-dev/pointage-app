@@ -1,4 +1,15 @@
 {
+ "3.60.1": {
+  "fr": [
+   "Précision de vocabulaire : le prestataire est aussi l'employeur des agents."
+  ],
+  "en": [
+   "Wording clarified: the provider is also the employer of the agents."
+  ],
+  "ar": [
+   "توضيح في المصطلحات: المقاول هو أيضًا رب عمل الأعوان."
+  ]
+ },
  "3.60.0": {
   "fr": [
    "Les réglages sont mieux rangés : sauvegardes et maintenance regroupées, export et import du pointage Excel dans la page Exports."

@@ -4550,6 +4550,11 @@
   "المؤدّي هو الشركة التي تستخدم التطبيق: يظهر اسمه في الترويسة والوثائق والرسائل. تُملأ الحقول الفارغة تلقائيًا عند قراءة جدول الأسعار."
  ],
  [
+  "Le prestataire, qui est aussi l’employeur de ses agents, est la société qui utilise l'application : son nom apparaît dans l'en-tête, les documents et les e-mails. Les champs vides sont remplis automatiquement à la lecture du bordereau.",
+  "The provider, who is also the employer of its agents, is the company using the application: its name appears in the header, documents and e-mails. Empty fields are filled in automatically when the price schedule is read.",
+  "المؤدّي هو الشركة التي تستخدم التطبيق: يظهر اسمه في الترويسة والوثائق والرسائل. تُملأ الحقول الفارغة تلقائيًا عند قراءة جدول الأسعار."
+ ],
+ [
   "Le responsable d’équipe a un nouvel onglet « Exports » : il extrait en Excel ou PDF la fiche de pointage, l'attachement et la facture déjà établie. Il consulte seulement ; la validation reste à l'administrateur.",
   "The team manager has a new \"Exports\" tab: extract the attendance sheet, the statement and the issued invoice as Excel or PDF. Read-only; validation stays with the administrator.",
   "لمسؤول الفريق علامة جديدة «التصدير»: يستخرج ورقة الحضور والمحضر والفاتورة الصادرة بصيغة Excel أو PDF. للاطلاع فقط؛ الاعتماد يبقى للمسؤول."
@@ -5675,6 +5680,11 @@
   "الوثائق الممسوحة ضوئيًا لكل عون (الهوية، الشهادات، الحساب البنكي…)، منفصلة عن الوثائق التي ينتجها سجلّ. ملف سرّي: يراه العون المعني والمقاول والزبون والمسؤولون المخوّلون."
  ],
  [
+  "Pièces scannées de chaque agent (identité, diplômes, RIB…), distinctes des documents produits par Sijil. Dossier confidentiel : visible par l’agent concerné, son employeur (le prestataire), le client et les responsables autorisés.",
+  "Scanned papers of each agent (ID, diplomas, bank details…), separate from the documents produced by Sijil. Confidential: visible to the agent concerned, its employer (the provider), the client and authorised managers.",
+  "الوثائق الممسوحة ضوئيًا لكل عون (الهوية، الشهادات، الحساب البنكي…)، منفصلة عن الوثائق التي ينتجها سجلّ. ملف سرّي: يراه العون المعني ورب عمله (المقاول) والزبون والمسؤولون المخوّلون."
+ ],
+ [
   "Plage de mois…",
   "Range of months…",
   "نطاق أشهر…"
@@ -5763,6 +5773,11 @@
   "Prestataire (mon entreprise)",
   "Provider (my company)",
   "المزوّد (شركتي)"
+ ],
+ [
+  "Prestataire / employeur (mon entreprise)",
+  "Provider / employer (my company)",
+  "المقاول / رب العمل (مؤسستي)"
  ],
  [
   "Privilèges du responsable d’équipe et plusieurs e-mails",
@@ -6128,6 +6143,11 @@
   "Renommer dans mon dossier",
   "Rename in my folder",
   "إعادة التسمية في مجلدي"
+ ],
+ [
+  "Renseigner le prestataire (employeur) et le client",
+  "Fill in the provider (employer) and the client",
+  "إدخال بيانات المقاول (رب العمل) والزبون"
  ],
  [
   "Renseigner le prestataire et le client",

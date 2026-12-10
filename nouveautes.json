@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.60.1",
+   "date": "2026-12-10",
+   "fr": [
+    "Précision de vocabulaire : le prestataire est aussi l'employeur des agents."
+   ],
+   "en": [
+    "Wording clarified: the provider is also the employer of the agents."
+   ],
+   "ar": [
+    "توضيح في المصطلحات: المقاول هو أيضًا رب عمل الأعوان."
+   ]
+  },
+  {
    "version": "3.60.0",
    "date": "2026-12-10",
    "fr": [
@@ -186,19 +199,6 @@
    ],
    "ar": [
     "سند العطلة: يُحسب تاريخ الاستئناف وآخر يوم وعدد الأيام بعضها من بعض."
-   ]
-  },
-  {
-   "version": "3.52.1",
-   "date": "2026-11-19",
-   "fr": [
-    "Le certificat de travail, l'attestation de travail et le titre de congé sont disponibles partout dans l'application."
-   ],
-   "en": [
-    "The employment certificate, employment attestation and leave voucher are available everywhere in the application."
-   ],
-   "ar": [
-    "شهادة العمل وإثبات العمل وسند العطلة متاحة في كل التطبيق."
    ]
   }
  ]

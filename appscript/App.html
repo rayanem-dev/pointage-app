@@ -606,7 +606,7 @@ function DashboardPage() {
       h('p', { class: 'muted' }, d.role === 'admin' ? 'Toute l’entreprise, aujourd’hui.' : d.role === 'client' ? 'Le personnel et le matériel mis à votre disposition, aujourd’hui.' : 'Votre équipe, aujourd’hui.')));
     // 0. mise en route (administrateur, tant que les 7 étapes ne sont pas toutes faites)
     if (d.mise_en_route && d.mise_en_route.faites < d.mise_en_route.total) {
-      var MER = { identite: ['Renseigner le prestataire et le client', 'Nom, adresse et en-têtes qui figureront sur les fiches de pointage, attachements et factures.'], contrat: ['Saisir le contrat et son bordereau des prix', 'Numéro, dates et fonctions avec leurs prix : le bordereau peut être importé depuis un fichier.'], personnel: ['Créer le personnel et le matériel', 'Un par un, ou en important la fiche RH de vos agents (Excel ou CSV).'], affectation: ['Affecter chaque agent à son contrat, sa fonction et sa rotation', 'C’est ce qui permet de prévoir ses jours de travail et de repos.'], responsables: ['Créer les responsables d’équipe', 'Ils pointent leur groupe ; vous leur accordez les accès (exports, documents RH).'], pointage: ['Faire le premier pointage', 'Pointer le personnel et le matériel d’une journée.'], attachement: ['Valider un premier attachement', 'Dès qu’un mois est pointé : attachement validé, puis facture.'] };
+      var MER = { identite: ['Renseigner le prestataire (employeur) et le client', 'Nom, adresse et en-têtes qui figureront sur les fiches de pointage, attachements et factures.'], contrat: ['Saisir le contrat et son bordereau des prix', 'Numéro, dates et fonctions avec leurs prix : le bordereau peut être importé depuis un fichier.'], personnel: ['Créer le personnel et le matériel', 'Un par un, ou en important la fiche RH de vos agents (Excel ou CSV).'], affectation: ['Affecter chaque agent à son contrat, sa fonction et sa rotation', 'C’est ce qui permet de prévoir ses jours de travail et de repos.'], responsables: ['Créer les responsables d’équipe', 'Ils pointent leur groupe ; vous leur accordez les accès (exports, documents RH).'], pointage: ['Faire le premier pointage', 'Pointer le personnel et le matériel d’une journée.'], attachement: ['Valider un premier attachement', 'Dès qu’un mois est pointé : attachement validé, puis facture.'] };
       var mer = d.mise_en_route; var prochaine = mer.etapes.filter(function (e) { return !e.fait; })[0];
       out.push(h('section', { class: 'card', id: 'mise-en-route' }, h('h3', null, tr('Mise en route') + ' — ' + mer.faites + ' / ' + mer.total),
         h('p', { class: 'muted' }, 'Suivez ces étapes dans l’ordre : elles se cochent toutes seules dès que les informations sont saisies.'),
@@ -1224,7 +1224,7 @@ function DossierPage() {
       }
       inc.onchange = draw; draw();
       var nbInc = r.agents.filter(function (a) { return !a.complet; }).length;
-      over.replaceChildren(h('h2', null, 'Dossiers administratifs du personnel'), h('p', { class: 'muted' }, 'Pièces scannées de chaque agent (identité, diplômes, RIB…), distinctes des documents produits par Sijil. Dossier confidentiel : visible par l’agent concerné, le prestataire, le client et les responsables autorisés.'),
+      over.replaceChildren(h('h2', null, 'Dossiers administratifs du personnel'), h('p', { class: 'muted' }, 'Pièces scannées de chaque agent (identité, diplômes, RIB…), distinctes des documents produits par Sijil. Dossier confidentiel : visible par l’agent concerné, son employeur (le prestataire), le client et les responsables autorisés.'),
         h('p', null, h('b', null, String(nbInc)), ' dossier(s) incomplet(s) sur ', String(r.agents.length), '.'),
         h('label', { style: 'display:flex;gap:6px;align-items:center;margin:8px 0' }, inc, 'Afficher seulement les dossiers incomplets'),
         h('div', { style: 'overflow:auto' }, h('table', null, h('thead', null, h('tr', null, h('th', null, 'Agent'), h('th', null, 'Pièces'), h('th', null, 'État'), h('th', null, ''))), tbody)));
@@ -2041,9 +2041,9 @@ function VitrinePage() {
   return wrap;
 }
 // ---------- Paramètres : un onglet par sujet ----------
-var SETUP_TABS = [['prestataire', 'Prestataire (mon entreprise)'], ['client', 'Client du contrat'], ['contrat', 'Contrat'], ['rotation', 'Rotation'], ['agents', 'Moyens humains et matériels'], ['demandes', 'Types de demande'], ['maintenance', 'Sauvegardes et maintenance'], ['connexions', 'Connexions']]; // dans l'ordre de la mise en route
+var SETUP_TABS = [['prestataire', 'Prestataire / employeur (mon entreprise)'], ['client', 'Client du contrat'], ['contrat', 'Contrat'], ['rotation', 'Rotation'], ['agents', 'Moyens humains et matériels'], ['demandes', 'Types de demande'], ['maintenance', 'Sauvegardes et maintenance'], ['connexions', 'Connexions']]; // dans l'ordre de la mise en route
 var SETUP_INTRO = {
-  prestataire: "Le prestataire est la société qui utilise l'application : son nom apparaît dans l'en-tête, les documents et les e-mails. Les champs vides sont remplis automatiquement à la lecture du bordereau.",
+  prestataire: "Le prestataire, qui est aussi l’employeur de ses agents, est la société qui utilise l'application : son nom apparaît dans l'en-tête, les documents et les e-mails. Les champs vides sont remplis automatiquement à la lecture du bordereau.",
   client: "L'autre partie du contrat : son nom, son en-tête et son adresse de facturation apparaissent sur la fiche de pointage, l'attachement et la facture. Le nom est pré-rempli à la lecture du bordereau.",
   rotation: "Dès le premier pointage T ou R, les jours suivants sont prévus automatiquement : T jusqu'au dernier jour du shift, puis R pendant la durée de repos, puis T… (les « ombres »). Un pointage réel n'est jamais remplacé : s'il diffère de la prévision, il devient le nouveau repère et les prévisions repartent de lui."
 };

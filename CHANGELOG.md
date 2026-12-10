@@ -2,6 +2,10 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.60.1 — 2026-12-10 — Vocabulaire : prestataire et employeur
+
+- L'onglet « Prestataire / employeur (mon entreprise) » et le texte du dossier administratif rappellent que le prestataire est aussi l'employeur des agents ; le mot « prestataire » reste utilisé pour le contrat, l'attachement et la facture.
+
 ## 3.59.0 — 2026-12-10 — Mise en route guidée
 
 - Tableau de bord de l'administrateur : une checklist « Mise en route » de 7 étapes (prestataire et client, contrat et bordereau, personnel et matériel, affectations, responsables d'équipe, premier pointage, premier attachement). Chaque étape se coche toute seule dès que les informations sont saisies, et un bouton ouvre directement le bon écran. Elle disparaît quand tout est fait.
