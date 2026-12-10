@@ -26,6 +26,7 @@ final class Rpc {
                 Tenants::use($a[0] ?? ''); $p = Params::get();
                 return $base + ['installed' => Setup::hasAdmin(), 'prestataire' => $p['prestataire_nom'], 'code' => Tenants::code()];
             }],
+            'entrepriseDetecter' => ['pub' => true, 'fn' => fn($u, $a) => Tenants::multi() ? Tenants::detecter($a[0] ?? '') : null],
             'charte' => ['pub' => true, 'fn' => function () { $c = $GLOBALS['SIJIL_GEN']['charte']; return ['editeur' => CFG()['EDITEUR'], 'copyright' => CFG()['COPYRIGHT'], 'maj' => $c['maj'], 'sections' => $c['sections']]; }],
             'changelog' => ['pub' => true, 'fn' => fn() => ['version' => CFG()['VERSION'], 'copyright' => CFG()['COPYRIGHT'], 'versions' => Changelog::view(false)]],
             'changelogMoi' => ['roles' => ['agent', 'chef', 'admin', 'client'], 'fn' => fn($u) => ['version' => CFG()['VERSION'], 'copyright' => CFG()['COPYRIGHT'], 'versions' => Changelog::view(($u['role'] === 'admin' || $u['role'] === 'chef') ? 'staff' : 'tous')]],

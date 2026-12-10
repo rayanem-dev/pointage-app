@@ -2,6 +2,11 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.65.0 — 2026-12-11 — Connexion : l'entreprise se détecte toute seule
+
+- Connexion et mot de passe oublié : en tapant le code ou le nom de l'entreprise (avec ou sans « SARL », accents et majuscules ignorés), le code est complété dès la troisième lettre si une seule entreprise correspond, et son nom s'affiche. Aucune liste d'entreprises n'est jamais montrée.
+- Téléphone : les formulaires (nouvel agent…) s'affichent un champ par ligne et ne dépassent plus de l'écran.
+
 ## 3.64.0 — 2026-12-11 — Supprimer un compte
 
 - Agents : l'administrateur peut supprimer définitivement un compte (agent, responsable ou client) une fois qu'il est désactivé. Son pointage, ses documents et son dossier sont effacés avec lui ; il faut taper SUPPRIMER pour confirmer. On ne peut pas supprimer son propre compte.

@@ -120,6 +120,9 @@ table { border-collapse: collapse; width: 100%; }
 .dz-icon { font-size: 2.6rem; line-height: 1; } .dz-btn { margin-top: 8px; padding: 11px 24px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .upload .reading { padding: 26px; text-align: center; font-size: 1.05rem; background: var(--info); border-radius: 10px; margin: 0; }
 button.big { padding: 12px 24px; font-size: 1.05rem; }
+/* petits écrans : une grille de page ne s'élargit jamais à la taille d'un tableau ; les tableaux défilent dans leur cadre */
+main div[style*="display:grid"] > * { min-width: 0; max-width: 100%; } .gridwrap { overflow-x: auto; max-width: 100%; }
+@media (max-width: 560px) { .row > label, .row > .grow2 { flex: 1 1 100%; } } /* formulaires : un champ par ligne sur téléphone */
 @media (max-width: 640px) { main { padding: 10px; } .who { width: 100%; justify-content: space-between; } .grid .sticky { min-width: 130px; } }
 @media print { .top, button { display: none; } }
 /* arabe : sens d'écriture de droite à gauche (la grille de pointage reste dans l'ordre des jours) */

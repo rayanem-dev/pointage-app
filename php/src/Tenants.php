@@ -20,6 +20,28 @@ final class Tenants {
     private static function sauver(array $rows): void { Store::withPrefixe('', fn() => Store::writeTable('Clients', array_values($rows))); self::oublier(); }
     private static function trouver(string $code): ?array { foreach (self::liste() as $c) if ($c['code'] === $code) return $c; return null; }
     public static function multi(): bool { return count(self::liste()) > 0; }
+    private static function simplifier(string $t): string {
+        $t = mb_strtolower(Format::stripAccents($t));
+        $t = preg_replace('/\b(sarl|sarlu|eurl|spa|sas|snc|scs|ste|societe|entreprise|ets|etablissements?|groupe)\b/u', ' ', $t);
+        return preg_replace('/[^a-z0-9]/', '', $t);
+    }
+    /** Détection du code d'après ce que l'utilisateur tape (code ou nom, « SARL » et accents ignorés) : au moins 3 caractères, et seulement si UNE seule entreprise correspond.
+     *  Aucune liste n'est jamais renvoyée ; 60 appels par minute et par adresse. */
+    public static function detecter($q): ?array {
+        $dir = rtrim((string)conf('data_dir', SIJIL_ROOT . '/data'), '/') . '/detect'; @mkdir($dir, 0750, true);
+        $f = $dir . '/' . md5((string)($_SERVER['REMOTE_ADDR'] ?? 'local')) . '-' . gmdate('YmdHi'); $n = (int)@file_get_contents($f) + 1; @file_put_contents($f, (string)$n);
+        foreach (glob($dir . '/*') ?: [] as $old) if (filemtime($old) < time() - 300) @unlink($old);
+        if ($n > 60) throw httpErr('Trop de recherches, réessayez dans une minute');
+        $qn = self::simplifier((string)$q); if (strlen($qn) < 3) return null;
+        $trouves = [];
+        foreach (self::liste() as $c) {
+            if (in_array($c['code'], ['ADMIN', 'DEMO'], true) || ($c['statut'] ?? '') === 'suspendu') continue;
+            if (strpos(self::simplifier($c['code']), $qn) === 0 || strpos(self::simplifier($c['nom']), $qn) === 0) $trouves[$c['code']] = $c;
+        }
+        foreach ($trouves as $c) if (self::simplifier($c['code']) === $qn) return ['code' => $c['code'], 'nom' => $c['nom']]; // code exact : prioritaire
+        if (count($trouves) !== 1) return null;
+        $c = reset($trouves); return ['code' => $c['code'], 'nom' => $c['nom']];
+    }
     /** Société de l'annuaire d'après son code, ou null. */
     public static function find($code): ?array { return self::trouver(self::norm($code)); }
     /** Exécute fn dans l'espace d'une société (ses tables, son code), puis revient à l'espace courant. */

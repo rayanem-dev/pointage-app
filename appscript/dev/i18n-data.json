@@ -3655,6 +3655,11 @@
   "الشركة"
  ],
  [
+  "Entreprise détectée",
+  "Company detected",
+  "تم التعرف على المؤسسة"
+ ],
+ [
   "Entreprise fictive : tout peut être essayé.",
   "Fictional company: everything can be tried.",
   "شركة وهمية: يمكن تجربة كل شيء."
@@ -7318,6 +7323,11 @@
   "Trop de messages : réessayez dans une heure",
   "Too many messages: try again in an hour",
   "رسائل كثيرة: أعد المحاولة بعد ساعة"
+ ],
+ [
+  "Trop de recherches, réessayez dans une minute",
+  "Too many searches, try again in a minute",
+  "عمليات بحث كثيرة، أعد المحاولة بعد دقيقة"
  ],
  [
   "Trop de remarques en peu de temps, réessayez plus tard",

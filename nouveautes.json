@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.65.0",
+   "date": "2026-12-11",
+   "fr": [
+    "À la connexion, l'entreprise se reconnaît dès la troisième lettre tapée ; les formulaires s'adaptent mieux au téléphone."
+   ],
+   "en": [
+    "At login the company is recognised from the third letter typed; forms adapt better to phones."
+   ],
+   "ar": [
+    "عند الدخول يتم التعرف على المؤسسة من الحرف الثالث؛ والنماذج تتكيف بشكل أفضل مع الهاتف."
+   ]
+  },
+  {
    "version": "3.64.0",
    "date": "2026-12-11",
    "fr": [
@@ -183,19 +196,6 @@
    "ar": [
     "مجاميع الشهر والمجاميع التراكمية في الجدول وفي ورقة الحضور بصيغة Excel وPDF، وإحصائيات الشهر في لوحة المتابعة.",
     "نوع جديد من الوظائف «عند الطلب» (مساح مثلًا)، يُفوتَر فقط عن الأيام المسجَّلة."
-   ]
-  },
-  {
-   "version": "3.53.2",
-   "date": "2026-11-21",
-   "fr": [
-    "Menu simplifié : tous les réglages sont regroupés sous « Paramètres »."
-   ],
-   "en": [
-    "Simpler menu: all settings are grouped under “Settings”."
-   ],
-   "ar": [
-    "قائمة أبسط: جميع الإعدادات مجمَّعة تحت «الإعدادات»."
    ]
   }
  ]

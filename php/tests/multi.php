@@ -22,6 +22,18 @@ verif(donnees(appel($te, 'me'), 'me')['owner'] === true, 'l\'administrateur de l
 $a = donnees(appel($te, 'clientCreate', [['code' => 'acme', 'nom' => 'ACME SARL', 'admin_email' => 'admin@acme.fr', 'admin_password' => 'acmepw123', 'fin_licence' => '']]), 'create ACME');
 $b = donnees(appel($te, 'clientCreate', [['code' => 'BETA', 'nom' => 'BETA SPA', 'admin_email' => 'admin@beta.fr', 'admin_password' => 'betapw123', 'statut' => 'essai']]), 'create BETA');
 verif($a && $a['client']['code'] === 'ACME' && strpos($a['message'], 'Code entreprise : ACME') !== false, 'société créée avec son code');
+// détection de l'entreprise pendant la saisie du code
+donnees(appel($te, 'clientCreate', [['code' => 'SETERSUD', 'nom' => 'SARL Setersud Services', 'admin_email' => 'admin@seter.fr', 'admin_password' => 'seterpw123']]), 'create SETERSUD');
+donnees(appel($te, 'clientCreate', [['code' => 'ACMEX', 'nom' => 'ACMEX Industrie', 'admin_email' => 'admin@acmex.fr', 'admin_password' => 'acmexpw123']]), 'create ACMEX');
+$det = fn($q) => donnees(appel(null, 'entrepriseDetecter', [$q]), 'détection ' . $q);
+verif(($det('sarl Setersud')['code'] ?? '') === 'SETERSUD', 'détection : « sarl Setersud » donne SETERSUD');
+verif(($det('Set')['code'] ?? '') === 'SETERSUD', 'détection : dès 3 lettres, entreprise unique');
+verif(($det('Seters')['nom'] ?? '') === 'SARL Setersud Services', 'détection : renvoie le nom');
+verif($det('Se') === null && $det('zzz') === null, 'détection : moins de 3 lettres ou inconnue = rien');
+verif($det('acm') === null, 'détection : deux entreprises possibles = aucune (pas de liste divulguée)');
+verif(($det('ACME')['code'] ?? '') === 'ACME', 'détection : code exact prioritaire');
+verif($det('admin') === null && $det('demo') === null, 'détection : codes réservés jamais proposés');
+foreach (['SETERSUD', 'ACMEX'] as $cc) appel($te, 'clientDelete', [$cc, $cc]); // retour à deux sociétés pour la suite
 verif(count($tables('c_acme_')) >= 15 && count($tables('c_beta_')) >= 15, 'chaque société a son jeu de tables');
 verif(refuse(appel($te, 'clientCreate', [['code' => 'ACME', 'nom' => 'X', 'admin_email' => 'x@x.fr']]), '/existe déjà/'), 'code en double refusé');
 verif(refuse(appel($te, 'clientCreate', [['code' => 'ADMIN', 'nom' => 'X', 'admin_email' => 'x@x.fr']]), '/Code : 2 à 20/'), 'code réservé refusé');

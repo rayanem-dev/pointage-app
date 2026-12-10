@@ -1,4 +1,15 @@
 {
+ "3.65.0": {
+  "fr": [
+   "À la connexion, l'entreprise se reconnaît dès la troisième lettre tapée ; les formulaires s'adaptent mieux au téléphone."
+  ],
+  "en": [
+   "At login the company is recognised from the third letter typed; forms adapt better to phones."
+  ],
+  "ar": [
+   "عند الدخول يتم التعرف على المؤسسة من الحرف الثالث؛ والنماذج تتكيف بشكل أفضل مع الهاتف."
+  ]
+ },
  "3.64.0": {
   "fr": [
    "L'administrateur peut maintenant supprimer définitivement un compte désactivé."
