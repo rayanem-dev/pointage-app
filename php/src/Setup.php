@@ -17,7 +17,15 @@ final class Setup {
             elseif (stripos($stmt, 'SET NAMES') === 0) Store::pdo()->exec($stmt);
         }
     }
-    public static function repairStructure(): array { self::createTables(); Store::reset(); Params::set([]); return self::status(); }
+    /** Ajoute aux tables de la société courante les colonnes prévues par la version actuelle et absentes de la base (données conservées). */
+    public static function ajouterColonnes(): void {
+        $pdo = Store::pdo();
+        foreach (CFG()['TABLES'] as $nom => $cols) {
+            try { $have = array_map('strtolower', $pdo->query('SHOW COLUMNS FROM ' . Store::t($nom))->fetchAll(PDO::FETCH_COLUMN)); } catch (Throwable $e) { continue; }
+            foreach ($cols as $c) if (!in_array(strtolower($c), $have, true)) $pdo->exec('ALTER TABLE ' . Store::t($nom) . ' ADD COLUMN `' . $c . '` TEXT NOT NULL');
+        }
+    }
+    public static function repairStructure(): array { self::createTables(); self::ajouterColonnes(); Store::reset(); Params::set([]); return self::status(); }
     public static function install($email, $password, $nom = ''): array {
         self::createTables(); Store::reset();
         $created = Agents::ensureAdmin($email, $password, $nom ?: 'Administrateur');

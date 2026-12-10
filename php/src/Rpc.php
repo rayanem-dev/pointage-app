@@ -213,10 +213,11 @@ final class Rpc {
             // Dossier administratif (pièces scannées) : l'agent, le prestataire, le responsable autorisé (acces_rh) et le client lisent ; écriture : administrateur ou responsable autorisé.
             'dossierList' => ['roles' => ['agent', 'chef', 'admin', 'client'], 'fn' => fn($u, $a) => DossierAdmin::lister($u, $a[0] ?? null)],
             'dossierResume' => ['roles' => ['chef', 'admin', 'client'], 'fn' => fn($u) => DossierAdmin::resume($u)],
-            'dossierAdd' => ['roles' => $S, 'write' => true, 'fn' => fn($u, $a) => DossierAdmin::ajouter($u, $a[0] ?? [])],
+            'dossierAdd' => ['roles' => $W, 'write' => true, 'fn' => fn($u, $a) => DossierAdmin::ajouter($u, $a[0] ?? [])],
             'dossierUpdate' => ['roles' => $S, 'write' => true, 'fn' => fn($u, $a) => DossierAdmin::modifier($u, $a[0] ?? '', $a[1] ?? [])],
+            'dossierDecider' => ['roles' => $S, 'write' => true, 'fn' => fn($u, $a) => DossierAdmin::decider($u, $a[0] ?? '', $a[1] ?? '', $a[2] ?? '')],
             'dossierDownload' => ['roles' => ['agent', 'chef', 'admin', 'client'], 'fn' => fn($u, $a) => DossierAdmin::telecharger($u, $a[0] ?? '')],
-            'dossierDelete' => ['roles' => $S, 'write' => true, 'fn' => fn($u, $a) => DossierAdmin::supprimer($u, $a[0] ?? '')],
+            'dossierDelete' => ['roles' => $W, 'write' => true, 'fn' => fn($u, $a) => DossierAdmin::supprimer($u, $a[0] ?? '')],
             'dossierJournal' => ['roles' => $A, 'fn' => fn($u) => DossierAdmin::journal($u)],
             'ficheRhGet' => ['roles' => $A, 'fn' => fn($u, $a) => AgentsImport::ficheGet($u, $a[0] ?? '')],
             'ficheRhSave' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => AgentsImport::ficheSave($u, $a[0] ?? '', $a[1] ?? [])],

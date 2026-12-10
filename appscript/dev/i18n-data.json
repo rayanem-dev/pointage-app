@@ -1110,6 +1110,11 @@
   "إظهار هذه المؤسسة في قائمة «يثقون بنا» في الصفحة الرئيسية (بموافقتها)"
  ],
  [
+  "Afficher seulement les dossiers avec des pièces à valider",
+  "Show only files with papers to validate",
+  "عرض الملفات التي بها وثائق للمصادقة فقط"
+ ],
+ [
   "Afficher seulement les dossiers incomplets",
   "Show incomplete files only",
   "عرض الملفات غير المكتملة فقط"
@@ -3045,6 +3050,11 @@
   "الملف غير مكتمل: "
  ],
  [
+  "Dossier plein : 60 pièces au maximum",
+  "File full: 60 papers maximum",
+  "الملف ممتلئ: 60 وثيقة كحد أقصى"
+ ],
+ [
   "Dossiers administratifs du personnel",
   "Staff administrative files",
   "الملفات الإدارية للمستخدمين"
@@ -3175,6 +3185,11 @@
   "أُلغي القرار: الطلب قيد الانتظار من جديد."
  ],
  [
+  "Décision invalide",
+  "Invalid decision",
+  "قرار غير صالح"
+ ],
+ [
   "Déconnexion",
   "Log out",
   "تسجيل الخروج"
@@ -3288,6 +3303,11 @@
   "Dépôt de documents en vrac",
   "Bulk document upload",
   "إيداع المستندات دفعة واحدة"
+ ],
+ [
+  "Dépôt par l’agent",
+  "Submitted by the agent",
+  "إيداع من العون"
  ],
  [
   "Désactiver",
@@ -3675,6 +3695,11 @@
   "إرسال طلبي"
  ],
  [
+  "Envoyer mes pièces",
+  "Send my papers",
+  "إرسال وثائقي"
+ ],
+ [
   "Envoyer par e-mail",
   "Send by e-mail",
   "إرسال بالبريد الإلكتروني"
@@ -3683,6 +3708,11 @@
   "Envoyer par e-mail le lien, l'identifiant et un nouveau mot de passe provisoire",
   "Send the link, login and a new temporary password by e-mail",
   "إرسال الرابط والمعرّف وكلمة مرور مؤقتة جديدة بالبريد الإلكتروني"
+ ],
+ [
+  "Envoyer pour validation",
+  "Send for validation",
+  "إرسال للمصادقة"
  ],
  [
   "Envoyer un commentaire",
@@ -4213,6 +4243,11 @@
   "Inclure les documents et les logos (fichier plus volumineux)",
   "Include documents and logos (larger file)",
   "تضمين الوثائق والشعارات (ملف أكبر)"
+ ],
+ [
+  "Indiquez le motif du refus",
+  "Give the reason for rejection",
+  "اذكر سبب الرفض"
  ],
  [
   "Indiquez le nom de votre société",
@@ -5185,9 +5220,19 @@
   "كلمة مرور مؤقتة"
  ],
  [
+  "Motif du refus",
+  "Reason for rejection",
+  "سبب الرفض"
+ ],
+ [
   "Motif du refus (facultatif) :",
   "Reason for refusal (optional):",
   "سبب الرفض (اختياري):"
+ ],
+ [
+  "Motif du refus (visible par l’agent)",
+  "Reason for rejection (visible to the agent)",
+  "سبب الرفض (يراه العون)"
  ],
  [
   "Moyen de transport",
@@ -5710,6 +5755,11 @@
   "صورة شمسية"
  ],
  [
+  "Photographiez ou scannez chaque pièce (une seule par type suffit). Votre employeur la vérifie avant de la compter dans votre dossier.",
+  "Photograph or scan each paper (one per type is enough). Your employer checks it before it counts in your file.",
+  "صوّر أو امسح كل وثيقة ضوئيًا (وثيقة واحدة لكل نوع تكفي). يتحقق رب العمل منها قبل احتسابها في ملفك."
+ ],
+ [
   "Pièce",
   "Paper",
   "الوثيقة"
@@ -5725,14 +5775,34 @@
   "الوثيقة غير موجودة"
  ],
  [
+  "Pièce refusée",
+  "Paper rejected",
+  "تم رفض الوثيقة"
+ ],
+ [
+  "Pièce validée",
+  "Paper validated",
+  "تمت المصادقة على الوثيقة"
+ ],
+ [
   "Pièce(s) ajoutée(s) au dossier",
   "Paper(s) added to the file",
   "تمت إضافة الوثيقة (الوثائق) إلى الملف"
  ],
  [
+  "Pièce(s) envoyée(s) : votre employeur doit les valider",
+  "Paper(s) sent: your employer must validate them",
+  "تم إرسال الوثيقة (الوثائق): على رب العمل المصادقة عليها"
+ ],
+ [
   "Pièces",
   "Papers",
   "الوثائق"
+ ],
+ [
+  "Pièces de dossier à valider",
+  "File papers to validate",
+  "وثائق ملفات للمصادقة"
  ],
  [
   "Pièces scannées de chaque agent (identité, diplômes, RIB…), distinctes des documents produits par Sijil. Dossier confidentiel : visible par l’agent concerné, le prestataire, le client et les responsables autorisés.",
@@ -6083,6 +6153,11 @@
   "Refaire la lecture automatique de ce document",
   "Redo the automatic reading of this document",
   "إعادة القراءة التلقائية لهذه الوثيقة"
+ ],
+ [
+  "Refus",
+  "Rejection",
+  "رفض"
  ],
  [
   "Refuser",
@@ -7400,6 +7475,16 @@
   "قيم رقمية غير صالحة لـ « "
  ],
  [
+  "Validation",
+  "Validation",
+  "مصادقة"
+ ],
+ [
+  "Valider",
+  "Validate",
+  "مصادقة"
+ ],
+ [
   "Valider l'attachement",
   "Validate the statement",
   "اعتماد الكشف"
@@ -7990,6 +8075,11 @@
   "وثيقة(وثائق) ناقصة"
  ],
  [
+  "pièce(s) à valider",
+  "paper(s) to validate",
+  "وثيقة(وثائق) للمصادقة"
+ ],
+ [
   "plusieurs à la fois : fiches de paie, titres de congé, contrats, attestations… (10 Mo maximum chacun)",
   "several at once: payslips, leave tickets, contracts, certificates… (10 MB maximum each)",
   "عدة ملفات دفعة واحدة: كشوف الراتب، سندات العطلة، العقود، الشهادات… (10 ميغابايت كحد أقصى لكل ملف)"
@@ -8178,6 +8268,11 @@
   "À traiter",
   "To handle",
   "للمعالجة"
+ ],
+ [
+  "À vérifier",
+  "To check",
+  "قيد التحقق"
  ],
  [
   "À vérifier avant envoi (",

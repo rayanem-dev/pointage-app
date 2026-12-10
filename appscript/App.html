@@ -639,7 +639,7 @@ function DashboardPage() {
       var dm = d.demandes;
       out.push(h('section', { class: 'card' }, h('h3', null, 'À traiter'), h('div', { class: 'stats' },
         kpiLien('/demandes', dm.en_cours, 'Demandes à traiter', dm.en_cours ? 'k-alerte' : 'k-ok'), kpiLien('/demandes', dm.direction, 'Demandes chez la direction', ''), kpiLien('/demandes', dm.a_cloturer, 'Demandes à clôturer', dm.a_cloturer ? 'k-alerte' : 'k-ok'),
-        kpiLien('/documents', d.depots, 'Documents à vérifier avant envoi', d.depots ? 'k-alerte' : 'k-ok'), kpiLien('/groupe', d.remarques, 'Remarques sans réponse', d.remarques ? 'k-alerte' : 'k-ok'))));
+        kpiLien('/documents', d.depots, 'Documents à vérifier avant envoi', d.depots ? 'k-alerte' : 'k-ok'), d.dossiers !== undefined ? kpiLien('/dossier', d.dossiers, 'Pièces de dossier à valider', d.dossiers ? 'k-alerte' : 'k-ok') : null, kpiLien('/groupe', d.remarques, 'Remarques sans réponse', d.remarques ? 'k-alerte' : 'k-ok'))));
     }
     // 3. tendance 14 jours : aires empilées lissées
     var max = Math.max.apply(null, d.tendance.map(function (t) { return t.T + t.R + t.ABS; }).concat([1]));
@@ -1212,21 +1212,23 @@ function DossierPage() {
     if (self) return Promise.resolve();
     return call('dossierResume').then(function (r) {
       r.categories.forEach(function (c) { cats[c.id] = c; });
-      var inc = h('input', { type: 'checkbox' });
+      var inc = h('input', { type: 'checkbox' }); var vf = h('input', { type: 'checkbox' });
       var tbody = h('tbody');
       function draw() {
-        var rows = r.agents.filter(function (a) { return !inc.checked || !a.complet; });
+        var rows = r.agents.filter(function (a) { return (!inc.checked || !a.complet) && (!vf.checked || a.a_verifier); });
         tbody.replaceChildren.apply(tbody, rows.length ? rows.map(function (a) {
           var go = h('button', { type: 'button', class: a.id === current ? 'primary' : '' }, 'Ouvrir'); go.onclick = function () { current = a.id; draw(); loadDetail(); detail.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+          var verif = a.a_verifier ? h('small', { style: 'display:block;color:#1d5fa0' }, a.a_verifier + ' ' + tr('pièce(s) à valider')) : null;
           var etat = a.complet ? h('b', { style: 'color:var(--pos,#2e9e4f)' }, '✓ Complet') : h('b', { style: 'color:#b45309' }, (a.manque.length ? a.manque.length + ' pièce(s) manquante(s)' : '') + (a.manque.length && a.expirees ? ' · ' : '') + (a.expirees ? a.expirees + ' expirée(s)' : ''));
-          return h('tr', null, h('td', null, a.nom, h('small', { class: 'muted', style: 'display:block' }, a.fonction || '')), h('td', null, String(a.nb)), h('td', null, etat, a.bientot ? h('small', { style: 'display:block;color:#b45309' }, a.bientot + ' à renouveler bientôt') : null), h('td', null, go));
+          return h('tr', null, h('td', null, a.nom, h('small', { class: 'muted', style: 'display:block' }, a.fonction || '')), h('td', null, String(a.nb)), h('td', null, etat, a.bientot ? h('small', { style: 'display:block;color:#b45309' }, a.bientot + ' à renouveler bientôt') : null, verif), h('td', null, go));
         }) : [h('tr', null, h('td', { colspan: 4, class: 'muted' }, 'Aucun agent.'))]);
       }
-      inc.onchange = draw; draw();
+      inc.onchange = draw; vf.onchange = draw; draw();
       var nbInc = r.agents.filter(function (a) { return !a.complet; }).length;
       over.replaceChildren(h('h2', null, 'Dossiers administratifs du personnel'), h('p', { class: 'muted' }, 'Pièces scannées de chaque agent (identité, diplômes, RIB…), distinctes des documents produits par Sijil. Dossier confidentiel : visible par l’agent concerné, son employeur (le prestataire), le client et les responsables autorisés.'),
         h('p', null, h('b', null, String(nbInc)), ' dossier(s) incomplet(s) sur ', String(r.agents.length), '.'),
         h('label', { style: 'display:flex;gap:6px;align-items:center;margin:8px 0' }, inc, 'Afficher seulement les dossiers incomplets'),
+        h('label', { style: 'display:flex;gap:6px;align-items:center;margin:8px 0' }, vf, 'Afficher seulement les dossiers avec des pièces à valider'),
         h('div', { style: 'overflow:auto' }, h('table', null, h('thead', null, h('tr', null, h('th', null, 'Agent'), h('th', null, 'Pièces'), h('th', null, 'État'), h('th', null, ''))), tbody)));
       if (!current && r.agents.length) { current = r.agents[0].id; }
     });
@@ -1246,27 +1248,30 @@ function DossierPage() {
           ps.map(function (p) {
             var pv = h('button', { type: 'button' }, 'Aperçu'); pv.onclick = function () { act(pv, box, function () { return call('dossierDownload', p.id).then(previewFile); }); };
             var dl = h('button', { type: 'button' }, 'Télécharger'); dl.onclick = function () { act(dl, box, function () { return call('dossierDownload', p.id).then(saveFile); }); };
-            var del = r.peut_ecrire ? h('button', { type: 'button', class: 'danger' }, 'Supprimer') : null;
+            var del = (r.peut_ecrire || (r.peut_deposer && p.statut !== 'valide')) ? h('button', { type: 'button', class: 'danger' }, 'Supprimer') : null;
+            var okb = (r.peut_ecrire && p.statut === 'a_verifier') ? h('button', { type: 'button', class: 'primary' }, 'Valider') : null; if (okb) okb.onclick = function () { act(okb, box, function () { return call('dossierDecider', p.id, 'valide'); }, 'Pièce validée').then(function () { loadDetail(); loadOverview(); }); };
+            var nob = (r.peut_ecrire && p.statut !== 'refuse') ? h('button', { type: 'button' }, 'Refuser') : null; if (nob) nob.onclick = function () { var m = window.prompt(tr('Motif du refus (visible par l’agent)')); if (m === null) return; act(nob, box, function () { return call('dossierDecider', p.id, 'refuse', m); }, 'Pièce refusée').then(function () { loadDetail(); loadOverview(); }); };
+            var badge = p.statut === 'a_verifier' ? h('span', { class: 'badge', style: 'background:#1d5fa0;color:#fff' }, 'À vérifier') : p.statut === 'refuse' ? h('span', { class: 'badge', style: 'background:#c0392b;color:#fff' }, 'Refusée') : null;
             if (del) del.onclick = function () { if (window.confirm('Supprimer « ' + p.nom_original + ' » ?')) act(del, box, function () { return call('dossierDelete', p.id); }).then(function () { loadDetail(); loadOverview(); }); };
             var ech = p.expire_le ? h('small', { style: p.expiree ? 'color:#c0392b' : p.bientot ? 'color:#b45309' : '' }, (p.expiree ? 'Expirée le ' : 'Valable jusqu’au ') + fmtDate(p.expire_le)) : null;
-            return h('div', { class: 'pick', style: 'margin:4px 0' }, h('div', null, h('span', null, p.libelle ? p.libelle + ' — ' : '', p.nom_original), h('small', { class: 'muted', style: 'display:block' }, 'Déposé le ' + fmtDate((p.depose_le || '').slice(0, 10)) + (p.depose_par ? ' par ' + p.depose_par : '')), ech), h('div', null, pv, dl, del));
+            return h('div', { class: 'pick', style: 'margin:4px 0' }, h('div', null, h('span', null, p.libelle ? p.libelle + ' — ' : '', p.nom_original, ' ', badge), h('small', { class: 'muted', style: 'display:block' }, 'Déposé le ' + fmtDate((p.depose_le || '').slice(0, 10)) + (p.depose_par ? ' par ' + p.depose_par : '')), p.statut === 'refuse' ? h('small', { style: 'display:block;color:#c0392b' }, tr('Motif du refus') + ' : ' + p.motif) : null, ech), h('div', null, pv, dl, okb, nob, del));
           }));
       });
       var form = null;
-      if (r.peut_ecrire) {
+      if (r.peut_ecrire || r.peut_deposer) {
         var csel = h('select', null, r.categories.map(function (c) { return h('option', { value: c.id }, c.libelle); }));
         var lib = h('input', { placeholder: 'Précision (facultatif) : par exemple « Licence en droit »' });
         var exp = h('input', { type: 'date' }); var expF = field('Valable jusqu’au', exp);
         var file = h('input', { type: 'file', multiple: true, accept: '.pdf,.png,.jpg,.jpeg,.gif,.webp,.bmp' });
-        var pdf = h('input', { type: 'checkbox', checked: true }); var up = h('button', { class: 'primary', type: 'button' }, 'Ajouter au dossier');
+        var pdf = h('input', { type: 'checkbox', checked: true }); var up = h('button', { class: 'primary', type: 'button' }, r.peut_deposer ? 'Envoyer pour validation' : 'Ajouter au dossier');
         var sync = function () { var c = cats[csel.value]; expF.hidden = !(c && c.expire); }; csel.onchange = sync; sync();
         up.onclick = function () {
           var fs = Array.prototype.slice.call(file.files); if (!fs.length) { box.show(tr('Choisissez au moins un fichier.')); return; }
           act(up, box, function () {
             return fs.reduce(function (p, f) { return p.then(function () { return fileToBase64(f).then(function (b64) { return call('dossierAdd', { agent_id: current, categorie: csel.value, libelle: lib.value, expire_le: exp.value, nom: f.name, base64: b64, pdf: pdf.checked }); }); }); }, Promise.resolve());
-          }, 'Pièce(s) ajoutée(s) au dossier').then(function (ok) { if (ok !== undefined) { file.value = ''; lib.value = ''; loadDetail(); loadOverview(); } });
+          }, r.peut_deposer ? 'Pièce(s) envoyée(s) : votre employeur doit les valider' : 'Pièce(s) ajoutée(s) au dossier').then(function (ok) { if (ok !== undefined) { file.value = ''; lib.value = ''; loadDetail(); loadOverview(); } });
         };
-        form = h('div', { style: 'display:grid;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#ddd)' }, h('h3', null, 'Ajouter des pièces'), field('Type de pièce', csel), field('Précision', lib), expF, field('Fichier(s) scanné(s)', file), h('label', { style: 'display:flex;gap:6px;align-items:center' }, pdf, 'Convertir les photos en PDF'), up);
+        form = h('div', { style: 'display:grid;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#ddd)' }, h('h3', null, r.peut_deposer ? 'Envoyer mes pièces' : 'Ajouter des pièces'), r.peut_deposer ? h('p', { class: 'muted' }, 'Photographiez ou scannez chaque pièce (une seule par type suffit). Votre employeur la vérifie avant de la compter dans votre dossier.') : null, field('Type de pièce', csel), field('Précision', lib), expF, field('Fichier(s) scanné(s)', file), h('label', { style: 'display:flex;gap:6px;align-items:center' }, pdf, 'Convertir les photos en PDF'), up);
       }
       detail.replaceChildren(head, resume, h('ul', { class: 'docs' }, lines), form, box);
     }).catch(function (e) { detail.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
@@ -1275,7 +1280,7 @@ function DossierPage() {
     if (role !== 'admin') return;
     call('dossierJournal').then(function (j) {
       jour.hidden = false;
-      var VERBE = { ajout: 'Ajout', modification: 'Modification', suppression: 'Suppression', consultation: 'Consultation' };
+      var VERBE = { ajout: 'Ajout', depot: 'Dépôt par l’agent', validation: 'Validation', refus: 'Refus', modification: 'Modification', suppression: 'Suppression', consultation: 'Consultation' };
       jour.replaceChildren(h('h2', null, 'Journal des accès au dossier'), h('p', { class: 'muted' }, 'Qui a ajouté, consulté ou supprimé une pièce (les 300 derniers événements). Les consultations par l’agent lui-même ne sont pas inscrites.'),
         j.length ? h('div', { style: 'overflow:auto;max-height:300px' }, h('table', null, h('thead', null, h('tr', null, h('th', null, 'Date'), h('th', null, 'Par'), h('th', null, 'Action'), h('th', null, 'Agent'), h('th', null, 'Pièce'))),
           h('tbody', null, j.slice(0, 100).map(function (x) { return h('tr', null, h('td', null, fmtDate((x.le || '').slice(0, 10)) + ' ' + (x.le || '').slice(11, 16)), h('td', null, x.par), h('td', null, VERBE[x.action] || x.action), h('td', null, x.agent), h('td', null, x.detail)); })))) : h('p', { class: 'muted' }, 'Aucun événement.'));

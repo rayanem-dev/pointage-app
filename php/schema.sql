@@ -208,7 +208,10 @@ CREATE TABLE IF NOT EXISTS `dossieradmin` (
   `mime` TEXT NOT NULL,
   `expire_le` VARCHAR(190) NOT NULL,
   `depose_par` VARCHAR(190) NOT NULL,
-  `depose_le` VARCHAR(190) NOT NULL
+  `depose_le` VARCHAR(190) NOT NULL,
+  `depose_id` VARCHAR(190) NOT NULL,
+  `statut` VARCHAR(190) NOT NULL,
+  `motif` TEXT NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `depots` (

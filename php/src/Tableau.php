@@ -48,6 +48,7 @@ final class Tableau {
         // statistiques du mois en cours (jours pointés, personnel) et jours de matériel en service
         $mT = $mR = $mA = $mV = 0; foreach ($pers as $r) { $mT += (int)$r['mois']['T']; $mR += (int)$r['mois']['R']; $mA += (int)$r['mois']['ABS']; } foreach ($vh as $r) $mV += (int)$r['mois']['T'];
         $out['mois'] = ['label' => $g['label'], 'T' => $mT, 'R' => $mR, 'ABS' => $mA, 'taux' => $mT + $mR + $mA ? (int)round($mT / ($mT + $mR + $mA) * 100) : 0, 'vehT' => $mV];
+        if ($u['role'] === 'admin' || ($u['role'] === 'chef' && ($u['acces_rh'] ?? '') === '1')) $out['dossiers'] = DossierAdmin::aVerifier($u);
         if ($u['role'] === 'admin' || $u['role'] === 'chef') {
             $L = Demandes::lister($u)['toHandle'];
             $out['demandes'] = ['en_cours' => count(array_filter($L, fn($d) => $d['statut'] === 'en_attente' || ($d['statut'] === 'acceptee' && $d['envoi_id'] === ''))), 'direction' => count(array_filter($L, fn($d) => $d['statut'] === 'envoyee')), 'a_cloturer' => count(array_filter($L, fn($d) => !empty($d['a_cloturer'])))];

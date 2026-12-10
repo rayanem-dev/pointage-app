@@ -21,7 +21,24 @@ $add = fn($t, $ag, $cat, $extra = []) => Rpc::call($t, 'dossierAdd', [array_merg
 // écriture : administrateur seulement (et responsable avec acces_rh)
 $r = $add($ta, $idAg, 'identite', ['expire_le' => gmdate('Y-m-d', time() + 10 * 86400)]); verif($r['ok'] && $r['data']['bientot'] === true && !isset($r['data']['file_id']), 'ajout par l\'administrateur' . ($r['ok'] ? '' : ' : ' . $r['error']));
 $idPiece = $r['data']['id'] ?? '';
-verif(!$add($tag, $idAg, 'naissance')['ok'], 'agent ne peut pas écrire');
+// dépôt par l'agent : à vérifier, ne compte pas, validation puis refus
+$dep = Rpc::call($tag, 'dossierAdd', [['agent_id' => $idAutre, 'categorie' => 'cv', 'nom' => 'cv.pdf', 'base64' => $b64]]);
+verif($dep['ok'] && $dep['data']['statut'] === 'a_verifier', 'l\'agent dépose une pièce « à vérifier »' . ($dep['ok'] ? '' : ' : ' . $dep['error']));
+verif(($dep['data']['agent_id'] ?? '') === $idAg, 'le dépôt va toujours dans le dossier de l\'agent connecté (agent_id ignoré)');
+$idDep = $dep['data']['id'] ?? '';
+$l0 = Rpc::call($tag, 'dossierList', [])['data']; verif(in_array('cv', $l0['etat']['manque'], true) && $l0['etat']['a_verifier'] === 1 && $l0['peut_deposer'] === true, 'une pièce à vérifier ne compte pas dans la complétude');
+verif(!Rpc::call($tag, 'dossierDecider', [$idDep, 'valide'])['ok'], 'l\'agent ne valide pas lui-même');
+verif(!Rpc::call($ta, 'dossierDecider', [$idDep, 'refuse', ''])['ok'], 'refus sans motif refusé');
+$rf = Rpc::call($ta, 'dossierDecider', [$idDep, 'refuse', 'Scan illisible']); verif($rf['ok'] && $rf['data']['statut'] === 'refuse' && $rf['data']['motif'] === 'Scan illisible', 'refus avec motif');
+verif(Rpc::call($ta, 'tableauBord', [])['data']['dossiers'] === 0, 'tableau de bord : plus de pièce à valider');
+$dep2 = Rpc::call($tag, 'dossierAdd', [['categorie' => 'cv', 'nom' => 'cv2.pdf', 'base64' => $b64]]); $id2 = $dep2['data']['id'] ?? '';
+verif(Rpc::call($ta, 'tableauBord', [])['data']['dossiers'] === 1, 'tableau de bord : 1 pièce à valider');
+verif(Rpc::call($ta, 'dossierDecider', [$id2, 'valide'])['ok'] && !in_array('cv', Rpc::call($tag, 'dossierList', [])['data']['etat']['manque'], true), 'pièce validée : elle compte');
+verif(!Rpc::call($tag, 'dossierDelete', [$id2])['ok'], 'l\'agent ne retire pas une pièce validée');
+$id3 = Rpc::call($tag, 'dossierAdd', [['categorie' => 'photo', 'nom' => 'p.jpg', 'base64' => $b64]])['data']['id'] ?? ''; verif(Rpc::call($tag, 'dossierDelete', [$id3])['ok'], 'l\'agent retire son dépôt non validé');
+$adm = Rpc::call($ta, 'dossierList', [$idAg])['data']['pieces']; $pAdmin = null; foreach ($adm as $x) if ($x['categorie'] === 'identite') $pAdmin = $x;
+verif($pAdmin && $pAdmin['statut'] === 'valide' && !Rpc::call($tag, 'dossierDelete', [$pAdmin['id']])['ok'], 'les pièces de l\'administrateur sont protégées');
+verif(!Rpc::call($tcli, 'dossierAdd', [['agent_id' => $idAg, 'categorie' => 'cv', 'nom' => 'x.pdf', 'base64' => $b64]])['ok'], 'client ne peut pas déposer');
 verif(!$add($tcli, $idAg, 'naissance')['ok'], 'client ne peut pas écrire');
 verif(!$add($tchef, $idAg, 'naissance')['ok'], 'responsable sans acces_rh ne peut pas écrire');
 verif(!$add($ta, $idAg, 'inconnue')['ok'], 'catégorie invalide refusée');
@@ -30,7 +47,7 @@ verif(!$add($ta, $idAg, 'identite', ['expire_le' => 'pas-une-date'])['ok'], 'dat
 $r2 = $add($ta, $idAg, 'naissance', ['expire_le' => '2020-01-01']); verif($r2['ok'] && $r2['data']['expire_le'] === '', 'pas d\'expiration pour une catégorie sans échéance');
 
 // lecture
-$l = Rpc::call($tag, 'dossierList', []); verif($l['ok'] && count($l['data']['pieces']) === 2 && $l['data']['peut_ecrire'] === false && in_array('photo', $l['data']['etat']['manque'], true), 'l\'agent lit son dossier (lecture seule, pièces manquantes)');
+$l = Rpc::call($tag, 'dossierList', []); verif($l['ok'] && count($l['data']['pieces']) >= 2 && $l['data']['peut_ecrire'] === false && in_array('photo', $l['data']['etat']['manque'], true), 'l\'agent lit son dossier (lecture seule, pièces manquantes)');
 if ($autre) {
     verif(!Rpc::call($tag, 'dossierList', [$autre['id']])['ok'], 'agent refusé sur le dossier d\'un autre');
     $add($ta, $autre['id'], 'bancaire');

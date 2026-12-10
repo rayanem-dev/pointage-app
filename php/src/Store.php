@@ -38,8 +38,10 @@ final class Store {
         $sql = 'SELECT `' . implode('`,`', $cols) . '` FROM ' . self::table($name) . ' ORDER BY seq';
         try { $rows = self::pdo()->query($sql)->fetchAll(); }
         catch (PDOException $e) {
-            if ($e->getCode() !== '42S02') throw $e; // table absente (installation antérieure à une nouvelle table) : création sans toucher aux données, puis nouvel essai
-            Setup::createTables(); $rows = self::pdo()->query($sql)->fetchAll();
+            if ($e->getCode() === '42S02') Setup::createTables(); // table absente (installation antérieure à une nouvelle table) : création sans toucher aux données
+            elseif ($e->getCode() === '42S22') Setup::ajouterColonnes(); // colonne ajoutée dans une version récente : ajoutée à la table existante, données conservées
+            else throw $e;
+            $rows = self::pdo()->query($sql)->fetchAll();
         }
         $out = [];
         foreach ($rows as $r) { $o = []; foreach ($cols as $c) $o[$c] = (string)($r[$c] ?? ''); $out[] = $o; }

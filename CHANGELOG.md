@@ -2,6 +2,11 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.62.0 — 2026-12-10 — L'agent dépose ses pièces, avec validation
+
+- Dossier administratif : l'agent envoie lui-même ses pièces depuis « Mon dossier » (photo ou scan, converti en PDF). Une pièce déposée par l'agent est « à vérifier » : son employeur la valide, ou la refuse en donnant le motif, que l'agent voit pour la renvoyer. Seules les pièces validées comptent dans la complétude du dossier ; l'agent peut retirer ses dépôts tant qu'ils ne sont pas validés.
+- Le tableau de bord indique le nombre de pièces à valider, et la liste des dossiers peut être filtrée sur ces pièces.
+
 ## 3.61.0 — 2026-12-10 — Dossier administratif : liste officielle des pièces
 
 - Le dossier administratif de l'agent reprend la liste réelle des pièces à fournir : demande d'emploi manuscrite, CV signé, diplôme certifié conforme, attestations de travail, carte d'identité, extrait de naissance, fiche familiale (agents mariés), certificat de résidence, casier judiciaire (moins de 3 mois), service national, ANEM, attestation CNAS, RIB / CCP, certificat médical et photo. Une seule pièce par type suffit.

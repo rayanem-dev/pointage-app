@@ -4,7 +4,7 @@ var CFG = {
   CODE_EDITEUR: 'ADMIN', // code réservé : connexion à la console de l'éditeur (gestion des clients)
   APP_SHELL_URL: 'https://sijil.jawladev.com/', // page d'accueil installable (liens d'invitation ?c=CODE)
   COPYRIGHT: '© 2026 JawlaDev — Tous droits réservés', MARQUE: 'JawlaDev', MARQUE_URL: 'https://jawladev.com/', // propriétaire du logiciel : à modifier ici, affiché sur toutes les pages
-  VERSION: '3.61.0',
+  VERSION: '3.62.0',
   TABLES: {
     Params: ['cle', 'valeur'],
     Agents: ['id', 'nom', 'fonction', 'affectation', 'contrat', 'email', 'role', 'chef_id', 'actif', 'acces_setup', 'password_hash', 'salt', 'date_entree', 'type', 'rotation', 'acces_exports', 'portee', 'origine', 'acces_rh', 'contrat_debut', 'contrat_fin'],
@@ -20,7 +20,7 @@ var CFG = {
   Remarques: ['id', 'agent_id', 'date', 'texte', 'auteur_id', 'auteur_nom', 'contrat', 'date_creation', 'statut', 'reponse', 'date_reponse'],
   Documents: ['id', 'agent_id', 'type', 'titre', 'file_id', 'nom_original', 'depose_par', 'date', 'code', 'periode', 'dossier', 'champs', 'empreinte', 'nouveau'],
   FichesRH: ['agent_id', 'nom_ar', 'prenom_ar', 'telephone', 'date_naissance', 'lieu_naissance', 'pere', 'mere', 'adresse', 'nin', 'nss', 'ccp', 'situation', 'maj_le', 'maj_par'], // fiche RH confidentielle : administrateur seulement
-  DossierAdmin: ['id', 'agent_id', 'categorie', 'libelle', 'file_id', 'nom_original', 'mime', 'expire_le', 'depose_par', 'depose_le'], // dossier administratif scanné de l'agent (pièce d'identité, diplômes…) : confidentiel, voir php/src/DossierAdmin.php
+  DossierAdmin: ['id', 'agent_id', 'categorie', 'libelle', 'file_id', 'nom_original', 'mime', 'expire_le', 'depose_par', 'depose_le', 'depose_id', 'statut', 'motif'], // dossier administratif scanné de l'agent (pièce d'identité, diplômes…) : confidentiel, voir php/src/DossierAdmin.php
   Depots: ['id', 'nom_original', 'file_id', 'ext', 'agent_id', 'type', 'champs', 'nom_force', 'source', 'avert', 'depose_par', 'depose_id', 'date_depot', 'candidats', 'empreinte', 'convertir', 'ext_orig']
   },
   // Colonnes masquées dans le classeur (données techniques)

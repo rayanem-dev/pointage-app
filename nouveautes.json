@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.62.0",
+   "date": "2026-12-10",
+   "fr": [
+    "L'agent peut maintenant déposer ses pièces dans son dossier ; son employeur les valide ou les refuse."
+   ],
+   "en": [
+    "Agents can now upload their own papers to their file; their employer validates or rejects them."
+   ],
+   "ar": [
+    "يمكن للعون الآن إيداع وثائقه في ملفه؛ ويصادق عليها رب العمل أو يرفضها."
+   ]
+  },
+  {
    "version": "3.61.0",
    "date": "2026-12-10",
    "fr": [
@@ -186,19 +199,6 @@
    "ar": [
     "لكل عون تاريخ دخول وتواريخ عقده، تُستعمل في الوثائق وعند الاستيراد.",
     "في سند العطلة يُحسب باقي حق العطلة على الشاشة."
-   ]
-  },
-  {
-   "version": "3.52.3",
-   "date": "2026-11-19",
-   "fr": [
-    "Documents RH : les champs du formulaire suivent l'ordre du document."
-   ],
-   "en": [
-    "HR documents: the form fields follow the order of the document."
-   ],
-   "ar": [
-    "وثائق الموارد البشرية: حقول النموذج تتبع ترتيب الوثيقة."
    ]
   }
  ]

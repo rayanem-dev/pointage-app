@@ -1,4 +1,15 @@
 {
+ "3.62.0": {
+  "fr": [
+   "L'agent peut maintenant déposer ses pièces dans son dossier ; son employeur les valide ou les refuse."
+  ],
+  "en": [
+   "Agents can now upload their own papers to their file; their employer validates or rejects them."
+  ],
+  "ar": [
+   "يمكن للعون الآن إيداع وثائقه في ملفه؛ ويصادق عليها رب العمل أو يرفضها."
+  ]
+ },
  "3.61.0": {
   "fr": [
    "Le dossier administratif de l'agent reprend la liste officielle des pièces à fournir."
