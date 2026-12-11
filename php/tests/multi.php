@@ -59,6 +59,16 @@ $jm = donnees(appel($te, 'mailJournal'), 'journal e-mails'); $types = array_colu
 verif(in_array('societe_inconnue', $types, true) && in_array('adresse_inconnue', $types, true) && in_array('code_envoye', $types, true), 'journal des e-mails : société inconnue, adresse inconnue, code envoyé');
 verif(strpos(json_encode($jm), 'admin@acme.fr') === false && strpos(json_encode($jm), 'ad***@acme.fr') !== false, 'journal des e-mails : adresses masquées');
 verif(!appel($ta2, 'mailJournal')['ok'], 'journal des e-mails réservé à l\'éditeur');
+// garde-fou de restauration : un fichier d'un autre espace est refusé (éditeur <-> entreprise)
+$fAcme = donnees(appel($ta2, 'backupExport', [[]]), 'export ACME'); $fEd = donnees(appel($te, 'backupExport', [[]]), 'export éditeur');
+$ins = donnees(appel($te, 'backupInspecter', [['base64' => $fAcme['base64']]]), 'inspecter'); verif($ins['identique'] === false && $ins['code'] === 'ACME' && $ins['actuel'] === 'ADMIN', 'fichier ACME inspecté depuis l\'espace éditeur : espace différent');
+verif(refuse(appel($te, 'backupImport', [['nom' => 'a.json', 'base64' => $fAcme['base64'], 'confirm' => 'RESTAURER']]), '/vient de .* mais vous êtes dans/'), 'restaurer un fichier ACME dans l\'espace éditeur : refusé');
+verif(refuse(appel($te, 'backupImport', [['nom' => 'a.json', 'base64' => $fAcme['base64'], 'confirm' => 'RESTAURER', 'forcer' => 'ACME']]), '/vient de/'), 'confirmation avec le mauvais code : refusé');
+verif(refuse(appel($ta2, 'backupImport', [['nom' => 'e.json', 'base64' => $fEd['base64'], 'confirm' => 'RESTAURER']]), '/vient de .* mais vous êtes dans/'), 'restaurer un fichier de l\'éditeur dans ACME : refusé');
+verif(donnees(appel($ta2, 'backupInspecter', [['base64' => $fAcme['base64']]]), 'inspecter 2')['identique'] === true, 'son propre fichier : même espace');
+$ancien = json_decode(base64_decode($fAcme['base64']), true); unset($ancien['code']); $ancien['societe'] = 'Une autre société'; $leg = base64_encode(json_encode($ancien));
+verif(donnees(appel($ta2, 'backupInspecter', [['base64' => $leg]]), 'inspecter ancien')['identique'] === false, 'fichier ancien sans code : comparé au nom de la société');
+verif(donnees(appel($ta2, 'me'), 'me ACME')['espace'] === 'ACME' && donnees(appel($te, 'me'), 'me éd')['espace'] === 'ADMIN', 'me : espace ACME / ADMIN');
 verif(!in_array($bk['id'], array_column(donnees(appel($ta2, 'backupList'), 'liste ACME'), 'id'), true), 'une société ne voit pas les sauvegardes des autres');
 verif(count($tables('c_acme_')) >= 15 && count($tables('c_beta_')) >= 15, 'chaque société a son jeu de tables');
 verif(refuse(appel($te, 'clientCreate', [['code' => 'ACME', 'nom' => 'X', 'admin_email' => 'x@x.fr']]), '/existe déjà/'), 'code en double refusé');

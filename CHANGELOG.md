@@ -2,6 +2,10 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.66.0 — 2026-12-11 — Restauration sécurisée et espace toujours visible
+
+- Restaurer une sauvegarde en fichier vérifie maintenant qu'elle vient bien de l'espace où l'on se trouve : un fichier d'une autre entreprise est refusé, sauf si l'on tape le code de l'espace actuel pour confirmer.
+
 ## 3.65.0 — 2026-12-11 — Connexion : l'entreprise se détecte toute seule
 
 - Connexion et mot de passe oublié : en tapant le code ou le nom de l'entreprise (avec ou sans « SARL », accents et majuscules ignorés), le code est complété dès la troisième lettre si une seule entreprise correspond, et son nom s'affiche. Aucune liste d'entreprises n'est jamais montrée.

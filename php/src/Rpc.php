@@ -38,7 +38,7 @@ final class Rpc {
             'passwordReset' => ['pub' => true, 'write' => true, 'fn' => fn($u, $a) => Auth::resetPassword($a[0] ?? '', $a[1] ?? '', $a[2] ?? '', $a[3] ?? '')],
             // ----- tout utilisateur connecté -----
             'logout' => ['fn' => function ($u, $a, $token) { Auth::logout($token); return true; }],
-            'me' => ['fn' => fn($u) => ['owner' => Tenants::isOwner($u), 'code' => Tenants::code(), 'user' => Agents::publicAgent($u), 'canSetup' => Auth::canSetup($u), 'params' => Params::pub(Params::get()), 'rotations' => CFG()['ROTATIONS'], 'demo' => Demo::info($u), 'licence' => Tenants::licence()]],
+            'me' => ['fn' => fn($u) => ['owner' => Tenants::isOwner($u), 'code' => Tenants::code(), 'espace' => Sauvegarde::espace(), 'user' => Agents::publicAgent($u), 'canSetup' => Auth::canSetup($u), 'params' => Params::pub(Params::get()), 'rotations' => CFG()['ROTATIONS'], 'demo' => Demo::info($u), 'licence' => Tenants::licence()]],
             'remarqueAdd' => ['roles' => ['client', 'agent'], 'write' => true, 'fn' => fn($u, $a) => Remarques::add($u, $a[0] ?? [])],
             'remarqueTraiter' => ['roles' => $S, 'write' => true, 'fn' => fn($u, $a) => Remarques::traiter($u, $a[0] ?? '', $a[1] ?? [])],
             'badges' => ['fn' => fn($u) => ['now' => nowIso(), 'documents' => Documents::nouveaux($u), 'demandes' => $u['role'] === 'agent' ? 0 : Demandes::counts($u)['a_traiter'], 'remarques' => Remarques::countNew($u)]],
@@ -242,6 +242,7 @@ final class Rpc {
             'backupCreate' => ['roles' => $A, 'write' => true, 'fn' => fn($u) => Setup::backup($u)],
             'backupList' => ['roles' => $A, 'fn' => fn() => Setup::listBackups()],
             'backupExport' => ['roles' => $A, 'fn' => fn($u, $a) => Sauvegarde::exporter($u, $a[0] ?? [])],
+            'backupInspecter' => ['roles' => $A, 'fn' => fn($u, $a) => Sauvegarde::inspecter($u, $a[0] ?? [])],
             'backupImport' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => Sauvegarde::importer($u, $a[0] ?? [])],
             'agentsExport' => ['roles' => $A, 'fn' => fn($u) => AgentsImport::exporter($u)],
             'backupRestore' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => Setup::restore($u, $a[0] ?? '', $a[1] ?? '')],

@@ -838,6 +838,18 @@
      "Settings → Provider: next to each e-mail address of the attendance manager and administrative staff, \"Send access\" sends that person the link, username and a temporary password (a new one each time). The account is created when you save the page. Reserved to the administrator. The publisher has the same button for a client's manager (Clients → Manager: e-mail / password).",
      "الإعدادات ← المزوّد: بجانب كل عنوان بريد لمسؤول التسجيل والموظفين الإداريين يرسل «إرسال بيانات الدخول» إلى الشخص الرابط والمعرّف وكلمة مرور مؤقتة (جديدة في كل مرة). يُنشأ الحساب عند حفظ الصفحة. مخصّص للمسؤول. وللناشر الزر نفسه لمسيّر العميل (العملاء ← المسيّر: البريد / كلمة المرور)."
     ]
+   },
+   {
+    "t": [
+     "Restaurer une sauvegarde sans se tromper d'espace",
+     "Restoring a backup without picking the wrong space",
+     "استعادة نسخة احتياطية دون الخطأ في الفضاء"
+    ],
+    "x": [
+     "Paramètres → Sauvegardes et maintenance. Le fichier d'une sauvegarde porte le code de son entreprise : si vous essayez de le restaurer dans un autre espace (par exemple le fichier d'une entreprise dans l'espace de l'éditeur), Sijil refuse et explique pourquoi ; pour passer outre, il faut taper le code de l'espace actuel. Avec plusieurs entreprises, une pastille en haut de l'écran rappelle l'espace où vous travaillez. Avant toute restauration, une sauvegarde de sécurité « avant restauration » est faite.",
+     "Settings → Backups and maintenance. A backup file carries its company code: if you try to restore it in another space (for example a company's file in the publisher space), Sijil refuses and explains why; to override, type the current space code. With several companies, a badge at the top of the screen reminds you which space you are working in. Before any restore, a safety backup \"before restore\" is made.",
+     "الإعدادات ← النسخ الاحتياطي والصيانة. يحمل ملف النسخة الاحتياطية رمز مؤسسته: إذا حاولت استعادته في فضاء آخر (مثلًا ملف مؤسسة في فضاء الناشر) يرفض Sijil ويشرح السبب؛ وللتجاوز عليك كتابة رمز الفضاء الحالي. مع عدة مؤسسات تذكّرك شارة أعلى الشاشة بالفضاء الذي تعمل فيه. قبل أي استعادة تُؤخذ نسخة أمان «قبل الاستعادة»."
+    ]
    }
   ]
  },

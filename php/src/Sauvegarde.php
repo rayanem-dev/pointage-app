@@ -35,6 +35,23 @@ final class Sauvegarde {
         $nom = 'Sauvegarde_Sijil_' . substr(trim(preg_replace('/[^A-Za-z0-9]+/', '_', $soc ?: 'societe'), '_'), 0, 30) . '_' . gmdate('Y-m-d') . ($avecDocs ? '_avec_documents' : '') . '.json';
         return ['nom' => $nom, 'mime' => 'application/json', 'base64' => base64_encode($json), 'resume' => ['agents' => count($tables['Agents']), 'pointage' => count($pointage), 'documents' => count($tables['Documents']), 'fichiers' => count($out['fichiers']), 'fichiers_omis' => $omis, 'octets' => strlen($json)]];
     }
+    /** Espace de travail : « ADMIN » (éditeur) pour l'espace principal, sinon le code de l'entreprise. */
+    public static function espace(?string $code = null): string { $c = strtoupper((string)($code ?? Tenants::code())); return $c === '' ? 'ADMIN' : $c; }
+    private static function memeSoc(string $a, string $b): bool { $n = fn($x) => preg_replace('/[^a-z0-9]/', '', mb_strtolower(Format::stripAccents($x))); return $n($a) === $n($b); }
+    /** Le fichier vient-il de l'espace où l'on restaure ? (comparaison du code d'entreprise inscrit dans le fichier ; à défaut, du nom de la société). */
+    private static function origine(array $j): array {
+        $actuel = self::espace(); $nomActuel = (string)(Params::get()['prestataire_nom'] ?? ''); $soc = (string)($j['societe'] ?? '');
+        $code = array_key_exists('code', $j) ? self::espace((string)$j['code']) : '';
+        $identique = !Tenants::multi() || ($code !== '' ? $code === $actuel : ($soc === '' || self::memeSoc($soc, $nomActuel)));
+        return ['code' => $code, 'societe' => $soc, 'actuel' => $actuel, 'actuel_nom' => $nomActuel, 'identique' => $identique, 'multi' => Tenants::multi()];
+    }
+    /** Avant de restaurer : d'où vient le fichier et où l'on se trouve (aucune écriture). */
+    public static function inspecter(array $user, ?array $o): array {
+        $o = $o ?: []; if (empty($o['base64'])) throw httpErr('Fichier manquant');
+        $bytes = base64_decode((string)$o['base64'], true); $j = $bytes === false ? null : json_decode($bytes, true);
+        if (!is_array($j) || ($j['format'] ?? '') !== self::FORMAT) throw httpErr("Ce fichier n'est pas une sauvegarde de Sijil");
+        return self::origine($j);
+    }
     private static function lire(array $o): array {
         if ((string)($o['confirm'] ?? '') !== 'RESTAURER') throw httpErr('Confirmation incorrecte : tapez RESTAURER');
         if (empty($o['base64'])) throw httpErr('Fichier manquant');
@@ -44,6 +61,9 @@ final class Sauvegarde {
         if (!is_array($j)) throw httpErr("Ce fichier n'est pas une sauvegarde de Sijil (JSON illisible)");
         if (($j['format'] ?? '') !== self::FORMAT || !is_array($j['tables'] ?? null)) throw httpErr("Ce fichier n'est pas une sauvegarde de Sijil");
         if ((int)($j['schema'] ?? 0) > self::SCHEMA) throw httpErr("Sauvegarde faite par une version plus récente de Sijil : mettez l'application à jour avant de la restaurer");
+        $or = self::origine($j);
+        if (!$or['identique'] && strtoupper(trim((string)($o['forcer'] ?? ''))) !== $or['actuel'])
+            throw httpErr('Ce fichier vient de « ' . ($or['societe'] ?: $or['code'] ?: 'une autre entreprise') . ($or['code'] !== '' ? ' (' . ($or['code'] === 'ADMIN' ? 'espace éditeur' : $or['code']) . ')' : '') . ' » mais vous êtes dans « ' . ($or['actuel'] === 'ADMIN' ? 'espace éditeur' : $or['actuel_nom'] . ' (' . $or['actuel'] . ')') . ' » : restaurer ici écraserait les données de cet espace. Pour le faire malgré tout, tapez le code de l\'espace actuel (' . $or['actuel'] . ').', 'AUTRE_ESPACE');
         $ok = false; foreach (self::normaliser('Agents', $j['tables']['Agents'] ?? []) as $a) if ($a['role'] === 'admin' && $a['actif'] === '1' && $a['password_hash'] !== '') $ok = true;
         if (!$ok) throw httpErr("Sauvegarde refusée : elle ne contient aucun administrateur actif (vous ne pourriez plus vous connecter)");
         return $j;

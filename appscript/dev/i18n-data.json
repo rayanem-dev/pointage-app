@@ -905,6 +905,11 @@
   "ADMIN"
  ],
  [
+  "ATTENTION : ce fichier vient d’un autre espace",
+  "WARNING: this file comes from another space",
+  "تنبيه: هذا الملف قادم من فضاء آخر"
+ ],
+ [
   "Abonné ",
   "Subscriber ",
   "المشترك "
@@ -3850,6 +3855,11 @@
   "خطأ"
  ],
  [
+  "Espace de travail actuel",
+  "Current workspace",
+  "فضاء العمل الحالي"
+ ],
+ [
   "Espace principal",
   "Main space",
   "المساحة الرئيسية"
@@ -6530,6 +6540,11 @@
   "استعادة من ملف"
  ],
  [
+  "Restaurer ici écraserait les données de cet espace. Pour continuer malgré tout, tapez le code de l’espace actuel",
+  "Restoring here would overwrite this space’s data. To continue anyway, type the current space code",
+  "الاستعادة هنا ستمحو بيانات هذا الفضاء. للمتابعة رغم ذلك اكتب رمز الفضاء الحالي"
+ ],
+ [
   "Restaurer la liste depuis cette sauvegarde",
   "Restore the list from this backup",
   "استعادة القائمة من هذه النسخة"
@@ -7845,6 +7860,11 @@
   "أنت في العمل منذ "
  ],
  [
+  "Vous êtes dans",
+  "You are in",
+  "أنت في"
+ ],
+ [
   "Vous êtes en congé depuis le ",
   "You have been on leave since ",
   "أنت في عطلة منذ "
@@ -8118,6 +8138,11 @@
   "entreprise(s) remise(s) dans la liste",
   "company(ies) put back in the list",
   "مؤسسة(مؤسسات) أُعيدت إلى القائمة"
+ ],
+ [
+  "espace éditeur",
+  "publisher space",
+  "فضاء الناشر"
  ],
  [
   "ex. HORIZON",
@@ -8400,6 +8425,11 @@
   "مركبة"
  ],
  [
+  "une autre entreprise",
+  "another company",
+  "مؤسسة أخرى"
+ ],
+ [
   "une fonction",
   "a function",
   "وظيفة"
@@ -8505,6 +8535,11 @@
   "للتحقق قبل الإرسال ("
  ],
  [
+  "ÉDITEUR",
+  "PUBLISHER",
+  "الناشر"
+ ],
+ [
   "Écrivez votre commentaire",
   "Write your comment",
   "اكتب تعليقك"
@@ -8578,6 +8613,11 @@
   "à votre responsable d’équipe",
   "to your team manager",
   "إلى رئيس فريقك"
+ ],
+ [
+  "éditeur",
+  "publisher",
+  "الناشر"
  ],
  [
   "— choisir dans le contrat —",

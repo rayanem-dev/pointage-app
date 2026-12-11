@@ -335,6 +335,12 @@ function enterClient(code, userId) {
     }).catch(function (e) { setBack(null); toast(e.message); boot(); });
   });
 }
+// Espace de travail toujours visible (plusieurs entreprises sur le même site) : l'éditeur et chaque entreprise ont leur couleur, pour ne jamais confondre « admin éditeur » et « admin d'une entreprise ».
+function espaceBadge() {
+  if (!(S.info && S.info.multi) || !S.espace) return null;
+  var ed = S.espace === 'ADMIN';
+  return h('span', { class: 'espace ' + (ed ? 'espace-ed' : ''), title: tr('Espace de travail actuel') + ' : ' + (ed ? tr('éditeur') : S.espace) }, ed ? tr('ÉDITEUR') : S.espace);
+}
 function entSelect() {
   if (!S.owner && !S.back) return null;
   if (S.owner && !S.clientsFetched && !S.clientsLoading) { S.clientsLoading = true; call('clients').then(function (r) { S.clientsFetched = true; S.clientsList = r.clients.map(function (c) { return { code: c.code, nom: c.nom }; }); try { sessionStorage.setItem('cl', JSON.stringify(S.clientsList)); } catch (e) { /* ignore */ } S.clientsLoading = false; render(); }).catch(function () { S.clientsLoading = false; }); }
@@ -393,6 +399,7 @@ function render() {
   S.path = path;
   var bar = h('header', { class: 'top' },
     h('span', { class: 'brandwrap' }, h('img', { src: LOGO, alt: '', width: 28, height: 28, class: 'logo' }), h('strong', { class: 'brand' }, S.params.prestataire || 'Sijil')),
+    espaceBadge(),
     entSelect(),
     h('nav', null, links.map(function (l) { return h('a', { href: l[0], 'data-path': l[0].slice(1), class: l[0] === '#' + path ? 'on' : '', onclick: navClick(l[0].slice(1)) }, l[1]); })),
     h('span', { class: 'who' }, S.user.nom, h('small', null, '(' + (role === 'chef' ? 'responsable d’équipe' : role) + ')'),
@@ -488,7 +495,7 @@ function bootInfo2() {
   Promise.all([infoP, meP]).then(function (r) {
     S.info = r[0];
     var me = r[1];
-    if (me) { S.user = me.user; S.canSetup = me.canSetup; S.owner = me.owner; S.params = me.params; S.rotations = me.rotations || ['28/28']; S.demo = me.demo || null; S.licence = me.licence || null; applyColors(); }
+    if (me) { S.user = me.user; S.espace = me.espace; S.canSetup = me.canSetup; S.owner = me.owner; S.params = me.params; S.rotations = me.rotations || ['28/28']; S.demo = me.demo || null; S.licence = me.licence || null; applyColors(); }
     render();
   });
 }
@@ -2545,7 +2552,22 @@ function fichierBloc() {
   file.onchange = function () {
     var f = file.files[0]; if (!f) return;
     if (!window.confirm(tr('Remplacer toutes les données actuelles par celles du fichier') + ' « ' + f.name + ' » ? ' + tr('Une sauvegarde de sécurité sera faite avant.'))) { file.value = ''; return; }
-    fileToBase64(f).then(function (b64) { file.value = ''; return act(up, box, function () { return call('backupImport', { nom: f.name, base64: b64, confirm: conf.value.trim() }).then(function (r) { conf.value = ''; box.show(tr('Sauvegarde restaurée') + ' : ' + r.tables + ' ' + tr('tables') + ', ' + r.pointage + ' ' + tr('jours de pointage') + ', ' + r.fichiers + ' ' + tr('documents') + '. ' + tr('Rechargez la page.'), true); }); }); }).catch(function (e) { box.show(e.message, false); });
+    fileToBase64(f).then(function (b64) {
+      file.value = '';
+      // Garde-fou : le fichier doit venir de l'espace où l'on restaure (éditeur ou entreprise) ; sinon il faut taper le code de l'espace actuel pour confirmer.
+      return call('backupInspecter', { base64: b64 }).then(function (o) {
+        var forcer = '';
+        if (!o.identique) {
+          var lab = o.actuel === 'ADMIN' ? tr('espace éditeur') : (o.actuel_nom || o.actuel) + ' (' + o.actuel + ')'; var src = o.societe || (o.code === 'ADMIN' ? tr('espace éditeur') : o.code) || tr('une autre entreprise');
+          var t = window.prompt('⚠ ' + tr('ATTENTION : ce fichier vient d’un autre espace') + ' : « ' + src + ' ».\n' + tr('Vous êtes dans') + ' « ' + lab + ' ».\n' + tr('Restaurer ici écraserait les données de cet espace. Pour continuer malgré tout, tapez le code de l’espace actuel') + ' : ' + o.actuel);
+          if (t === null) return null; forcer = t.trim();
+        }
+        return { forcer: forcer };
+      }).then(function (z) {
+        if (!z) return null;
+        return act(up, box, function () { return call('backupImport', { nom: f.name, base64: b64, confirm: conf.value.trim(), forcer: z.forcer }).then(function (r) { conf.value = ''; box.show(tr('Sauvegarde restaurée') + ' : ' + r.tables + ' ' + tr('tables') + ', ' + r.pointage + ' ' + tr('jours de pointage') + ', ' + r.fichiers + ' ' + tr('documents') + '. ' + tr('Rechargez la page.'), true); }); });
+      });
+    }).catch(function (e) { box.show(e.message, false); });
   };
   return h('div', { class: 'theme', style: 'margin-top:14px' }, h('h3', null, 'Sauvegarde en fichier'),
     h('p', { class: 'muted' }, "Un seul fichier (.json) à garder sur votre poste ou à envoyer ailleurs : toutes les données (agents, pointage, contrats, paramètres, comptes) et, si vous cochez la case, les documents et logos. Il se restaure ici, ou dans la version PHP / MySQL de Sijil. Le fichier contient les comptes (mots de passe chiffrés) : gardez-le en lieu sûr."),

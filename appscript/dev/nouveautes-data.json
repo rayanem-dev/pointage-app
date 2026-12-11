@@ -1,4 +1,15 @@
 {
+ "3.66.0": {
+  "fr": [
+   "Restaurer une sauvegarde est plus sûr : Sijil vérifie qu'elle appartient bien à l'espace actuel."
+  ],
+  "en": [
+   "Restoring a backup is safer: Sijil checks that it belongs to the current space."
+  ],
+  "ar": [
+   "استعادة النسخة الاحتياطية أكثر أمانًا: يتحقق Sijil من أنها تخص الفضاء الحالي."
+  ]
+ },
  "3.65.2": {
   "fr": [
    "Meilleur suivi des e-mails d'accès envoyés aux utilisateurs."
