@@ -2009,7 +2009,7 @@ function ClientsPage() {
     // Messagerie (version PHP / MySQL uniquement) : serveur d'envoi des e-mails, réglé ici plutôt que dans config.php
     var cardSmtp = null;
     if (window.__PHP) {
-      var sbox = msgBox(); cardSmtp = h('section', { class: 'card compact' }, h('h2', null, 'Messagerie (envoi des e-mails)'), loading());
+      var sbox = msgBox(); var jbox = h('div'); cardSmtp = h('section', { class: 'card compact' }, h('h2', null, 'Messagerie (envoi des e-mails)'), loading());
       call('smtpGet').then(function (m) {
         var host = h('input', { value: m.host, placeholder: 'mail.mondomaine.com' }); var port = h('input', { type: 'number', value: m.port, min: 1, max: 65535 });
         var sec = h('select', null, h('option', { value: 'ssl' }, 'SSL (port 465)'), h('option', { value: 'tls' }, 'STARTTLS (port 587)'), h('option', { value: '' }, 'Aucun')); sec.value = m.secure;
@@ -2022,7 +2022,12 @@ function ClientsPage() {
         cardSmtp.replaceChildren(h('h2', null, 'Messagerie (envoi des e-mails)'),
           h('p', { class: 'muted' }, "Source actuelle : " + (m.source === 'console' ? 'cette page' : m.source === 'config' ? 'config.php' : 'messagerie du serveur (mail)') + ". Laissez le serveur vide pour revenir à config.php. Le mot de passe n'est jamais réaffiché."),
           h('div', { class: 'row' }, field('Serveur', host, 'grow2'), field('Port', port), field('Chiffrement', sec)),
-          h('div', { class: 'row' }, field('Identifiant', user, 'grow2'), field('Mot de passe', pass, 'grow2')), h('div', { class: 'row' }, field('Expéditeur', from, 'grow2')), sbox, sv, ts);
+          h('div', { class: 'row' }, field('Identifiant', user, 'grow2'), field('Mot de passe', pass, 'grow2')), h('div', { class: 'row' }, field('Expéditeur', from, 'grow2')), sbox, sv, ts, jbox);
+        call('mailJournal').then(function (j) {
+          var LIB = { echec: ['✗ Échec d’envoi', '#c0392b'], code_envoye: ['✓ Code envoyé', 'var(--pos,#2e9e4f)'], adresse_inconnue: ['⚠ Adresse inconnue', '#b45309'], societe_inconnue: ['⚠ Code entreprise inconnu', '#b45309'] };
+          jbox.replaceChildren(h('h3', { style: 'margin-top:14px' }, 'Derniers envois de codes et échecs'), h('p', { class: 'muted' }, 'Pour comprendre « je ne reçois rien » : l’écran de l’utilisateur répond toujours « e-mail envoyé » (pour ne pas révéler les comptes), mais la vraie raison apparaît ici. Adresses masquées.'),
+            j.length ? h('div', { class: 'gridwrap' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, ['Date', 'Événement', 'Adresse', 'Entreprise', 'Détail'].map(function (t) { return h('th', null, t); }))), h('tbody', null, j.map(function (x) { var l = LIB[x.type] || [x.type, '']; return h('tr', null, h('td', null, frDateTime(x.le)), h('td', { style: 'color:' + l[1] + ';font-weight:600' }, l[0]), h('td', null, x.a), h('td', null, x.societe), h('td', null, x.detail)); })))) : h('p', { class: 'muted' }, 'Aucun événement pour le moment.'));
+        }).catch(function () {});
       }).catch(function (e) { cardSmtp.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
     }
     wrap.replaceChildren(licencesCard(data), demoCard(), form, res, h('section', { class: 'card' }, h('h2', null, 'Abonnés (' + data.clients.length + ')'),

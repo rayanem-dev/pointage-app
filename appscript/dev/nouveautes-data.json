@@ -1,4 +1,15 @@
 {
+ "3.65.2": {
+  "fr": [
+   "Meilleur suivi des e-mails d'accès envoyés aux utilisateurs."
+  ],
+  "en": [
+   "Better tracking of the access e-mails sent to users."
+  ],
+  "ar": [
+   "تتبّع أفضل لرسائل الدخول المرسلة إلى المستخدمين."
+  ]
+ },
  "3.65.1": {
   "fr": [
    "Les sauvegardes sont mieux protégées : chaque entreprise ne voit que les siennes."

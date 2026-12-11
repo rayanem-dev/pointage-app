@@ -120,7 +120,7 @@ final class Auth {
     private static function forgotKey(string $email): string { return 'P_' . Tenants::code() . '_' . $email; }
     public static function forgot($email, $code = ''): array {
         $email = mb_strtolower(trim((string)$email));
-        try { Tenants::use($code); } catch (SijilError $e) { return ['envoye' => true]; } // code inconnu : même réponse (ne révèle pas les sociétés)
+        try { Tenants::use($code); } catch (SijilError $e) { Mail::journaliser('societe_inconnue', (string)$email, 'code saisi : « ' . mb_substr((string)$code, 0, 30) . ' »'); return ['envoye' => true]; } // code inconnu : même réponse (ne révèle pas les sociétés), mais l'éditeur le voit dans le journal
         if (Format::validEmail($email)) {
             $rl = 'F_' . Tenants::code() . '_' . $email; $n = (int)(Cache::get($rl) ?? 0);
             if ($n >= 3) throw httpErr('Trop de demandes pour cette adresse, réessayez dans une heure');
@@ -128,11 +128,13 @@ final class Auth {
             Cache::put($rl, (string)($n + 1), 3600);
             $agent = null;
             foreach (Agents::list() as $a) if (mb_strtolower($a['email']) === $email && $a['actif'] === '1' && $a['type'] !== 'vehicule') { $agent = $a; break; }
+            if (!$agent) Mail::journaliser('adresse_inconnue', $email, 'aucun compte actif avec cette adresse', Tenants::code());
             if ($agent) {
                 $secret = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
                 Cache::put(self::forgotKey($email), json_encode(['h' => self::secretHash($secret, $email), 'n' => 0]), 1800);
                 try {
                     Mail::send(['to' => $email, 'subject' => 'Votre code de réinitialisation Sijil', 'code' => $secret, 'cta' => ['label' => 'Ouvrir Sijil', 'url' => Tenants::lien(Tenants::codeActuel())], 'body' => 'Bonjour ' . $agent['nom'] . ",\n\nVotre code de réinitialisation du mot de passe Sijil : " . $secret . "\n\nIl est valable 30 minutes. Saisissez-le sur la page de connexion, avec votre nouveau mot de passe.\n\nSi vous n'avez rien demandé, ignorez ce message : votre mot de passe reste inchangé."]);
+                    Mail::journaliser('code_envoye', $email, 'accepté par le serveur de messagerie', Tenants::code());
                 } catch (Throwable $e) { error_log('Code non envoyé : ' . $e->getMessage()); }
             }
         }

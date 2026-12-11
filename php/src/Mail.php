@@ -64,6 +64,18 @@ final class Mail {
 
     /** Messages envoyés pendant les tests (config « mail_capture ») au lieu d'être expédiés. */
     public static array $sent = [];
+    private static function masquer(string $a): string { $a = trim($a); $i = strpos($a, '@'); return $i === false ? mb_substr($a, 0, 2) . '***' : mb_substr($a, 0, 2) . '***' . substr($a, $i); }
+    /** Journal des envois utiles au diagnostic (« je ne reçois rien ») : consultable par l'éditeur, adresses masquées, 40 derniers événements. */
+    public static function journaliser(string $type, string $to, string $detail = '', string $societe = ''): void {
+        try {
+            Store::withPrefixe('', function () use ($type, $to, $detail, $societe) {
+                $j = json_decode((string)(Props::get('MAIL_JOURNAL') ?? ''), true); if (!is_array($j)) $j = [];
+                array_unshift($j, ['le' => nowIso(), 'type' => $type, 'a' => self::masquer($to), 'societe' => $societe, 'detail' => mb_substr($detail, 0, 160)]);
+                Props::set('MAIL_JOURNAL', json_encode(array_slice($j, 0, 40), JSON_UNESCAPED_UNICODE));
+            });
+        } catch (Throwable $e) { error_log('Journal des e-mails : ' . $e->getMessage()); }
+    }
+    public static function journal(): array { return Store::withPrefixe('', function () { $j = json_decode((string)(Props::get('MAIL_JOURNAL') ?? ''), true); return is_array($j) ? $j : []; }); }
     public static function send(array $o): bool {
         if (Demo::isDemo()) { error_log('Démonstration : e-mail non envoyé (' . ($o['subject'] ?? '') . ')'); return false; } // jamais d'e-mail réel depuis la démonstration
         $reg = self::reglages(); $from = $reg['from']; $name = 'Sijil';
@@ -74,10 +86,12 @@ final class Mail {
         $body = "--$boundary\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($o['body'] ?? '')) . "--$boundary\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode(self::html($o))) . "--$boundary--";
         $subject = '=?UTF-8?B?' . base64_encode($o['subject'] ?? '') . '?=';
         $smtp = $reg['smtp'];
-        if (is_array($smtp) && !empty($smtp['host'])) { self::smtp($smtp, $from, (string)$o['to'], $subject, $body, $headers); return true; } // serveur SMTP (console de l'éditeur, sinon config.php)
-        $ok = @mail($o['to'], $subject, $body, implode("\r\n", $headers));
-        if (!$ok) throw httpErr("Envoi de l'e-mail impossible (vérifiez la configuration du serveur de messagerie)");
-        return true;
+        try {
+            if (is_array($smtp) && !empty($smtp['host'])) { self::smtp($smtp, $from, (string)$o['to'], $subject, $body, $headers); return true; } // serveur SMTP (console de l'éditeur, sinon config.php)
+            $ok = @mail($o['to'], $subject, $body, implode("\r\n", $headers));
+            if (!$ok) throw httpErr("Envoi de l'e-mail impossible (vérifiez la configuration du serveur de messagerie)");
+            return true;
+        } catch (Throwable $e) { self::journaliser('echec', (string)($o['to'] ?? ''), (string)($o['subject'] ?? '') . ' : ' . $e->getMessage(), Tenants::code()); throw $e; }
     }
 
     /** Réponse SMTP (éventuellement sur plusieurs lignes « 250-… » puis « 250 … ») : renvoie le code, lève une erreur si différent de l'attendu. */

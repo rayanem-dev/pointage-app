@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.65.2",
+   "date": "2026-12-11",
+   "fr": [
+    "Meilleur suivi des e-mails d'accès envoyés aux utilisateurs."
+   ],
+   "en": [
+    "Better tracking of the access e-mails sent to users."
+   ],
+   "ar": [
+    "تتبّع أفضل لرسائل الدخول المرسلة إلى المستخدمين."
+   ]
+  },
+  {
    "version": "3.65.1",
    "date": "2026-12-11",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "يظهر تذييل التطبيق بشكل أكثر ثباتًا."
-   ]
-  },
-  {
-   "version": "3.54.1",
-   "date": "2026-12-02",
-   "fr": [
-    "Le pied de page de l'application est mis à jour."
-   ],
-   "en": [
-    "The application footer is updated."
-   ],
-   "ar": [
-    "تم تحديث تذييل التطبيق."
    ]
   }
  ]

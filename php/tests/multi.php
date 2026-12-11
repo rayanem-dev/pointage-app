@@ -53,6 +53,12 @@ verif(count(donnees(appel($te, 'annuaireRecuperer', [['source' => 'base']]), 'r�
 verif(refuse(appel($te, 'annuaireRecuperer', [['source' => 'x']]), '/Source inconnue/'), 'récupération : source inconnue refusée');
 $ta2 = donnees(appel(null, 'login', ['admin@acme.fr', 'acmepw123', 'ACME']), 'login ACME')['token'];
 verif(!appel($ta2, 'annuaireRecuperation')['ok'], 'récupération réservée à l\'éditeur');
+// « je ne reçois pas le code » : l'écran répond toujours pareil, mais l'éditeur voit pourquoi dans le journal
+appel(null, 'passwordForgot', ['jean@nulle-part.fr', 'ZZZZ']); appel(null, 'passwordForgot', ['inconnu@acme.fr', 'ACME']); appel(null, 'passwordForgot', ['admin@acme.fr', 'ACME']);
+$jm = donnees(appel($te, 'mailJournal'), 'journal e-mails'); $types = array_column($jm, 'type');
+verif(in_array('societe_inconnue', $types, true) && in_array('adresse_inconnue', $types, true) && in_array('code_envoye', $types, true), 'journal des e-mails : société inconnue, adresse inconnue, code envoyé');
+verif(strpos(json_encode($jm), 'admin@acme.fr') === false && strpos(json_encode($jm), 'ad***@acme.fr') !== false, 'journal des e-mails : adresses masquées');
+verif(!appel($ta2, 'mailJournal')['ok'], 'journal des e-mails réservé à l\'éditeur');
 verif(!in_array($bk['id'], array_column(donnees(appel($ta2, 'backupList'), 'liste ACME'), 'id'), true), 'une société ne voit pas les sauvegardes des autres');
 verif(count($tables('c_acme_')) >= 15 && count($tables('c_beta_')) >= 15, 'chaque société a son jeu de tables');
 verif(refuse(appel($te, 'clientCreate', [['code' => 'ACME', 'nom' => 'X', 'admin_email' => 'x@x.fr']]), '/existe déjà/'), 'code en double refusé');

@@ -199,6 +199,7 @@ final class Rpc {
             'editeurContactSave' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => Tenants::setContact($u, $a[0] ?? [])],
             'smtpGet' => ['roles' => $A, 'fn' => function ($u) { Tenants::requireOwner($u); return Mail::reglagesGet(); }],
             'smtpSave' => ['roles' => $A, 'write' => true, 'fn' => function ($u, $a) { Tenants::requireOwner($u); return Mail::reglagesSave($a[0] ?? []); }],
+            'mailJournal' => ['roles' => $A, 'fn' => function ($u) { Tenants::requireOwner($u); return Mail::journal(); }],
             'smtpTest' => ['roles' => $A, 'fn' => function ($u) {
                 Tenants::requireOwner($u); $to = trim((string)($u['email'] ?? '')) ?: (string)Tenants::contact()['email'];
                 if (!Format::validEmail($to)) throw httpErr("Renseignez d'abord votre e-mail (Mon contact) pour recevoir le message d'essai");

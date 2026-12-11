@@ -1580,6 +1580,11 @@
   "لم يُقرأ أي نص في الوثيقة (خدمة القراءة مشغولة أو المسح باهت): انقر «إعادة القراءة» أو حدّد النوع والعون."
  ],
  [
+  "Aucun événement pour le moment.",
+  "No events yet.",
+  "لا توجد أحداث حتى الآن."
+ ],
+ [
   "Aucun événement.",
   "No events.",
   "لا توجد أحداث."
@@ -2910,6 +2915,11 @@
   "آخر يوم في العطلة (إلى)"
  ],
  [
+  "Derniers envois de codes et échecs",
+  "Latest code sends and failures",
+  "آخر عمليات إرسال الرموز والإخفاقات"
+ ],
+ [
   "Dernière connexion",
   "Last connection",
   "آخر اتصال"
@@ -3398,6 +3408,11 @@
   "Désignation (contrat)",
   "Designation (contract)",
   "التسمية (العقد)"
+ ],
+ [
+  "Détail",
+  "Detail",
+  "التفاصيل"
  ],
  [
   "Détail calcul du droit de congé (facultatif)",
@@ -5975,6 +5990,11 @@
   "لكل عون محدَّد، تأخذ الأيام بين آخر تسجيل وتاريخ النهاية آخر حالة (T أو R أو ABS). لا يُستبدل أي يوم مسجَّل مسبقًا؛ ثم صحّح يدويًا الأعوان الذين تغيّرت حالتهم."
  ],
  [
+  "Pour comprendre « je ne reçois rien » : l’écran de l’utilisateur répond toujours « e-mail envoyé » (pour ne pas révéler les comptes), mais la vraie raison apparaît ici. Adresses masquées.",
+  "To understand “I receive nothing”: the user’s screen always answers “e-mail sent” (so accounts are not revealed), but the real reason appears here. Addresses are masked.",
+  "لفهم «لا أتلقى شيئًا»: تجيب شاشة المستخدم دائمًا «تم إرسال البريد» (حتى لا تُكشف الحسابات)، لكن السبب الحقيقي يظهر هنا. العناوين مقنّعة."
+ ],
+ [
   "Pour les autres rôles",
   "For other roles",
   "للأدوار الأخرى"
@@ -8525,6 +8545,11 @@
   "الحالة"
  ],
  [
+  "Événement",
+  "Event",
+  "الحدث"
+ ],
+ [
   "à corriger",
   "to fix",
   "للتصحيح"
@@ -8630,6 +8655,11 @@
   "★ = النوع المطابق"
  ],
  [
+  "⚠ Adresse inconnue",
+  "⚠ Unknown address",
+  "⚠ عنوان غير معروف"
+ ],
+ [
   "⚠ Agent à choisir",
   "⚠ Choose the agent",
   "⚠ اختر العون"
@@ -8643,6 +8673,11 @@
   "⚠ Aucun responsable d’équipe pour cet agent : la demande revient à l’administrateur",
   "⚠ No team leader for this agent: the request goes to the administrator",
   "⚠ لا يوجد مسؤول فريق لهذا العون: يعود الطلب إلى المسؤول"
+ ],
+ [
+  "⚠ Code entreprise inconnu",
+  "⚠ Unknown company code",
+  "⚠ رمز مؤسسة غير معروف"
  ],
  [
   "⚠ Conversion PDF impossible (",
@@ -8698,6 +8733,11 @@
   "✓ Classé : ",
   "✓ Filed: ",
   "✓ تم التصنيف: "
+ ],
+ [
+  "✓ Code envoyé",
+  "✓ Code sent",
+  "✓ تم إرسال الرمز"
  ],
  [
   "✓ Complet",
@@ -8758,6 +8798,11 @@
   "✓ même nom",
   "✓ same name",
   "✓ نفس الاسم"
+ ],
+ [
+  "✗ Échec d’envoi",
+  "✗ Sending failed",
+  "✗ فشل الإرسال"
  ],
  [
   "➕ Créer un nouvel agent",
