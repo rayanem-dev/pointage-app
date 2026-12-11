@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.67.0",
+   "date": "2026-12-11",
+   "fr": [
+    "Nouvel écran d'accueil avec « سجل » en calligraphie, et bandeau d'installation toujours visible tant que l'application n'est pas installée."
+   ],
+   "en": [
+    "New home screen with “سجل” in calligraphy, and an install banner that stays visible until the app is installed."
+   ],
+   "ar": [
+    "شاشة ترحيب جديدة بخط «سجل» الكاليغرافي، وشريط تثبيت يبقى ظاهرًا حتى يتم تثبيت التطبيق."
+   ]
+  },
+  {
    "version": "3.66.1",
    "date": "2026-12-11",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "تُنشر مستجدات Sijil تلقائيًا في واجهة JawlaDev."
-   ]
-  },
-  {
-   "version": "3.56.0",
-   "date": "2026-12-05",
-   "fr": [
-    "Améliorations de fonctionnement et de fiabilité."
-   ],
-   "en": [
-    "Operating and reliability improvements."
-   ],
-   "ar": [
-    "تحسينات في التشغيل والموثوقية."
    ]
   }
  ]

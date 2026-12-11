@@ -226,7 +226,7 @@ function loginView() {
   var info = S.info || {};
   // Plusieurs clients sur ce déploiement : le code entreprise (lien d'invitation, QR code ou saisie) désigne le bon classeur.
   var code = h('input', { value: S.code === 'DEMO' ? '' : S.code, autocomplete: 'organization', placeholder: 'ex. HORIZON', style: 'text-transform:uppercase' });
-  var titre = h('h1', null, info.prestataire || 'Sijil');
+  var titre = h('h1', { style: 'text-align:center' }, info.prestataire || 'Sijil');
   var trouve = h('small', { class: 'muted', style: 'display:block;min-height:1.2em' });
   code.addEventListener('change', function () { call('appInfo', code.value).then(function (i) { titre.textContent = i.prestataire || 'Sijil'; }).catch(function () { titre.textContent = 'Sijil'; }); });
   if (info.multi) detecterEntreprise(code, function (r) { titre.textContent = r.nom || 'Sijil'; trouve.textContent = '✓ ' + tr('Entreprise détectée') + ' : ' + r.nom; });
@@ -242,7 +242,7 @@ function loginView() {
       S.notice = null; boot();
     });
   } },
-    h('img', { src: LOGO, alt: 'Sijil', width: 72, height: 72, style: 'display:block;margin:0 auto 6px' }), titre, h('p', { style: 'text-align:center;margin:-4px 0 4px;color:var(--accent);font-weight:600' }, 'Gestion du temps de travail'), h('p', { class: 'muted' }, 'Connectez-vous à votre espace'),
+    h('img', { src: LOGO, alt: 'Sijil', width: 72, height: 72, style: 'display:block;margin:0 auto 0' }), h('div', { class: 'sijil-ar', lang: 'ar', dir: 'rtl', 'aria-label': 'Sijil' }, h('span', { class: 'mot', 'aria-hidden': 'true' }, 'سجل'), h('span', { class: 'orn', 'aria-hidden': 'true' }, '❦')), titre, h('p', { style: 'text-align:center;margin:-4px 0 4px;color:var(--accent);font-weight:600' }, 'Gestion du temps de travail'), h('p', { class: 'muted' }, 'Connectez-vous à votre espace'),
     S.flash ? h('p', { class: 'msg err' }, S.flash) : null, S.notice ? h('p', { class: 'msg ok' }, S.notice) : null,
     info.demo ? h('div', { class: 'demohint' }, h('b', null, 'Essai immédiat, sans compte'), h('span', null, 'Identifiant ', h('code', null, 'demo'), ' · mot de passe ', h('code', null, 'demo')), h('small', null, 'Entreprise fictive : tout peut être essayé.'), h('button', { type: 'button', onclick: function () { email.value = 'demo'; pw.value = 'demo'; code.value = ''; form.requestSubmit(); } }, 'Entrer dans la démo')) : null,
     h('small', { style: 'text-align:center' }, 'Version ' + (info.version || '?')),

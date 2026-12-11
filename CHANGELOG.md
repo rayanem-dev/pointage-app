@@ -2,6 +2,11 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.67.0 — 2026-12-11 — Écran d'accueil et installation
+
+- Écran de connexion : « سجل » en calligraphie arabe ancienne (ruqʿa) au centre, avec son ornement, en clair comme en sombre.
+- Installation sur l'écran d'accueil : le bandeau « Installer Sijil » reste visible tant que l'application n'est pas installée, en français, anglais et arabe. Quand le navigateur ne propose rien, il indique « Menu du navigateur → Installer l'application » ; sur iPhone, la marche à suivre dans Safari. Une fois installée, il disparaît.
+
 ## 3.66.1 — 2026-12-11 — Sauvegardes : règle alignée sur JawlaDev
 
 - Les sauvegardes enregistrées sur le site sont limitées à 7, plus 3 faites automatiquement « avant restauration » ; les plus anciennes sont supprimées automatiquement, jamais une sauvegarde de moins de 7 jours.

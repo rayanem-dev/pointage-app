@@ -47,6 +47,13 @@ fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 14px; 
 .toolbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; } .toolbar h3 { margin: 0; }
 .monthnav { display: inline-flex; gap: 4px; } .monthnav input { width: auto; } .monthnav button { padding: 6px 12px; font-size: 1.1rem; line-height: 1; }
 .msg { margin: 8px 0; padding: 8px 12px; border-radius: 6px; } .msg.ok { background: var(--ok-bg); color: var(--ok-fg); } .msg.err { background: var(--err-bg); color: var(--err-fg); } .msg.warn { background: var(--card)3cd; color: var(--warn-fg); }
+/* « سجل » en calligraphie ruqʿa (police Aref Ruqaa, licence OFL, hébergée avec le site) au centre de l'écran d'accueil */
+@font-face { font-family: 'Aref Ruqaa'; font-weight: 700; font-style: normal; font-display: swap; src: url('fonts/ArefRuqaa-700.woff2') format('woff2'); }
+.sijil-ar { margin: 2px 0 6px; text-align: center; }
+.sijil-ar .mot { display: block; font-family: 'Aref Ruqaa', 'Amiri', 'Traditional Arabic', serif; font-weight: 700; font-size: 4.6rem; line-height: 1.15; color: #5b3a1e; text-shadow: 0 1px 0 rgba(255,255,255,.75), 0 3px 8px rgba(91,58,30,.28); letter-spacing: 0; }
+.sijil-ar .orn { display: flex; align-items: center; justify-content: center; gap: 10px; color: #a47a3f; font-size: 1rem; }
+.sijil-ar .orn::before, .sijil-ar .orn::after { content: ''; height: 1px; width: 56px; background: linear-gradient(90deg, transparent, #a47a3f); } .sijil-ar .orn::after { transform: scaleX(-1); }
+:root[data-theme="dark"] .sijil-ar .mot { color: #e8cf9f; text-shadow: 0 2px 10px rgba(0,0,0,.55); } :root[data-theme="dark"] .sijil-ar .orn { color: #c9a366; }
 .login { min-height: 100vh; display: grid; place-items: center; padding: 16px; } .login form { width: 100%; max-width: 380px; }
 .st-T { background: var(--c-T); } .st-R { background: var(--c-R); } .st-ABS { background: var(--c-ABS); color: #fff; }
 .st-T.prevu { background: var(--c-T_prevu); } .st-R.prevu { background: var(--c-R_prevu); } .prevu { color: var(--muted); font-style: italic; }
