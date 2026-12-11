@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.65.1",
+   "date": "2026-12-11",
+   "fr": [
+    "Les sauvegardes sont mieux protégées : chaque entreprise ne voit que les siennes."
+   ],
+   "en": [
+    "Backups are better protected: each company only sees its own."
+   ],
+   "ar": [
+    "النسخ الاحتياطية أفضل حماية: كل مؤسسة ترى نسخها فقط."
+   ]
+  },
+  {
    "version": "3.65.0",
    "date": "2026-12-11",
    "fr": [
@@ -180,22 +193,6 @@
    ],
    "ar": [
     "تم تحديث تذييل التطبيق."
-   ]
-  },
-  {
-   "version": "3.54.0",
-   "date": "2026-11-21",
-   "fr": [
-    "Totaux du mois et cumulés dans la grille et dans la fiche de pointage Excel et PDF, statistiques du mois sur le tableau de bord.",
-    "Nouveau type de poste « à la demande » (un topographe, par exemple), facturé seulement sur les jours pointés."
-   ],
-   "en": [
-    "Monthly and cumulative totals in the grid and in the Excel and PDF attendance sheet, monthly statistics on the dashboard.",
-    "New “on call” position type (a surveyor, for example), invoiced only for the days recorded."
-   ],
-   "ar": [
-    "مجاميع الشهر والمجاميع التراكمية في الجدول وفي ورقة الحضور بصيغة Excel وPDF، وإحصائيات الشهر في لوحة المتابعة.",
-    "نوع جديد من الوظائف «عند الطلب» (مساح مثلًا)، يُفوتَر فقط عن الأيام المسجَّلة."
    ]
   }
  ]

@@ -2100,6 +2100,29 @@ function NouveautesPage() {
 }
 
 // ---------- Vitrine (éditeur) : mes abonnés (sociétés qui achètent Sijil) et mes prospects ----------
+// Liste des clients perdue (après une restauration, par exemple) : retrouve les entreprises dans la base ou dans une sauvegarde. N'efface rien, n'écrase rien.
+function RecuperationCard() {
+  var box = msgBox(); var out = h('div', { style: 'display:grid;gap:10px' });
+  var chercher = h('button', { type: 'button' }, 'Rechercher les entreprises absentes de la liste');
+  chercher.onclick = function () {
+    act(chercher, box, function () { return call('annuaireRecuperation'); }).then(function (r) {
+      if (!r) return;
+      var nodes = [h('p', { class: 'muted' }, r.dans_annuaire + ' ' + tr('entreprise(s) dans la liste actuelle.'))];
+      if (r.orphelines.length) {
+        var b = h('button', { type: 'button', class: 'primary' }, 'Remettre ces entreprises dans la liste');
+        b.onclick = function () { act(b, box, function () { return call('annuaireRecuperer', { source: 'base' }); }, function (x) { return x.ajoutes.length + ' ' + tr('entreprise(s) remise(s) dans la liste') + ' : ' + x.ajoutes.join(', ') + '. ' + tr('Vérifiez leur licence.'); }).then(function (x) { if (x) { S.clientsFetched = false; chercher.click(); } }); };
+        nodes.push(h('div', { class: 'card compact' }, h('h3', null, tr('Entreprises retrouvées dans la base') + ' (' + r.orphelines.length + ')'), h('ul', null, r.orphelines.map(function (e) { return h('li', null, e.nom + ' (' + e.code + ')'); })), h('p', { class: 'muted' }, 'Leurs données sont intactes ; seule leur inscription dans la liste manque. La date de fin de licence est à ressaisir.'), b));
+      } else nodes.push(h('p', { class: 'msg ok' }, 'Aucune entreprise perdue : toutes celles de la base sont dans la liste.'));
+      r.sauvegardes.forEach(function (sv) {
+        var b2 = h('button', { type: 'button' }, 'Restaurer la liste depuis cette sauvegarde');
+        b2.onclick = function () { act(b2, box, function () { return call('annuaireRecuperer', { source: 'sauvegarde', id: sv.id }); }, function (x) { return x.ajoutes.length ? x.ajoutes.length + ' ' + tr('entreprise(s) remise(s) dans la liste') + ' : ' + x.ajoutes.join(', ') : tr('Rien à ajouter : toutes ces entreprises sont déjà dans la liste.'); }).then(function (x) { if (x) { S.clientsFetched = false; chercher.click(); } }); };
+        nodes.push(h('div', { class: 'card compact' }, h('h3', null, sv.nom), h('p', { class: 'muted' }, tr('Contient') + ' : ' + (sv.entreprises.join(', ') || '—')), b2));
+      });
+      out.replaceChildren.apply(out, nodes);
+    });
+  };
+  return h('details', { class: 'card' }, h('summary', null, h('b', null, 'Liste des clients incomplète ou perdue ?')), h('p', { class: 'muted' }, 'Après une restauration ou une fausse manœuvre, retrouvez les entreprises qui n’apparaissent plus dans la liste. Cette opération ajoute seulement ce qui manque : elle ne supprime et ne modifie jamais une entreprise existante.'), chercher, box, out);
+}
 function VitrinePage() {
   var tabs = [['clients', 'Abonnés'], ['prospects', 'Prospects']];
   var tab = S.vitrineTab === 'prospects' ? 'prospects' : 'clients';
@@ -2108,7 +2131,7 @@ function VitrinePage() {
     wrap.replaceChildren(h('nav', { class: 'tabs', role: 'tablist' }, tabs.map(function (t) {
       return h('button', { type: 'button', role: 'tab', class: t[0] === tab ? 'on' : '', 'aria-selected': t[0] === tab ? 'true' : 'false', onclick: function () { S.vitrineTab = t[0]; tab = t[0]; show(); } }, t[1]);
     })), body);
-    body.replaceChildren(tab === 'prospects' ? ProspectsPage() : ClientsPage());
+    body.replaceChildren(tab === 'prospects' ? ProspectsPage() : h('div', { style: 'display:grid;gap:16px' }, ClientsPage(), RecuperationCard()));
   }
   show();
   return wrap;

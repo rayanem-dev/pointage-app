@@ -44,11 +44,14 @@ final class Setup {
         return ['mode' => $mode === 'tout' ? 'tout' : 'donnees'];
     }
     // ----- sauvegardes -----
-    private static function dir(): string { $d = rtrim((string)conf('data_dir', SIJIL_ROOT . '/data'), '/') . '/backups'; if (!is_dir($d) && !@mkdir($d, 0750, true) && !is_dir($d)) throw httpErr('Dossier de sauvegarde inaccessible'); return $d; }
+    /** Une sauvegarde appartient à sa société : un sous-dossier par société (l'espace principal garde le dossier historique). */
+    private static function dir(): string { $d = rtrim((string)conf('data_dir', SIJIL_ROOT . '/data'), '/') . '/backups' . (Store::prefix() !== '' ? '/' . rtrim(Store::prefix(), '_') : ''); if (!is_dir($d) && !@mkdir($d, 0750, true) && !is_dir($d)) throw httpErr('Dossier de sauvegarde inaccessible'); return $d; }
     private static function file(string $id): string { if (!preg_match('/^B[0-9a-f]{16}$/', $id)) throw httpErr('Sauvegarde introuvable'); return self::dir() . '/' . $id . '.json'; }
+    /** Tables d'une société : l'annuaire des clients et les demandes d'essai sont communs à toutes les sociétés et n'en font pas partie. */
+    private static function tablesSauvegardees(): array { return array_values(array_filter(array_keys(CFG()['TABLES']), fn($t) => !in_array(strtolower($t), Store::GLOBALES, true))); }
     public static function backup(?array $user, $note = ''): array {
         $dump = ['version' => CFG()['VERSION'], 'tables' => [], 'pointage' => Store::pdo()->query('SELECT agent_id, DATE_FORMAT(jour,"%Y-%m-%d") AS jour, statut FROM ' . Store::t('pointage'))->fetchAll()];
-        foreach (array_keys(CFG()['TABLES']) as $t) $dump['tables'][$t] = Store::readTable($t);
+        foreach (self::tablesSauvegardees() as $t) $dump['tables'][$t] = Store::readTable($t);
         $id = 'B' . substr(bin2hex(random_bytes(8)), 0, 16); $stamp = date('Y-m-d H:i');
         $name = 'Sauvegarde ' . $stamp . ($note ? ' (' . $note . ')' : '');
         file_put_contents(self::file($id), json_encode(['nom' => $name, 'date' => nowIso(), 'dump' => $dump], JSON_UNESCAPED_UNICODE));
@@ -66,7 +69,7 @@ final class Setup {
         $j = json_decode((string)file_get_contents($f), true);
         if (empty($j['dump']['tables']['Params']) && !isset($j['dump']['tables']['Agents'])) throw httpErr("Ce fichier n'est pas une sauvegarde de l'application");
         $safety = self::backup($user, 'avant restauration');
-        foreach ($j['dump']['tables'] as $t => $rows) if (isset(CFG()['TABLES'][$t])) Store::writeTable($t, $rows);
+        foreach ($j['dump']['tables'] as $t => $rows) if (in_array($t, self::tablesSauvegardees(), true)) Store::writeTable($t, $rows); // jamais l'annuaire des clients, même dans une ancienne sauvegarde
         Store::pdo()->exec('DELETE FROM ' . Store::t('pointage'));
         $st = Store::pdo()->prepare('INSERT INTO ' . Store::t('pointage') . ' (agent_id, jour, statut) VALUES (?,?,?)');
         foreach ($j['dump']['pointage'] ?? [] as $r) $st->execute([$r['agent_id'], $r['jour'], $r['statut']]);

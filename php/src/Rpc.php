@@ -187,6 +187,8 @@ final class Rpc {
             'clients' => ['roles' => $A, 'fn' => fn($u) => Tenants::clients($u)],
             'clientCreate' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => Tenants::create($u, $a[0] ?? [])],
             'clientUpdate' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => Tenants::update($u, $a[0] ?? '', $a[1] ?? [])],
+            'annuaireRecuperation' => ['roles' => $A, 'fn' => fn($u) => Tenants::recuperation($u)],
+            'annuaireRecuperer' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => Tenants::recuperer($u, $a[0] ?? [])],
             'clientDelete' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => Tenants::remove($u, $a[0] ?? '', $a[1] ?? '')],
             'clientAcces' => ['roles' => $A, 'fn' => fn($u, $a) => Tenants::access($u, $a[0] ?? '', $a[1] ?? '')],
             'clientUtilisateurs' => ['roles' => $A, 'fn' => fn($u, $a) => Tenants::users($u, $a[0] ?? '')],

@@ -113,6 +113,47 @@ final class Tenants {
         array_unshift($rows, ['code' => $code, 'nom' => ($p['prestataire_nom'] ?? '') ?: 'Espace principal', 'classeur_id' => '', 'statut' => 'actif', 'fin_licence' => '', 'contact' => '', 'exec_url' => '', 'cree_le' => Dates::today(), 'note' => 'Espace principal (éditeur)', 'vitrine' => '0']);
         return $rows;
     }
+    // ----- récupération de l'annuaire (après une restauration qui l'aurait écrasé) -----
+    private static function sauvegardesAvecAnnuaire(): array {
+        $d = rtrim((string)conf('data_dir', SIJIL_ROOT . '/data'), '/') . '/backups'; $out = [];
+        foreach (glob($d . '/B*.json') ?: [] as $f) {
+            $j = json_decode((string)file_get_contents($f), true); $rows = $j['dump']['tables']['Clients'] ?? [];
+            if (!is_array($rows) || !$rows) continue;
+            $out[] = ['id' => basename($f, '.json'), 'nom' => (string)($j['nom'] ?? ''), 'date' => (string)($j['date'] ?? ''), 'entreprises' => array_values(array_map(fn($r) => (string)($r['nom'] ?? '') . ' (' . ($r['code'] ?? '') . ')', array_filter($rows, fn($r) => ($r['classeur_id'] ?? '') !== ''))), 'rows' => $rows];
+        }
+        usort($out, fn($a, $b) => strcmp($b['date'], $a['date']));
+        return $out;
+    }
+    /** Entreprises dont les tables existent dans la base mais qui ne sont plus dans l'annuaire. */
+    private static function entreprisesOrphelines(): array {
+        $connus = []; foreach (self::liste() as $c) if ($c['classeur_id'] !== '') $connus[$c['classeur_id']] = true;
+        $out = [];
+        foreach (Store::pdo()->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN) as $t) {
+            if (!preg_match('/^(c_[a-z0-9_-]{2,20}_)agents$/', $t, $m) || isset($connus[$m[1]])) continue;
+            $nom = ''; try { $nom = Store::withPrefixe($m[1], fn() => (string)(Params::get()['prestataire_nom'] ?? '')); } catch (Throwable $e) { /* tables incomplètes */ }
+            $code = strtoupper(trim($m[1], '_')); $code = substr($code, 2); // « c_acme_ » -> ACME
+            $out[] = ['code' => $code, 'nom' => $nom ?: $code, 'classeur_id' => $m[1]];
+        }
+        return $out;
+    }
+    public static function recuperation(array $u): array {
+        self::requireOwner($u);
+        return ['sauvegardes' => array_map(fn($b) => array_diff_key($b, ['rows' => 1]), self::sauvegardesAvecAnnuaire()), 'orphelines' => self::entreprisesOrphelines(), 'dans_annuaire' => count(array_filter(self::liste(), fn($c) => $c['classeur_id'] !== ''))];
+    }
+    /** Remet dans l'annuaire les entreprises absentes (depuis une sauvegarde, ou d'après les tables retrouvées dans la base). N'efface et ne modifie jamais une ligne existante. */
+    public static function recuperer(array $u, ?array $o): array {
+        self::requireOwner($u); $o = $o ?? []; $rows = self::liste(); $codes = array_column($rows, 'code'); $ajoutes = [];
+        if (($o['source'] ?? '') === 'sauvegarde') {
+            $b = null; foreach (self::sauvegardesAvecAnnuaire() as $x) if ($x['id'] === ($o['id'] ?? '')) $b = $x;
+            if (!$b) throw httpErr('Sauvegarde introuvable');
+            foreach ($b['rows'] as $r) { $r = array_merge(['code' => '', 'nom' => '', 'classeur_id' => '', 'statut' => 'actif', 'fin_licence' => '', 'contact' => '', 'exec_url' => '', 'cree_le' => '', 'note' => '', 'vitrine' => '0'], array_intersect_key($r, ['code' => 1, 'nom' => 1, 'classeur_id' => 1, 'statut' => 1, 'fin_licence' => 1, 'contact' => 1, 'exec_url' => 1, 'cree_le' => 1, 'note' => 1, 'vitrine' => 1])); if ($r['code'] === '' || in_array($r['code'], $codes, true)) continue; $rows[] = $r; $codes[] = $r['code']; $ajoutes[] = $r['nom']; }
+        } elseif (($o['source'] ?? '') === 'base') {
+            foreach (self::entreprisesOrphelines() as $e) { if (in_array($e['code'], $codes, true)) continue; $rows[] = ['code' => $e['code'], 'nom' => $e['nom'], 'classeur_id' => $e['classeur_id'], 'statut' => 'actif', 'fin_licence' => '', 'contact' => '', 'exec_url' => '', 'cree_le' => Dates::today(), 'note' => 'Retrouvée dans la base (licence à vérifier)', 'vitrine' => '0']; $codes[] = $e['code']; $ajoutes[] = $e['nom']; }
+        } else throw httpErr('Source inconnue');
+        if (!$ajoutes) return ['ajoutes' => []];
+        $rows = self::ligneEspacePrincipal($rows); self::sauver($rows);
+        return ['ajoutes' => $ajoutes];
+    }
     public static function create(array $u, ?array $o): array { self::requireOwner($u); return self::creer($o); }
     /** Création d'une société sans contrôle de droits : réservée à des appelants déjà authentifiés (console de l'éditeur ci-dessus, API d'administration JawlaDev signée). */
     public static function creer(?array $o): array {

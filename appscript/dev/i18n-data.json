@@ -1285,6 +1285,11 @@
   "التطبيق غير مثبّت: على مالك المصنّف تشغيل القائمة «Sijil ← تثبيت / تحديث الهيكل»."
  ],
  [
+  "Après une restauration ou une fausse manœuvre, retrouvez les entreprises qui n’apparaissent plus dans la liste. Cette opération ajoute seulement ce qui manque : elle ne supprime et ne modifie jamais une entreprise existante.",
+  "After a restore or a mistake, find the companies that no longer appear in the list. This only adds what is missing: it never deletes or changes an existing company.",
+  "بعد استعادة أو خطأ، اعثر على المؤسسات التي لم تعد تظهر في القائمة. هذه العملية تضيف ما ينقص فقط: لا تحذف ولا تعدّل أي مؤسسة موجودة."
+ ],
+ [
   "Att. N°",
   "Stmt. No.",
   "كشف رقم"
@@ -1628,6 +1633,11 @@
   "Aucune demande.",
   "No requests.",
   "لا توجد طلبات."
+ ],
+ [
+  "Aucune entreprise perdue : toutes celles de la base sont dans la liste.",
+  "No company lost: all those in the database are in the list.",
+  "لا توجد مؤسسة مفقودة: كل مؤسسات قاعدة البيانات في القائمة."
  ],
  [
   "Aucune fonction au contrat : rien à valider (Setup → Contrats).",
@@ -2403,6 +2413,11 @@
   "Contactez l’éditeur pour renouveler.",
   "Contact the publisher to renew.",
   "اتصل بالناشر للتجديد."
+ ],
+ [
+  "Contient",
+  "Contains",
+  "تحتوي على"
  ],
  [
   "Contrat",
@@ -3665,6 +3680,11 @@
   "شركة وهمية: يمكن تجربة كل شيء."
  ],
  [
+  "Entreprises retrouvées dans la base",
+  "Companies found in the database",
+  "مؤسسات عُثر عليها في قاعدة البيانات"
+ ],
+ [
   "Entrer (essai)",
   "Enter (trial)",
   "دخول (تجريبي)"
@@ -4865,6 +4885,11 @@
   "مفتاحا اللغة والوضع الداكن أسفل اليمين متحاذيان."
  ],
  [
+  "Leurs données sont intactes ; seule leur inscription dans la liste manque. La date de fin de licence est à ressaisir.",
+  "Their data is intact; only their entry in the list is missing. The licence end date must be re-entered.",
+  "بياناتها سليمة؛ ينقصها فقط تسجيلها في القائمة. يجب إعادة إدخال تاريخ نهاية الرخصة."
+ ],
+ [
   "Libellé sur la fiche",
   "Label on the sheet",
   "التسمية في الورقة"
@@ -4903,6 +4928,11 @@
   "Lire et renommer les fichiers sur mon PC avant l’envoi (rien n’est envoyé tant que vous n’avez pas validé)",
   "Read and rename the files on my PC before sending (nothing is sent until you confirm)",
   "قراءة الملفات وإعادة تسميتها على حاسوبي قبل الإرسال (لا يُرسل شيء قبل تأكيدك)"
+ ],
+ [
+  "Liste des clients incomplète ou perdue ?",
+  "Client list incomplete or lost?",
+  "قائمة الزبائن ناقصة أو مفقودة؟"
  ],
  [
   "Logo du client",
@@ -6225,6 +6255,11 @@
   "البحث في المساعدة"
  ],
  [
+  "Rechercher les entreprises absentes de la liste",
+  "Search for companies missing from the list",
+  "البحث عن المؤسسات الغائبة عن القائمة"
+ ],
+ [
   "Reconnaître l’agent automatiquement",
   "Recognise the agent automatically",
   "التعرّف على العون تلقائيًا"
@@ -6323,6 +6358,11 @@
   "Remarques sans réponse",
   "Unanswered remarks",
   "ملاحظات دون رد"
+ ],
+ [
+  "Remettre ces entreprises dans la liste",
+  "Put these companies back in the list",
+  "إعادة هذه المؤسسات إلى القائمة"
  ],
  [
   "Remettre la démonstration à zéro ? Les ajouts des visiteurs sont effacés.",
@@ -6470,6 +6510,11 @@
   "استعادة من ملف"
  ],
  [
+  "Restaurer la liste depuis cette sauvegarde",
+  "Restore the list from this backup",
+  "استعادة القائمة من هذه النسخة"
+ ],
+ [
   "Reste",
   "Remaining",
   "المتبقي"
@@ -6553,6 +6598,11 @@
   "Rien n’est encore dans l’espace des agents. Corrigez si besoin (agent, type, dates, nom), cochez les documents à envoyer, puis envoyez : chaque agent est prévenu par e-mail. Un document non envoyé est retiré automatiquement de la liste après 3 jours.",
   "Nothing is in the agents' space yet. Correct if needed (agent, type, dates, name), tick the documents to send, then send: each agent is notified by e-mail. A document that is not sent is automatically removed from the list after 3 days.",
   "لا شيء في فضاء الأعوان بعد. صحّح عند الحاجة (العون، النوع، التواريخ، الاسم)، حدّد المستندات المراد إرسالها ثم أرسل: يُبلَّغ كل عون بالبريد الإلكتروني. يُزال تلقائيًا من القائمة أي مستند لم يُرسل بعد 3 أيام."
+ ],
+ [
+  "Rien à ajouter : toutes ces entreprises sont déjà dans la liste.",
+  "Nothing to add: all these companies are already in the list.",
+  "لا شيء للإضافة: كل هذه المؤسسات موجودة في القائمة."
  ],
  [
   "Rien à copier : les agents cochés sont à jour jusqu'au ",
@@ -6983,6 +7033,11 @@
   "Son pointage, ses documents et son dossier seront effacés. Cette action est irréversible : pensez à faire une sauvegarde. Tapez SUPPRIMER pour confirmer.",
   "Their attendance, documents and file will be erased. This cannot be undone: make a backup first. Type SUPPRIMER to confirm.",
   "سيتم محو حضوره ووثائقه وملفه. لا يمكن التراجع عن هذا الإجراء: أنشئ نسخة احتياطية أولًا. اكتب SUPPRIMER للتأكيد."
+ ],
+ [
+  "Source inconnue",
+  "Unknown source",
+  "مصدر غير معروف"
  ],
  [
   "Statut",
@@ -7820,6 +7875,11 @@
   "جارٍ التحقق…"
  ],
  [
+  "Vérifiez leur licence.",
+  "Check their licence.",
+  "تحقّق من رخصتها."
+ ],
+ [
   "Yennayer (Nouvel an amazigh)",
   "Yennayer (Amazigh New Year)",
   "يناير (رأس السنة الأمازيغية)"
@@ -8028,6 +8088,16 @@
   "en poste",
   "on duty",
   "في الخدمة"
+ ],
+ [
+  "entreprise(s) dans la liste actuelle.",
+  "company(ies) in the current list.",
+  "مؤسسة(مؤسسات) في القائمة الحالية."
+ ],
+ [
+  "entreprise(s) remise(s) dans la liste",
+  "company(ies) put back in the list",
+  "مؤسسة(مؤسسات) أُعيدت إلى القائمة"
  ],
  [
   "ex. HORIZON",

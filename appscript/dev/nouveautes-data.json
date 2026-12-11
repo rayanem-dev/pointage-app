@@ -1,4 +1,15 @@
 {
+ "3.65.1": {
+  "fr": [
+   "Les sauvegardes sont mieux protégées : chaque entreprise ne voit que les siennes."
+  ],
+  "en": [
+   "Backups are better protected: each company only sees its own."
+  ],
+  "ar": [
+   "النسخ الاحتياطية أفضل حماية: كل مؤسسة ترى نسخها فقط."
+  ]
+ },
  "3.65.0": {
   "fr": [
    "À la connexion, l'entreprise se reconnaît dès la troisième lettre tapée ; les formulaires s'adaptent mieux au téléphone."

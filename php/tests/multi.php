@@ -34,6 +34,26 @@ verif($det('acm') === null, 'détection : deux entreprises possibles = aucune (p
 verif(($det('ACME')['code'] ?? '') === 'ACME', 'détection : code exact prioritaire');
 verif($det('admin') === null && $det('demo') === null, 'détection : codes réservés jamais proposés');
 foreach (['SETERSUD', 'ACMEX'] as $cc) appel($te, 'clientDelete', [$cc, $cc]); // retour à deux sociétés pour la suite
+// sauvegardes serveur : jamais l'annuaire des clients ; une restauration ne le touche pas ; récupération si l'annuaire a été perdu
+$bk = donnees(appel($te, 'backupCreate'), 'sauvegarde serveur'); $fb = rtrim((string)conf('data_dir'), '/') . '/backups/' . $bk['id'] . '.json';
+$dump = json_decode((string)file_get_contents($fb), true);
+verif(!isset($dump['dump']['tables']['Clients']) && !isset($dump['dump']['tables']['Prospects']) && isset($dump['dump']['tables']['Agents']), 'la sauvegarde ne contient pas l\'annuaire des clients');
+$avant = count(Store::withPrefixe('', fn() => Store::readTable('Clients')));
+$ancien = json_decode((string)file_get_contents($fb), true); $ancien['dump']['tables']['Clients'] = []; file_put_contents($fb, json_encode($ancien)); // ancienne sauvegarde : annuaire vide
+donnees(appel($te, 'backupRestore', [$bk['id'], 'RESTAURER']), 'restauration');
+Store::reset(); Tenants::recharger();
+verif(count(Store::withPrefixe('', fn() => Store::readTable('Clients'))) === $avant, 'restaurer une sauvegarde ne touche pas à l\'annuaire des clients');
+// annuaire perdu : retrouvé d'après la base, puis d'après une sauvegarde qui le contient
+Store::withPrefixe('', fn() => Store::writeTable('Clients', [])); Tenants::recharger();
+$rc = donnees(appel($te, 'annuaireRecuperation'), 'recuperation'); $codesO = array_column($rc['orphelines'] ?? [], 'code');
+verif(in_array('ACME', $codesO, true) && $rc['dans_annuaire'] === 0, 'récupération : les entreprises de la base sont retrouvées');
+$rr = donnees(appel($te, 'annuaireRecuperer', [['source' => 'base']]), 'récupérer'); Tenants::recharger();
+$noms = array_column(donnees(appel($te, 'clients'), 'liste')['clients'] ?? [], 'code'); verif(in_array('ACME', $noms, true) && count($rr['ajoutes']) >= 1, 'récupération : ACME de retour dans l\'annuaire');
+verif(count(donnees(appel($te, 'annuaireRecuperer', [['source' => 'base']]), 'récupérer 2')['ajoutes']) === 0, 'récupération : idempotente (rien en double)');
+verif(refuse(appel($te, 'annuaireRecuperer', [['source' => 'x']]), '/Source inconnue/'), 'récupération : source inconnue refusée');
+$ta2 = donnees(appel(null, 'login', ['admin@acme.fr', 'acmepw123', 'ACME']), 'login ACME')['token'];
+verif(!appel($ta2, 'annuaireRecuperation')['ok'], 'récupération réservée à l\'éditeur');
+verif(!in_array($bk['id'], array_column(donnees(appel($ta2, 'backupList'), 'liste ACME'), 'id'), true), 'une société ne voit pas les sauvegardes des autres');
 verif(count($tables('c_acme_')) >= 15 && count($tables('c_beta_')) >= 15, 'chaque société a son jeu de tables');
 verif(refuse(appel($te, 'clientCreate', [['code' => 'ACME', 'nom' => 'X', 'admin_email' => 'x@x.fr']]), '/existe déjà/'), 'code en double refusé');
 verif(refuse(appel($te, 'clientCreate', [['code' => 'ADMIN', 'nom' => 'X', 'admin_email' => 'x@x.fr']]), '/Code : 2 à 20/'), 'code réservé refusé');
