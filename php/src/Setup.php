@@ -55,7 +55,16 @@ final class Setup {
         $id = 'B' . substr(bin2hex(random_bytes(8)), 0, 16); $stamp = date('Y-m-d H:i');
         $name = 'Sauvegarde ' . $stamp . ($note ? ' (' . $note . ')' : '');
         file_put_contents(self::file($id), json_encode(['nom' => $name, 'date' => nowIso(), 'dump' => $dump], JSON_UNESCAPED_UNICODE));
+        self::purgerAnciennes();
         return ['id' => $id, 'nom' => $name, 'par' => $user ? $user['nom'] : ''];
+    }
+    const GARDER = 7; const GARDER_SECURITE = 3; // même règle que la console JawlaDev : 7 sauvegardes, et 3 « avant restauration » (sécurité)
+    /** Rétention : au-delà du quota, les plus anciennes sont supprimées — mais jamais une sauvegarde de moins de 7 jours (par société, séparément pour la sécurité). */
+    private static function purgerAnciennes(): void {
+        $fichiers = []; foreach (glob(self::dir() . '/B*.json') ?: [] as $f) { $j = json_decode((string)file_get_contents($f), true); if ($j) $fichiers[] = ['f' => $f, 'date' => (string)($j['date'] ?? ''), 'secu' => strpos((string)($j['nom'] ?? ''), 'avant restauration') !== false]; }
+        usort($fichiers, fn($a, $b) => strcmp($b['date'], $a['date']));
+        $n = ['n' => 0, 's' => 0];
+        foreach ($fichiers as $x) { $k = $x['secu'] ? 's' : 'n'; $n[$k]++; if ($n[$k] > ($x['secu'] ? self::GARDER_SECURITE : self::GARDER) && $x['date'] < gmdate('Y-m-d\TH:i:s', time() - 7 * 86400)) @unlink($x['f']); } // jamais une sauvegarde de moins de 7 jours
     }
     public static function listBackups(): array {
         $out = [];

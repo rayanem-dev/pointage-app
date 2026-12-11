@@ -58,6 +58,17 @@ jobs:
           case "$FTP_PUBLIC_DIR$FTP_APP_DIR$SERVER_APP_PATH" in *[!A-Za-z0-9/._~-]*) echo "::error::Les dossiers ne doivent contenir que lettres, chiffres, / . _ ~ -"; exit 1;; esac
           for f in $(find php -name '*.php'); do php -l "$f" > /dev/null || { echo "::error::Erreur de syntaxe PHP : $f"; exit 1; }; done
           echo "Code PHP vérifié."
+
+      # Norme JawlaDev (lib/hebergement) : sauvegarde du code et de la base AVANT chaque publication, par le panneau de la vitrine.
+      # Secret facultatif ADMIN_PASSWORD (le même que la vitrine) ; sans lui, ou si le site n'est pas renseigné dans le panneau, l'étape échoue sans bloquer l'envoi.
+      - name: Sauvegarde avant publication
+        continue-on-error: true
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          [ -n "$ADMIN_PASSWORD" ] || { echo "::warning::Secret ADMIN_PASSWORD absent : aucune sauvegarde avant publication (voir lib/hebergement/README.md)"; exit 0; }
+          T=$(php -r 'echo hash_hmac("sha256", "backup-cron", hash("sha256", "jd-doc-link|" . getenv("ADMIN_PASSWORD")));')
+          curl -fsS --max-time 240 "https://jawladev.com/api/backup-cron.php?t=$T&site=sijil" | head -c 400
           # notes de version publiques : la première version de nouveautes.json doit être celle de version.json (sinon générer : node appscript/dev/gen-nouveautes.js)
           node -e "const v=require('./version.json').version, n=require('./nouveautes.json').versions; if(!n.length||n[0].version!==v||n.length>20){console.error('::error::nouveautes.json (' + (n[0]&&n[0].version) + ') ne correspond pas à version.json (' + v + ')');process.exit(1)}"
 

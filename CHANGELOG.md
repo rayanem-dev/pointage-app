@@ -2,6 +2,10 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.66.1 — 2026-12-11 — Sauvegardes : règle alignée sur JawlaDev
+
+- Les sauvegardes enregistrées sur le site sont limitées à 7, plus 3 faites automatiquement « avant restauration » ; les plus anciennes sont supprimées automatiquement, jamais une sauvegarde de moins de 7 jours.
+
 ## 3.66.0 — 2026-12-11 — Restauration sécurisée et espace toujours visible
 
 - Restaurer une sauvegarde en fichier vérifie maintenant qu'elle vient bien de l'espace où l'on se trouve : un fichier d'une autre entreprise est refusé, sauf si l'on tape le code de l'espace actuel pour confirmer.

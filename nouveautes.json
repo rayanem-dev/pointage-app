@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.66.1",
+   "date": "2026-12-11",
+   "fr": [
+    "Les anciennes sauvegardes sont maintenant nettoyées automatiquement."
+   ],
+   "en": [
+    "Old backups are now cleaned up automatically."
+   ],
+   "ar": [
+    "تُنظَّف النسخ الاحتياطية القديمة الآن تلقائيًا."
+   ]
+  },
+  {
    "version": "3.66.0",
    "date": "2026-12-11",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "تحسينات في التشغيل والموثوقية."
-   ]
-  },
-  {
-   "version": "3.55.0",
-   "date": "2026-12-05",
-   "fr": [
-    "Petites améliorations de fonctionnement."
-   ],
-   "en": [
-    "Small operating improvements."
-   ],
-   "ar": [
-    "تحسينات صغيرة في التشغيل."
    ]
   }
  ]

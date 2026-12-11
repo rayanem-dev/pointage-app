@@ -43,6 +43,12 @@ $ancien = json_decode((string)file_get_contents($fb), true); $ancien['dump']['ta
 donnees(appel($te, 'backupRestore', [$bk['id'], 'RESTAURER']), 'restauration');
 Store::reset(); Tenants::recharger();
 verif(count(Store::withPrefixe('', fn() => Store::readTable('Clients'))) === $avant, 'restaurer une sauvegarde ne touche pas à l\'annuaire des clients');
+// rétention : au-delà de 7 (et 3 « avant restauration »), seules les sauvegardes de plus de 7 jours partent ; les récentes restent toujours
+$dirB = rtrim((string)conf('data_dir'), '/') . '/backups'; $vieux = [];
+for ($i = 0; $i < 10; $i++) { $id = 'B' . bin2hex(random_bytes(8)); $vieux[] = $id; file_put_contents("$dirB/$id.json", json_encode(['nom' => 'Sauvegarde ancienne', 'date' => gmdate('Y-m-d\\TH:i:s', time() - (30 + $i) * 86400), 'dump' => ['tables' => ['Agents' => [['id' => 'x']]], 'pointage' => []]])); }
+$recents = []; for ($i = 0; $i < 9; $i++) $recents[] = donnees(appel($te, 'backupCreate'), 'sauvegarde récente')['id'];
+$restent = array_filter($vieux, fn($id) => is_file("$dirB/$id.json")); $recentsOk = count(array_filter($recents, fn($id) => is_file("$dirB/$id.json")));
+verif(count($restent) === 0 && $recentsOk === 9, 'rétention : les anciennes au-delà du quota sont purgées, les récentes jamais (' . count($restent) . ' anciennes, ' . $recentsOk . '/9 récentes)');
 // annuaire perdu : retrouvé d'après la base, puis d'après une sauvegarde qui le contient
 Store::withPrefixe('', fn() => Store::writeTable('Clients', [])); Tenants::recharger();
 $rc = donnees(appel($te, 'annuaireRecuperation'), 'recuperation'); $codesO = array_column($rc['orphelines'] ?? [], 'code');

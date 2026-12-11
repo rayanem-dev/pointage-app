@@ -1,4 +1,15 @@
 {
+ "3.66.1": {
+  "fr": [
+   "Les anciennes sauvegardes sont maintenant nettoyées automatiquement."
+  ],
+  "en": [
+   "Old backups are now cleaned up automatically."
+  ],
+  "ar": [
+   "تُنظَّف النسخ الاحتياطية القديمة الآن تلقائيًا."
+  ]
+ },
  "3.66.0": {
   "fr": [
    "Restaurer une sauvegarde est plus sûr : Sijil vérifie qu'elle appartient bien à l'espace actuel."
