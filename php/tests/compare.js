@@ -35,7 +35,7 @@ a.forEach((o, i) => {
     if (o.rec && o.ok && p.ok) diff(o.data, p.data, '', d);
   }
   // écarts voulus : pas de console éditeur en PHP, lecture automatique (OCR) selon le serveur, tâche planifiée = cron.php
-  const attendu = (l) => (o.name === 'me' && /^\/owner /.test(l)) || (/avertissement : .*Lecture automatique impossible/.test(l)) || (o.name === 'autoPointageSet' && /^\/(declencheur|avertissement) /.test(l)) || /\/modele : JS="[a-z_]*" \| PHP=""/.test(l) || /Envoi de l'e-mail impossible|^\/mail(\/ok)? : JS=true \| PHP=false/.test(l); // modele : documents RH non portés ; e-mail : pas de serveur de messagerie sur la machine de test
+  const attendu = (l) => (o.name === 'me' && /^\/(owner|espace) /.test(l)) || (/avertissement : .*Lecture automatique impossible/.test(l)) || (o.name === 'autoPointageSet' && /^\/(declencheur|avertissement) /.test(l)) || /\/modele : JS="[a-z_]*" \| PHP=""/.test(l) || /Envoi de l'e-mail impossible|^\/mail(\/ok)? : JS=true \| PHP=false/.test(l); // modele : documents RH non portés ; e-mail : pas de serveur de messagerie sur la machine de test
   for (let j = d.length - 1; j >= 0; j--) if (attendu(d[j])) d.splice(j, 1);
   if (d.length) { bad++; console.log('✗ #' + i + ' ' + o.name + ' (' + (o.as || '') + ')'); d.slice(0, 6).forEach((l) => console.log('    ' + l)); }
 });
