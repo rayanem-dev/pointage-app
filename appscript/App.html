@@ -1597,16 +1597,19 @@ function DocumentsPage() {
 
 // ---------- agents et véhicules ----------
 function noAcc(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
-function AgentsPage() {
+// Deux vues d'une même liste de comptes : « personnel » (agents, responsables pointés, véhicules : contrat, fonction, rotation) et « utilisateurs »
+// (tous les comptes qui ont un mot de passe : rôle, droits, accès, mot de passe). Chaque action n'existe que dans l'une des deux.
+function AgentsPage(opts) {
+  opts = opts || {}; var UT = opts.mode === 'utilisateurs'; var roleFiltre = '';
   var isAdmin = S.user.role === 'admin';
   var wrap = h('div', { style: 'display:grid;gap:16px' });
   var eff = { contrats: [], strict: true, rotation: {} }; var agents = []; var editing = null; var flash = null; var accessSend = true; var lastAccess = null; // accessSend : envoyer les accès par e-mail à la création ; lastAccess : dernier compte créé
   var st = blank();
   var formHost = h('div'); var listHost = h('div');
-  function blank() { return { type: 'personne', nom: '', email: '', role: 'agent', fonction: '', affectation: '', contrat: S.user.role === 'chef' ? (S.user.contrat || '') : '', chef_id: '', acces_setup: false, acces_exports: false, acces_rh: false, portee: '', password: '', rotation: '', date_entree: '', contrat_debut: '', contrat_fin: '' }; }
+  function blank() { return { type: 'personne', nom: '', email: '', role: UT ? 'chef' : 'agent', fonction: '', affectation: '', contrat: S.user.role === 'chef' ? (S.user.contrat || '') : '', chef_id: '', acces_setup: false, acces_exports: false, acces_rh: false, portee: '', password: '', rotation: '', date_entree: '', contrat_debut: '', contrat_fin: '' }; }
   function fromAgent(a) { return { type: a.type === 'vehicule' ? 'vehicule' : 'personne', nom: a.nom, email: a.email, role: a.role, fonction: a.fonction, affectation: a.affectation, contrat: a.contrat, chef_id: a.chef_id, acces_setup: a.acces_setup === '1', acces_exports: a.acces_exports === '1', acces_rh: a.acces_rh === '1', portee: a.role === 'chef' ? (a.portee || '') : '', password: '', rotation: a.rotation || '', date_entree: a.date_entree || '', contrat_debut: a.contrat_debut || '', contrat_fin: a.contrat_fin || '' }; }
   function load() {
-    Promise.all([call('agentsManage'), call('contratsLite')]).then(function (r) { agents = r[0]; eff = r[1]; drawForm(); drawList(); if (isAdmin && !importHost.firstChild) importHost.replaceChildren(importCard()); })
+    Promise.all([call('agentsManage'), call('contratsLite')]).then(function (r) { agents = r[0]; eff = r[1]; drawForm(); drawList(); if (isAdmin && !UT && !importHost.firstChild) importHost.replaceChildren(importCard()); })
       .catch(function (e) { listHost.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
   }
   function contratInfo() { return eff.contrats.filter(function (c) { return c.numero === st.contrat; })[0]; }
@@ -1640,7 +1643,7 @@ function AgentsPage() {
     var nom = bind(h('input', { value: st.nom, required: true, placeholder: vh ? 'ex. 123-456-16 Toyota Hilux' : '' }), 'nom');
     var email = bind(h('input', { type: 'email', value: st.email, required: true }), 'email');
     var aff = bind(h('input', { value: st.affectation, placeholder: 'ex. Hassi Demo' }), 'affectation');
-    var role = h('select', null, ['agent', 'chef', 'admin', 'client'].map(function (r) { return h('option', { value: r }, { agent: 'Agent', chef: 'Responsable d’équipe', admin: 'Administrateur', client: 'Client (consultation seule)' }[r]); }));
+    var role = h('select', null, ['agent', 'chef', 'admin', 'client'].filter(function (r) { return !UT || r !== 'agent' || (editing && editing.role === 'agent'); }).map(function (r) { return h('option', { value: r }, { agent: 'Agent', chef: 'Responsable d’équipe', admin: 'Administrateur', client: 'Client (consultation seule)' }[r]); }));
     role.value = st.role; role.addEventListener('change', function () { st.role = role.value; drawForm(); }); // les droits du responsable n'apparaissent que pour ce rôle
     var chef = h('select', null, h('option', { value: '' }, '—'), chefs.map(function (c) { return h('option', { value: c.id }, c.nom); }));
     chef.value = st.chef_id; chef.addEventListener('change', function () { st.chef_id = chef.value; });
@@ -1651,7 +1654,7 @@ function AgentsPage() {
     var dEntree = bind(h('input', { type: 'date', value: st.date_entree }), 'date_entree');
     var dDebut = bind(h('input', { type: 'date', value: st.contrat_debut }), 'contrat_debut'); var dFin = bind(h('input', { type: 'date', value: st.contrat_fin }), 'contrat_fin');
     var pw = bind(h('input', { minlength: 6, value: st.password, placeholder: 'généré automatiquement si vide' }), 'password');
-    var box = msgBox(); var btn = h('button', { class: 'primary' }, editing ? 'Enregistrer' : (vh ? 'Ajouter le véhicule' : "Créer l'agent"));
+    var box = msgBox(); var btn = h('button', { class: 'primary' }, editing ? 'Enregistrer' : (vh ? 'Ajouter le véhicule' : (UT ? 'Créer le compte' : "Créer l'agent")));
     if (flash) { box.show(flash, true); flash = null; }
     var form = h('form', { class: 'card compact', onsubmit: function (ev) {
       ev.preventDefault();
@@ -1669,13 +1672,13 @@ function AgentsPage() {
         var after = function () { editing = null; st = blank(); load(); };
         if (wantMail && lastAccess) { call('agentEnvoyerAcces', lastAccess.id, lastAccess.password).then(function (x) { lastAccess.sent = true; flash += ' · e-mail envoyé à ' + x.to; }).catch(function (e) { flash += ' · e-mail non envoyé : ' + e.message; }).then(after); } else after();
       });
-    } }, h('h2', null, editing ? (vh ? 'Modifier le véhicule' : "Modifier l'agent") : (vh ? 'Nouveau véhicule (VH)' : 'Nouvel agent')),
+    } }, h('h2', null, editing ? (vh ? 'Modifier le véhicule' : (UT ? "Modifier l'utilisateur" : "Modifier l'agent")) : (vh ? 'Nouveau véhicule (VH)' : (UT ? 'Nouvel utilisateur' : 'Nouvel agent'))),
       isAdmin ? null : h('p', { class: 'muted' }, 'Rattaché à votre groupe.'),
-      h('div', { class: 'row' }, field('Type', type), field(vh ? 'Immatriculation / identifiant' : 'Nom et prénom', nom, 'grow2'), vh ? null : field('Email (identifiant)', email, 'grow2'), (isAdmin && !vh) ? field('Rôle', role) : null),
-      h('div', { class: 'row' }, field('N° contrat de prestation', contrat), field(vh ? 'Véhicule du contrat' : 'Métier / fonction (prévu au contrat)', h('div', null, fonctionControl())), field('Affectation', aff), vh ? null : field('Rotation', rot.node), isAdmin ? field('Responsable d’équipe', chef, null, chefs.length ? null : "Aucun responsable d’équipe : créez d'abord un compte avec le rôle « Responsable d’équipe »") : null),
-      vh ? null : h('div', { class: 'row' }, field('Date d’entrée', dEntree, null, 'Reprise sur les documents RH (certificat, attestation).'), field('Début du contrat de l’agent', dDebut, null, 'Vide = date du contrat de prestation.'), field('Fin du contrat de l’agent', dFin, null, 'Vide = fin du contrat de prestation. Reprise dans le titre de congé (expiration du contrat).')),
+      h('div', { class: 'row' }, UT ? null : field('Type', type), field(vh ? 'Immatriculation / identifiant' : 'Nom et prénom', nom, 'grow2'), vh ? null : field('Email (identifiant)', email, 'grow2'), (isAdmin && !vh && UT) ? field('Rôle', role) : null),
+      UT ? (st.role === 'client' ? h('div', { class: 'row' }, field('N° contrat de prestation', contrat)) : st.role === 'chef' ? h('div', { class: 'row' }, field('N° contrat de prestation', contrat), field('Métier / fonction (prévu au contrat)', h('div', null, fonctionControl()))) : null) : h('div', { class: 'row' }, field('N° contrat de prestation', contrat), field(vh ? 'Véhicule du contrat' : 'Métier / fonction (prévu au contrat)', h('div', null, fonctionControl())), field('Affectation', aff), vh ? null : field('Rotation', rot.node), isAdmin ? field('Responsable d’équipe', chef, null, chefs.length ? null : "Aucun responsable d’équipe : créez d'abord un compte avec le rôle « Responsable d’équipe »") : null),
+      (vh || UT) ? null : h('div', { class: 'row' }, field('Date d’entrée', dEntree, null, 'Reprise sur les documents RH (certificat, attestation).'), field('Début du contrat de l’agent', dDebut, null, 'Vide = date du contrat de prestation.'), field('Fin du contrat de l’agent', dFin, null, 'Vide = fin du contrat de prestation. Reprise dans le titre de congé (expiration du contrat).')),
       st.role === 'client' && !vh ? h('p', { class: 'msg warn' }, "Compte de consultation du client : il suit le pointage, les contrats, les attachements et les factures validés (PDF), sans rien modifier et sans accès au Setup, aux demandes ni aux documents des agents. Le n° de contrat ci-dessus limite ce qu'il voit (vide = tout).") : null,
-      (isAdmin && !vh && st.role === 'chef') ? (function () {
+      (isAdmin && !vh && UT && st.role === 'chef') ? (function () {
         // Responsable d'équipe : le pointage de son équipe et le suivi des demandes sont inclus d'office ; seuls les droits d'édition se cochent.
         var mode = (S.params && S.params.chef_exports) || 'individuel'; if (mode !== 'individuel') { exps.checked = mode === 'tous'; exps.disabled = true; }
         var perim = h('select', { disabled: !!(editing && editing.origine) }, h('option', { value: '' }, 'Les agents de son contrat (automatique)'), h('option', { value: 'tous' }, 'Tous les agents, tous contrats'), h('option', { value: 'equipe' }, 'Seulement les agents qui lui sont rattachés')); perim.value = st.portee; perim.onchange = function () { st.portee = perim.value; };
@@ -1699,7 +1702,7 @@ function AgentsPage() {
         b.onclick = function () { act(b, m, function () { return call('agentEnvoyerAcces', lastAccess.id, lastAccess.password); }).then(function (x) { if (x) { lastAccess.sent = true; m.show('✓ Accès envoyés à ' + x.to + '.', true); } }); };
         return h('div', { class: 'card', style: 'margin:8px 0' }, h('b', null, lastAccess.nom + ' — ' + lastAccess.email + ' — mot de passe : ' + lastAccess.password), h('div', { class: 'sendbar' }, b), m);
       })() : null,
-      (editing && isAdmin && !vh) ? ficheRhBloc(editing) : null,
+      (editing && isAdmin && !vh && !UT) ? ficheRhBloc(editing) : null,
       box, btn, editing ? h('button', { type: 'button', onclick: function () { editing = null; st = blank(); drawForm(); } }, 'Annuler') : null);
     formHost.replaceChildren(form);
   }
@@ -1741,34 +1744,41 @@ function AgentsPage() {
       h('div', { class: 'row' }, field('Affectation', aff, 'grow2'), field('Rotation', rot.node), field('Contrat', con), field('Fonction', fon), isAdmin ? field('Rôle', rol) : null, isAdmin ? field('Responsable d’équipe', chef, null, chefs.length ? null : 'Aucun responsable : donnez d’abord le rôle « Responsable d’équipe » à une personne (liste Rôle, à gauche).') : null, field('Statut', act1)),
       h('div', { class: 'sendbar' }, go1, clear), box);
   }
+  function visibles() {
+    return agents.filter(function (a) {
+      if (UT) return a.type !== 'vehicule' && (!roleFiltre || a.role === roleFiltre);
+      return a.type === 'vehicule' || (a.role !== 'admin' && a.role !== 'client' && !a.origine); // personnel pointé et matériel
+    });
+  }
   function drawList() {
-    var ids = agents.map(function (a) { return a.id; });
+    var vis = visibles(); var ids = vis.map(function (a) { return a.id; });
     var nPicked = ids.filter(function (id) { return picked[id]; }).length;
     var all = h('input', { type: 'checkbox', 'aria-label': 'Tout sélectionner', checked: nPicked > 0 && nPicked === ids.length });
     all.onchange = function () { ids.forEach(function (id) { picked[id] = all.checked; }); drawList(); };
-    var rows = agents.map(function (a) {
+    var rows = vis.map(function (a) {
       var vh = a.type === 'vehicule';
       var pick = h('input', { type: 'checkbox', 'aria-label': 'Sélectionner ' + a.nom, checked: !!picked[a.id] });
       pick.onchange = function () { picked[a.id] = pick.checked; drawList(); };
       var tg = h('button', null, a.actif === '1' ? 'Désactiver' : 'Réactiver');
-      var sup = (isAdmin && a.actif !== '1' && a.id !== S.user.id) ? h('button', { type: 'button', class: 'danger', title: 'Supprime définitivement le compte et ses données (pointage, documents, dossier)' }, 'Supprimer') : null;
+      var sup = (isAdmin && a.actif !== '1' && a.id !== S.user.id && (UT || vh)) ? h('button', { type: 'button', class: 'danger', title: 'Supprime définitivement le compte et ses données (pointage, documents, dossier)' }, 'Supprimer') : null;
       if (sup) sup.onclick = function () {
         var c = window.prompt(tr('Supprimer définitivement') + ' « ' + a.nom + ' » ? ' + tr('Son pointage, ses documents et son dossier seront effacés. Cette action est irréversible : pensez à faire une sauvegarde. Tapez SUPPRIMER pour confirmer.')); if (c === null) return;
         sup.disabled = true; call('agentDelete', a.id, c.trim()).then(function () { alert(a.nom + ' : ' + tr('compte supprimé')); load(); }).catch(function (e) { sup.disabled = false; alert(e.message); });
       };
       tg.onclick = function () { call('agentUpdate', a.id, { actif: a.actif !== '1' }).then(load).catch(function (e) { alert(e.message); }); };
       var ed = h('button', null, 'Modifier'); ed.onclick = function () { editing = a; st = fromAgent(a); drawForm(); window.scrollTo(0, 0); };
-      var rp = vh ? null : h('button', null, 'Mot de passe'); if (rp) rp.onclick = function () { var p = window.prompt('Nouveau mot de passe pour ' + a.nom + ' (6 caractères min.)'); if (p) call('agentPassword', a.id, p).then(function () { alert('Mot de passe modifié'); }).catch(function (e) { alert(e.message); }); };
-      var sa = (vh || a.actif !== '1' || !a.email) ? null : h('button', { title: "Envoyer par e-mail le lien, l'identifiant et un nouveau mot de passe provisoire" }, 'Envoyer l\'accès');
+      var rp = (vh || !UT) ? null : h('button', null, 'Mot de passe'); if (rp) rp.onclick = function () { var p = window.prompt('Nouveau mot de passe pour ' + a.nom + ' (6 caractères min.)'); if (p) call('agentPassword', a.id, p).then(function () { alert('Mot de passe modifié'); }).catch(function (e) { alert(e.message); }); };
+      var sa = (vh || !UT || a.actif !== '1' || !a.email) ? null : h('button', { title: "Envoyer par e-mail le lien, l'identifiant et un nouveau mot de passe provisoire" }, 'Envoyer l\'accès');
       if (sa) sa.onclick = function () { if (window.confirm('Envoyer à ' + a.nom + ' (' + a.email + ') un e-mail avec ses accès ? Un nouveau mot de passe provisoire sera généré : l\'ancien ne fonctionnera plus.')) { sa.disabled = true; call('agentEnvoyerAcces', a.id).then(function (x) { alert('Accès envoyés à ' + x.to); }).catch(function (e) { alert(e.message); }).then(function () { sa.disabled = false; }); } };
       var chefNom = (agents.filter(function (c) { return c.id === a.chef_id; })[0] || {}).nom || '';
-      return h('tr', { class: (a.actif !== '1' ? 'off ' : '') + (picked[a.id] ? 'picked' : '') }, h('td', null, pick), h('td', null, h('b', null, nomLien(a), vh ? h('span', { class: 'badge' }, 'VH') : null), h('small', null, vh ? 'Véhicule' : a.email)),
-        h('td', null, vh ? '—' : { agent: 'Agent', chef: 'Responsable d’équipe', admin: 'Admin', client: 'Client (lecture)' }[a.role] + (a.role === 'chef' ? [a.acces_rh === '1' ? tr('documents RH') : '', a.acces_exports === '1' ? tr('attachement et facture') : '', a.acces_setup === '1' ? tr('réglages') : ''].filter(Boolean).map(function (x) { return ' · ' + x; }).join('') : '')), h('td', null, a.fonction), h('td', null, a.affectation), h('td', null, vh ? '' : a.rotation || 'défaut'), h('td', null, a.contrat), h('td', null, chefNom), h('td', { class: 'actions' }, ed, rp, sa, tg, sup));
+      return h('tr', { class: (a.actif !== '1' ? 'off ' : '') + (picked[a.id] ? 'picked' : '') }, h('td', null, UT ? null : pick), h('td', null, h('b', null, nomLien(a), vh ? h('span', { class: 'badge' }, 'VH') : null), h('small', null, vh ? 'Véhicule' : a.email)),
+        h('td', null, vh ? '—' : { agent: 'Agent', chef: 'Responsable d’équipe', admin: 'Admin', client: 'Client (lecture)' }[a.role] + (a.role === 'chef' ? [a.acces_rh === '1' ? tr('documents RH') : '', a.acces_exports === '1' ? tr('attachement et facture') : '', a.acces_setup === '1' ? tr('réglages') : ''].filter(Boolean).map(function (x) { return ' · ' + x; }).join('') : '')), UT ? null : h('td', null, a.fonction), UT ? null : h('td', null, a.affectation), UT ? null : h('td', null, vh ? '' : a.rotation || 'défaut'), h('td', null, a.contrat), UT ? null : h('td', null, chefNom), h('td', { class: 'actions' }, ed, rp, sa, tg, sup));
     });
-    var actifs = agents.filter(function (a) { return a.actif === '1'; });
-    listHost.replaceChildren.apply(listHost, [h('section', { class: 'card' }, h('h2', null, 'Personnel et véhicules (' + actifs.filter(function (a) { return a.type !== 'vehicule'; }).length + ' agents, ' + actifs.filter(function (a) { return a.type === 'vehicule'; }).length + ' véhicules actifs)'),
-      h('p', { class: 'muted' }, 'Cochez plusieurs lignes pour modifier leur affectation, rotation, contrat ou statut en une seule fois.'),
-      h('div', { class: 'gridwrap' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, h('th', null, all), ['Nom', 'Rôle', 'Fonction', 'Affectation', 'Rotation', 'Contrat', 'Responsable', ''].map(function (t) { return h('th', null, t); }))), h('tbody', null, rows)))), nPicked ? bulkBar(nPicked) : null].filter(Boolean));
+    var actifs = vis.filter(function (a) { return a.actif === '1'; });
+    var filtreRole = UT ? h('label', { class: 'inline', style: 'margin:6px 0' }, tr('Afficher'), ' ', (function () { var f = h('select', null, h('option', { value: '' }, 'Tous les comptes'), ['admin', 'chef', 'agent', 'client'].map(function (r) { return h('option', { value: r }, { admin: 'Administrateurs', chef: 'Responsables d’équipe', agent: 'Agents', client: 'Clients (consultation)' }[r]); })); f.value = roleFiltre; f.onchange = function () { roleFiltre = f.value; picked = {}; drawList(); }; return f; })()) : null;
+    listHost.replaceChildren.apply(listHost, [h('section', { class: 'card' }, UT ? h('h2', null, 'Utilisateurs et accès (' + actifs.length + ' comptes actifs)') : null, UT ? h('p', { class: 'muted' }, 'Tous les comptes qui ont un mot de passe : administrateurs, responsables, agents et clients. Ici : rôle, droits, mot de passe, envoi des accès, désactivation. Le contrat, la fonction et la rotation se règlent dans « Personnel et matériel ».') : null, UT ? filtreRole : null, UT ? null : h('h2', null, 'Personnel et véhicules (' + actifs.filter(function (a) { return a.type !== 'vehicule'; }).length + ' agents, ' + actifs.filter(function (a) { return a.type === 'vehicule'; }).length + ' véhicules actifs)'),
+      UT ? null : h('p', { class: 'muted' }, 'Cochez plusieurs lignes pour modifier leur affectation, rotation, contrat ou statut en une seule fois.'),
+      h('div', { class: 'gridwrap' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, h('th', null, UT ? null : all), (UT ? ['Nom', 'Rôle et droits', 'Contrat', ''] : ['Nom', 'Rôle', 'Fonction', 'Affectation', 'Rotation', 'Contrat', 'Responsable', '']).map(function (t) { return h('th', null, t); }))), h('tbody', null, rows)))), (nPicked && !UT) ? bulkBar(nPicked) : null].filter(Boolean));
   }
   // ----- Import d'agents depuis un fichier (administrateur) : lecture, vérification à l'écran, puis création -----
   var FICHE_LIB = [['nom_ar', 'Nom (arabe)'], ['prenom_ar', 'Prénom (arabe)'], ['telephone', 'Téléphone'], ['date_naissance', 'Date de naissance'], ['lieu_naissance', 'Lieu de naissance'], ['pere', 'Père'], ['mere', 'Mère'], ['adresse', 'Adresse'], ['nin', 'N° carte d’identité / NIN'], ['nss', 'N° sécurité sociale (CNAS)'], ['ccp', 'N° CCP / RIB'], ['situation', 'Situation familiale']];
@@ -2149,7 +2159,7 @@ function VitrinePage() {
   return wrap;
 }
 // ---------- Paramètres : un onglet par sujet ----------
-var SETUP_TABS = [['prestataire', 'Prestataire / employeur (mon entreprise)'], ['client', 'Client du contrat'], ['contrat', 'Contrat'], ['rotation', 'Rotation'], ['agents', 'Moyens humains et matériels'], ['demandes', 'Types de demande'], ['maintenance', 'Sauvegardes et maintenance'], ['connexions', 'Connexions']]; // dans l'ordre de la mise en route
+var SETUP_TABS = [['prestataire', 'Prestataire / employeur (mon entreprise)'], ['client', 'Client du contrat'], ['contrat', 'Contrat'], ['rotation', 'Rotation'], ['agents', 'Personnel et matériel'], ['utilisateurs', 'Utilisateurs et accès'], ['demandes', 'Types de demande'], ['maintenance', 'Sauvegardes et maintenance'], ['connexions', 'Connexions']]; // dans l'ordre de la mise en route
 var SETUP_INTRO = {
   prestataire: "Le prestataire, qui est aussi l’employeur de ses agents, est la société qui utilise l'application : son nom apparaît dans l'en-tête, les documents et les e-mails. Les champs vides sont remplis automatiquement à la lecture du bordereau.",
   client: "L'autre partie du contrat : son nom, son en-tête et son adresse de facturation apparaissent sur la fiche de pointage, l'attachement et la facture. Le nom est pré-rempli à la lecture du bordereau.",
@@ -2161,7 +2171,7 @@ function SetupPage() {
   wrap.append(loading());
   call('setupGet').then(function (data) {
     var tab = S.setupTab || 'prestataire';
-    var tabs = SETUP_TABS.filter(function (t) { return (t[0] !== 'maintenance' && t[0] !== 'connexions') || data.isAdmin; });
+    var tabs = SETUP_TABS.filter(function (t) { return (t[0] !== 'maintenance' && t[0] !== 'connexions' && t[0] !== 'utilisateurs') || data.isAdmin; });
     if (!tabs.some(function (t) { return t[0] === tab; })) tab = 'prestataire';
     function bar() {
       return h('nav', { class: 'tabs', role: 'tablist' }, tabs.map(function (t) {
@@ -2237,6 +2247,7 @@ function SetupPage() {
       if (tab === 'contrat') nodes = [ContratsPage({ embedded: true, onSaved: show }), contratsCard(), paramsForm('contrat')];
       else if (tab === 'demandes') nodes = [typesDemandeCard()];
       else if (tab === 'agents') nodes = [AgentsPage()];
+      else if (tab === 'utilisateurs') nodes = [AgentsPage({ mode: 'utilisateurs' })];
       else if (tab === 'connexions') nodes = [ConnexionsPage()];
       else if (tab === 'maintenance') nodes = [backupCard(), maintenanceCard(data.status)];
       else nodes = [paramsForm(tab)];

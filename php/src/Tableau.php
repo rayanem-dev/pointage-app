@@ -14,7 +14,7 @@ final class Tableau {
             ['id' => 'contrat', 'cible' => 'setup:contrat', 'fait' => count(Contrats::contrats()) > 0 && count(Contrats::fonctions()) > 0],
             ['id' => 'personnel', 'cible' => 'setup:agents', 'fait' => count($agentsP) > 0],
             ['id' => 'affectation', 'cible' => 'setup:agents', 'fait' => count(array_filter($agentsP, fn($a) => $a['contrat'] !== '' && $a['fonction'] !== '')) > 0],
-            ['id' => 'responsables', 'cible' => 'setup:agents', 'fait' => count($chefs) > 0],
+            ['id' => 'responsables', 'cible' => 'setup:utilisateurs', 'fait' => count($chefs) > 0],
             ['id' => 'pointage', 'cible' => '/pointer', 'fait' => count(Pointage::monthsWithData()) > 0],
             ['id' => 'attachement', 'cible' => '/exports', 'fait' => count(Store::readTable('AttachementsValides')) > 0],
         ];

@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.70.0",
+   "date": "2026-12-11",
+   "fr": [
+    "Les comptes (administrateurs, responsables, clients) sont maintenant dans un onglet à part, distinct du personnel."
+   ],
+   "en": [
+    "Accounts (administrators, managers, clients) now have their own tab, separate from staff."
+   ],
+   "ar": [
+    "الحسابات (المسيّرون والمسؤولون والزبائن) في تبويب مستقل عن الأعوان."
+   ]
+  },
+  {
    "version": "3.69.0",
    "date": "2026-12-11",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "توضيح في المصطلحات: المقاول هو أيضًا رب عمل الأعوان."
-   ]
-  },
-  {
-   "version": "3.60.0",
-   "date": "2026-12-10",
-   "fr": [
-    "Les réglages sont mieux rangés : sauvegardes et maintenance regroupées, export et import du pointage Excel dans la page Exports."
-   ],
-   "en": [
-    "Settings are better organised: backups and maintenance grouped together, Excel attendance export and import on the Exports page."
-   ],
-   "ar": [
-    "إعدادات أفضل ترتيبًا: النسخ الاحتياطي والصيانة معًا، وتصدير واستيراد حضور Excel في صفحة التصدير."
    ]
   }
  ]

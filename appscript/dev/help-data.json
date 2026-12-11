@@ -413,6 +413,18 @@
   "items": [
    {
     "t": [
+     "Utilisateurs et accès (comptes avec mot de passe)",
+     "Users and access (accounts with a password)",
+     "المستخدمون والصلاحيات (الحسابات بكلمة مرور)"
+    ],
+    "x": [
+     "Paramètres → Utilisateurs et accès : tous les comptes qui ont un mot de passe (administrateurs, responsables d'équipe, agents, clients), avec un filtre par rôle. C'est ici que l'on crée un administrateur, un responsable ou un compte client, que l'on règle les droits d'un responsable (documents RH, exports, réglages), le mot de passe, l'envoi des accès par e-mail, la désactivation et la suppression. Le contrat, la fonction, la rotation et la fiche RH se règlent dans Paramètres → Personnel et matériel (agents, responsables pointés et véhicules).",
+     "Settings → Users and access: every account with a password (administrators, team managers, agents, clients), with a role filter. This is where you create an administrator, a manager or a client account, and set a manager's rights (HR documents, exports, settings), the password, sending access by e-mail, deactivation and deletion. Contract, function, rotation and the HR file are set in Settings → Staff and equipment (agents, tracked managers and vehicles).",
+     "الإعدادات ← المستخدمون والصلاحيات: كل الحسابات التي لها كلمة مرور (المسيّرون ومسؤولو الفرق والأعوان والزبائن) مع مرشّح حسب الدور. هنا تُنشأ حسابات المسيّر والمسؤول والزبون، وتُضبط صلاحيات المسؤول (وثائق الموارد البشرية، التصدير، الإعدادات) وكلمة المرور وإرسال الدخول بالبريد والتعطيل والحذف. أما العقد والوظيفة والمناوبة وبطاقة الموارد البشرية فتُضبط في الإعدادات ← الأعوان والعتاد."
+    ]
+   },
+   {
+    "t": [
      "Fiche agent : tout sur une personne",
      "Agent file: everything about a person",
      "ملف العون: كل شيء عن الشخص"

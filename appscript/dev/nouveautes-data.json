@@ -1,4 +1,15 @@
 {
+ "3.70.0": {
+  "fr": [
+   "Les comptes (administrateurs, responsables, clients) sont maintenant dans un onglet à part, distinct du personnel."
+  ],
+  "en": [
+   "Accounts (administrators, managers, clients) now have their own tab, separate from staff."
+  ],
+  "ar": [
+   "الحسابات (المسيّرون والمسؤولون والزبائن) في تبويب مستقل عن الأعوان."
+  ]
+ },
  "3.69.0": {
   "fr": [
    "Attestation de travail : les dates sont préremplies (recrutement et aujourd'hui)."

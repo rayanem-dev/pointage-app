@@ -1060,6 +1060,11 @@
   "المسؤول غير موجود"
  ],
  [
+  "Administrateurs",
+  "Administrators",
+  "المسيّرون"
+ ],
+ [
   "Adresse",
   "Address",
   "العنوان"
@@ -1108,6 +1113,11 @@
   "Affecter chaque agent à son contrat, sa fonction et sa rotation",
   "Assign each agent to their contract, function and rotation",
   "تعيين كل عون على عقده ووظيفته ونظام مناوبته"
+ ],
+ [
+  "Afficher",
+  "Show",
+  "عرض"
  ],
  [
   "Afficher cette entreprise dans la liste « Ils nous font confiance » de la page d'accueil (avec son accord)",
@@ -2165,6 +2175,11 @@
   "الزبائن ("
  ],
  [
+  "Clients (consultation)",
+  "Clients (view only)",
+  "الزبائن (للاطلاع)"
+ ],
+ [
   "Clôture annulée.",
   "Closure cancelled.",
   "أُلغي الإغلاق."
@@ -2628,6 +2643,11 @@
   "Créer le client",
   "Create the client",
   "إنشاء الزبون"
+ ],
+ [
+  "Créer le compte",
+  "Create the account",
+  "إنشاء الحساب"
  ],
  [
   "Créer le personnel et le matériel",
@@ -5170,6 +5190,11 @@
   "تعديل العون"
  ],
  [
+  "Modifier l'utilisateur",
+  "Edit the user",
+  "تعديل المستخدم"
+ ],
+ [
   "Modifier le contrat",
   "Edit the contract",
   "تعديل العقد"
@@ -5645,6 +5670,11 @@
   "تبويب جديد «حضوري»: يطلع العون على حضوره على شهر أو 3 أشهر أو 6 أشهر أو سنة."
  ],
  [
+  "Nouvel utilisateur",
+  "New user",
+  "مستخدم جديد"
+ ],
+ [
   "Nouvelle demande",
   "New request",
   "طلب جديد"
@@ -5908,6 +5938,11 @@
   "Personnel administratif du prestataire (4 au maximum)",
   "Provider's administrative staff (4 maximum)",
   "الطاقم الإداري للمقاول (4 كحد أقصى)"
+ ],
+ [
+  "Personnel et matériel",
+  "Staff and equipment",
+  "الأعوان والعتاد"
  ],
  [
   "Personnel et véhicules (",
@@ -6865,6 +6900,11 @@
   "الدور"
  ],
  [
+  "Rôle et droits",
+  "Role and rights",
+  "الدور والصلاحيات"
+ ],
+ [
   "Rôle invalide",
   "Invalid role",
   "دور غير صالح"
@@ -7350,6 +7390,16 @@
   "كل الأعوان، كل العقود"
  ],
  [
+  "Tous les comptes",
+  "All accounts",
+  "كل الحسابات"
+ ],
+ [
+  "Tous les comptes qui ont un mot de passe : administrateurs, responsables, agents et clients. Ici : rôle, droits, mot de passe, envoi des accès, désactivation. Le contrat, la fonction et la rotation se règlent dans « Personnel et matériel ».",
+  "All accounts that have a password: administrators, managers, agents and clients. Here: role, rights, password, sending access, deactivation. Contract, function and rotation are set in “Staff and equipment”.",
+  "كل الحسابات التي لها كلمة مرور: المسيّرون والمسؤولون والأعوان والزبائن. هنا: الدور والصلاحيات وكلمة المرور وإرسال الدخول والتعطيل. أما العقد والوظيفة والمناوبة فتُضبط في «الأعوان والعتاد»."
+ ],
+ [
   "Tous les responsables d'équipe",
   "All team leaders",
   "جميع مسؤولي الفرق"
@@ -7713,6 +7763,16 @@
   "Utilisateur introuvable",
   "User not found",
   "المستخدم غير موجود"
+ ],
+ [
+  "Utilisateurs et accès",
+  "Users and access",
+  "المستخدمون والصلاحيات"
+ ],
+ [
+  "Utilisateurs et accès (",
+  "Users and access (",
+  "المستخدمون والصلاحيات ("
  ],
  [
   "Valable jusqu’au",
