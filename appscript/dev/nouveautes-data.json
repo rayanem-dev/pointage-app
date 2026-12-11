@@ -1,4 +1,15 @@
 {
+ "3.69.0": {
+  "fr": [
+   "Attestation de travail : les dates sont préremplies (recrutement et aujourd'hui)."
+  ],
+  "en": [
+   "Work attestation: dates are prefilled (hiring date and today)."
+  ],
+  "ar": [
+   "شهادة العمل: التواريخ معبّأة مسبقًا (التوظيف واليوم)."
+  ]
+ },
  "3.68.1": {
   "fr": [
    "L'écran de connexion suit mieux le thème jour / nuit."

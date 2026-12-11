@@ -4,7 +4,7 @@ final class Modeles {
     const TYPES = ['certificat_travail' => 'Certificat de Travail', 'attestation_travail' => 'Attestation de Travail', 'titre_conge' => 'Titre de congé'];
     const CHAMPS = [
         'certificat_travail' => ['numero', 'qualite', 'civilite', 'nom', 'prenom', 'date_naissance', 'lieu_naissance', 'nss', 'fonction', 'date_debut', 'date_fin', 'ville', 'date_doc', 'signataire'],
-        'attestation_travail' => ['numero', 'civilite', 'nom', 'prenom', 'date_naissance', 'lieu_naissance', 'nss', 'fonction', 'date_debut', 'ville', 'date_doc', 'signataire'],
+        'attestation_travail' => ['numero', 'civilite', 'nom', 'prenom', 'date_naissance', 'lieu_naissance', 'nss', 'fonction', 'date_debut', 'date_fin', 'ville', 'date_doc', 'signataire'],
         'titre_conge' => ['numero', 'nom', 'prenom', 'fonction', 'destination', 'nature', 'jours', 'date_debut', 'date_fin', 'reprise', 'transport', 'ville', 'date_doc', 'signataire', 'derniere_reprise', 'jours_presence', 'droit', 'relicat', 'expiration'],
     ];
     const DATES = ['date_naissance', 'date_debut', 'date_fin', 'reprise', 'date_doc', 'derniere_reprise', 'expiration'];
@@ -31,6 +31,7 @@ final class Modeles {
         $f = []; foreach (Store::readTable('FichesRH') as $x) if ($x['agent_id'] === $a['id']) $f = $x;
         $c = ['numero' => '', 'civilite' => 'Monsieur', 'nom' => $np['nom'], 'prenom' => $np['prenom'], 'fonction' => mb_strtoupper($a['fonction'] ?? ''), 'ville' => $soc['ville'], 'date_doc' => Dates::today(), 'signataire' => 'LA DIRECTION',
             'date_naissance' => $f['date_naissance'] ?? '', 'lieu_naissance' => mb_strtoupper($f['lieu_naissance'] ?? ''), 'nss' => $f['nss'] ?? '', 'date_debut' => Dates::isDate($a['date_entree'] ?? '') ? $a['date_entree'] : ($a['contrat_debut'] ?? ''), 'date_fin' => '', 'qualite' => 'Gérant'];
+        if ($type === 'attestation_travail') $c['date_fin'] = Dates::today(); // attestation : de la date de recrutement (date_debut) à aujourd'hui, modifiable
         $manque = [];
         if ($type !== 'titre_conge') { if (!$c['date_naissance']) $manque[] = 'date de naissance'; if (!$c['lieu_naissance']) $manque[] = 'lieu de naissance'; if (!$c['nss']) $manque[] = 'n° de sécurité sociale'; if (!$c['date_debut']) $manque[] = "date d'entrée"; }
         else {
@@ -79,7 +80,7 @@ final class Modeles {
             $corps = '<h1>' . ($cert ? 'Certificat de Travail' : 'Attestation de Travail') . '</h1><p>Nous soussignés' . ($cert ? ' ' . $e($c['qualite'] ?: 'Gérant') . ' de la' : '') . ' ' . $e($soc['nom']) . ($soc['adresse'] ? ' Sise à ' . $e($soc['adresse']) : '') . ($cert ? ', certifie par la présente que :' : ' atteste par la présente que :') . '</p><p>' . $e($c['civilite'] ?: 'Monsieur') . ' :</p>' .
                 '<table class="c">' . self::ligne('Nom', $c['nom']) . self::ligne('Prénom', $c['prenom']) . self::ligne('Date de naissance', self::fr($c['date_naissance'], '-')) . self::ligne('Lieu de naissance', $c['lieu_naissance']) . self::ligne('N° de Sécurité Sociale', $c['nss']) . '</table>' .
                 '<p>' . ($cert ? 'A été employé' . ($fem ? 'e' : '') . ' au sein de notre société' : 'Est employé' . ($fem ? 'e' : '') . ' au sein de notre société :') . '</p>' .
-                '<table class="c">' . self::ligne('En qualité de', $c['fonction']) . self::ligne('Est ce depuis', self::fr($c['date_debut'], '-'), $cert ? '<span style="font-weight:normal;margin-left:80px">Au : </span>' . self::fr($c['date_fin'], '-') : '<span style="font-weight:normal;margin-left:80px">à ce jour.</span>') . '</table>' .
+                '<table class="c">' . self::ligne('En qualité de', $c['fonction']) . self::ligne('Est ce depuis', self::fr($c['date_debut'], '-'), ($cert || $c['date_fin']) ? '<span style="font-weight:normal;margin-left:80px">Au : </span>' . self::fr($c['date_fin'], '-') : '<span style="font-weight:normal;margin-left:80px">à ce jour.</span>') . '</table>' .
                 '<p>' . ($cert ? 'Le présent certificat lui est délivré' : 'La présente attestation lui est délivrée') . ' pour servir et faire valoir ce que de droit.</p>' . self::pied($c, $cert ? 'Certificat de travail' : 'Attestation de travail', '-');
         }
         return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' . self::CSS . '</style></head><body>' . self::entete($soc, $c['numero'] ?? '', $annee) . $corps . '</body></html>';

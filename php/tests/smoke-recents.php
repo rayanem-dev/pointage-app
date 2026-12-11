@@ -52,6 +52,13 @@ if ($ag) {
     $up = Rpc::call($ta, 'agentUpdate', [$ag['id'], ['contrat_debut' => '2026-01-05', 'contrat_fin' => '2027-03-31']]); verif($up['ok'] && $up['data']['contrat_fin'] === '2027-03-31', 'dates de contrat de l\'agent' . ($up['ok'] ? '' : ' : ' . $up['error']));
     verif(!Rpc::call($ta, 'agentUpdate', [$ag['id'], ['contrat_debut' => '2027-05-01', 'contrat_fin' => '2027-03-31']])['ok'], 'fin de contrat avant le début refusée');
     $dc = Rpc::call($ta, 'modeleDonnees', [['type' => 'titre_conge', 'agent_id' => $ag['id']]]); verif($dc['ok'] && $dc['data']['champs']['expiration'] === '2027-03-31', 'expiration reprise de la fiche agent');
+    // attestation de travail : « depuis » = date de recrutement, « jusqu'au » = aujourd'hui, par défaut ; le certificat garde une fin à saisir
+    Rpc::call($ta, 'agentUpdate', [$ag['id'], ['date_entree' => '2024-02-12']]);
+    $at = Rpc::call($ta, 'modeleDonnees', [['type' => 'attestation_travail', 'agent_id' => $ag['id']]]);
+    verif($at['ok'] && $at['data']['champs']['date_debut'] === '2024-02-12' && $at['data']['champs']['date_fin'] === Dates::today(), 'attestation de travail : début = date de recrutement, fin = aujourd\'hui par défaut');
+    $ce = Rpc::call($ta, 'modeleDonnees', [['type' => 'certificat_travail', 'agent_id' => $ag['id']]]); verif($ce['ok'] && $ce['data']['champs']['date_fin'] === '' && $ce['data']['champs']['date_debut'] === '2024-02-12', 'certificat de travail : début = recrutement, fin à saisir');
+    $ap0 = Rpc::call($ta, 'modeleApercu', [['type' => 'attestation_travail', 'agent_id' => $ag['id'], 'champs' => $at['data']['champs'] + ['ville' => 'Alger']]]); verif($ap0['ok'] && strpos($ap0['data']['html'], 'Au : ') !== false && strpos($ap0['data']['html'], date('d-m-Y')) !== false, 'attestation : « Au » = aujourd\'hui dans le document');
+    $ch2 = $at['data']['champs']; $ch2['date_fin'] = ''; $ap1 = Rpc::call($ta, 'modeleApercu', [['type' => 'attestation_travail', 'agent_id' => $ag['id'], 'champs' => $ch2 + ['ville' => 'Alger']]]); verif($ap1['ok'] && strpos($ap1['data']['html'], 'à ce jour') !== false, 'attestation sans date de fin : « à ce jour »');
     foreach (['certificat_travail', 'attestation_travail', 'titre_conge'] as $ty) {
         $md = Rpc::call($ta, 'modeleDonnees', [['type' => $ty, 'agent_id' => $ag['id']]]); verif($md['ok'] && $md['data']['type'] === $ty, "documents RH : données $ty" . ($md['ok'] ? '' : ' : ' . $md['error']));
         if (!$md['ok']) continue;

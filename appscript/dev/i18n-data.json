@@ -2915,6 +2915,11 @@
   "منذ"
  ],
  [
+  "Depuis le (par défaut : date de recrutement)",
+  "Since (default: hiring date)",
+  "منذ (افتراضيًا: تاريخ التوظيف)"
+ ],
+ [
   "Depuis le début",
   "Since the beginning",
   "منذ البداية"
@@ -4473,6 +4478,11 @@
   "Jusqu'au (facultatif)",
   "Until (optional)",
   "حتى (اختياري)"
+ ],
+ [
+  "Jusqu’au (par défaut : aujourd’hui)",
+  "Until (default: today)",
+  "إلى غاية (افتراضيًا: اليوم)"
  ],
  [
   "L'accès direct est réservé aux clients en essai (statut « Essai »)",

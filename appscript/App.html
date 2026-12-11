@@ -919,12 +919,12 @@ function modeleForm(agentId, type, demandeId, onDone) {
     var lib = function (k) { return type === 'titre_conge' && k === 'date_debut' ? 'Date de départ en congé' : type === 'titre_conge' && k === 'fonction' ? 'Fonction' : MODELE_LIB[k]; };
     // Ordre du document (et non celui reçu du serveur) ; pour le titre de congé, le calcul du droit de congé forme un bloc à part.
     var ORDRE = { certificat_travail: ['civilite', 'nom', 'prenom', 'date_naissance', 'lieu_naissance', 'nss', 'fonction', 'date_debut', 'date_fin', 'qualite', 'ville', 'date_doc', 'signataire', 'numero'],
-      attestation_travail: ['civilite', 'nom', 'prenom', 'date_naissance', 'lieu_naissance', 'nss', 'fonction', 'date_debut', 'ville', 'date_doc', 'signataire', 'numero'],
+      attestation_travail: ['civilite', 'nom', 'prenom', 'date_naissance', 'lieu_naissance', 'nss', 'fonction', 'date_debut', 'date_fin', 'ville', 'date_doc', 'signataire', 'numero'],
       titre_conge: ['nom', 'prenom', 'fonction', 'destination', 'nature', 'date_debut', 'jours', 'date_fin', 'reprise', 'transport', 'ville', 'date_doc', 'signataire', 'numero'] };
     var DETAIL = ['derniere_reprise', 'expiration', 'jours_presence', 'droit', 'relicat'];
     var cles = (ORDRE[type] || []).concat(type === 'titre_conge' ? DETAIL : []).filter(function (k) { return k in r.champs; });
     Object.keys(r.champs).forEach(function (k) { if (cles.indexOf(k) < 0) cles.push(k); });
-    var lib2 = function (k) { return type === 'titre_conge' && k === 'date_fin' ? 'Dernier jour de congé (Au)' : type === 'titre_conge' && k === 'jours' ? 'Nombre de jours de congé' : lib(k); };
+    var lib2 = function (k) { return type === 'attestation_travail' && k === 'date_fin' ? 'Jusqu’au (par défaut : aujourd’hui)' : type === 'attestation_travail' && k === 'date_debut' ? 'Depuis le (par défaut : date de recrutement)' : type === 'titre_conge' && k === 'date_fin' ? 'Dernier jour de congé (Au)' : type === 'titre_conge' && k === 'jours' ? 'Nombre de jours de congé' : lib(k); };
     var fabrique = cles.map(function (k) {
       var el = k === 'civilite' ? h('select', null, h('option', { value: 'Monsieur' }, 'Monsieur'), h('option', { value: 'Madame' }, 'Madame')) : h('input', { type: DATES.indexOf(k) >= 0 ? 'date' : NB.indexOf(k) >= 0 ? 'number' : 'text' });
       el.value = r.champs[k] || ''; ins[k] = el; return [k, field(lib2(k), el, /fonction|lieu|destination|transport|nature/.test(k) ? 'grow2' : '')];

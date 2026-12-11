@@ -61,7 +61,7 @@ final class ModelePdf {
         $y = $this->ligne('Nom', $c['nom'], $y); $y = $this->ligne('Prénom', $c['prenom'], $y); $y = $this->ligne('Date de naissance', self::fr($c['date_naissance'], '-'), $y);
         $y = $this->ligne('Lieu de naissance', $c['lieu_naissance'], $y); $y = $this->ligne('N° de Sécurité Sociale', $c['nss'], $y); $y += 12;
         $this->t(($cert ? 'A été employé' : 'Est employé') . ($fem ? 'e' : '') . ' au sein de notre société' . ($cert ? '' : ' :'), self::L, $y, 12); $y += 28;
-        $y = $this->ligne('En qualité de', $c['fonction'], $y); $y = $this->ligne('Est ce depuis', self::fr($c['date_debut'], '-'), $y, $cert ? 'Au : ' . self::fr($c['date_fin'], '-') : 'à ce jour.'); $y += 12;
+        $y = $this->ligne('En qualité de', $c['fonction'], $y); $y = $this->ligne('Est ce depuis', self::fr($c['date_debut'], '-'), $y, ($cert || !empty($c['date_fin'])) ? 'Au : ' . self::fr($c['date_fin'], '-') : 'à ce jour.'); $y += 12;
         $y = $this->para(($cert ? 'Le présent certificat lui est délivré' : 'La présente attestation lui est délivrée') . ' pour servir et faire valoir ce que de droit.', $y);
         $this->pied($c, $cert ? 'Certificat de travail' : 'Attestation de travail', $y + 36, '-');
     }

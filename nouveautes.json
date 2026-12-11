@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.69.0",
+   "date": "2026-12-11",
+   "fr": [
+    "Attestation de travail : les dates sont préremplies (recrutement et aujourd'hui)."
+   ],
+   "en": [
+    "Work attestation: dates are prefilled (hiring date and today)."
+   ],
+   "ar": [
+    "شهادة العمل: التواريخ معبّأة مسبقًا (التوظيف واليوم)."
+   ]
+  },
+  {
    "version": "3.68.1",
    "date": "2026-12-11",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "إعدادات أفضل ترتيبًا: النسخ الاحتياطي والصيانة معًا، وتصدير واستيراد حضور Excel في صفحة التصدير."
-   ]
-  },
-  {
-   "version": "3.59.0",
-   "date": "2026-12-10",
-   "fr": [
-    "Nouveau : une checklist « Mise en route » guide l'administrateur, étape par étape, pour installer un nouveau client."
-   ],
-   "en": [
-    "New: a “Getting started” checklist guides the administrator, step by step, through setting up a new client."
-   ],
-   "ar": [
-    "جديد: قائمة «البدء» ترشد المدير خطوة بخطوة لإعداد زبون جديد."
    ]
   }
  ]
