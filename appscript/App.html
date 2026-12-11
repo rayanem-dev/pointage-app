@@ -226,7 +226,7 @@ function loginView() {
   var info = S.info || {};
   // Plusieurs clients sur ce déploiement : le code entreprise (lien d'invitation, QR code ou saisie) désigne le bon classeur.
   var code = h('input', { value: S.code === 'DEMO' ? '' : S.code, autocomplete: 'organization', placeholder: 'ex. HORIZON', style: 'text-transform:uppercase' });
-  var titre = h('h1', { style: 'text-align:center' }, info.prestataire || 'Sijil');
+  var titre = h('h1', { class: 'marque' }, info.prestataire || 'Sijil');
   var trouve = h('small', { class: 'muted', style: 'display:block;min-height:1.2em' });
   code.addEventListener('change', function () { call('appInfo', code.value).then(function (i) { titre.textContent = i.prestataire || 'Sijil'; }).catch(function () { titre.textContent = 'Sijil'; }); });
   if (info.multi) detecterEntreprise(code, function (r) { titre.textContent = r.nom || 'Sijil'; trouve.textContent = '✓ ' + tr('Entreprise détectée') + ' : ' + r.nom; });

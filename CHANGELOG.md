@@ -2,6 +2,10 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.68.1 — 2026-12-11 — Écran de connexion : thème et police
+
+- « سجل » suit le thème jour / nuit (brun foncé le jour, or clair la nuit) et le nom de l'entreprise sur l'écran de connexion prend la police de la barre du haut.
+
 ## 3.68.0 — 2026-12-11 — Sauvegardes chiffrées, chaque nuit, restauration protégée
 
 - Les données de chaque espace sont sauvegardées chaque nuit : on garde 7 jours, puis la dernière de chaque mois pendant 12 mois. Les sauvegardes sont chiffrées, et la restauration refuse tout fichier qui ne vient pas de l'espace où l'on se trouve ; il faut retaper le nom de l'espace, et une copie de l'état précédent est faite juste avant.

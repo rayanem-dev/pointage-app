@@ -1,4 +1,15 @@
 {
+ "3.68.1": {
+  "fr": [
+   "L'écran de connexion suit mieux le thème jour / nuit."
+  ],
+  "en": [
+   "The sign-in screen follows the day / night theme better."
+  ],
+  "ar": [
+   "شاشة الدخول تتبع وضع النهار / الليل بشكل أفضل."
+  ]
+ },
  "3.68.0": {
   "fr": [
    "Vos données sont sauvegardées chaque nuit, de façon chiffrée, et leur restauration est mieux protégée."
