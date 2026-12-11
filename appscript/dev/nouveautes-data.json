@@ -1,4 +1,15 @@
 {
+ "3.70.1": {
+  "fr": [
+   "Version arabe : vocabulaire harmonisé pour la rotation (المناوبة)."
+  ],
+  "en": [
+   "Arabic version: harmonised wording for rotation (المناوبة)."
+  ],
+  "ar": [
+   "النسخة العربية: توحيد مصطلح المناوبة."
+  ]
+ },
  "3.70.0": {
   "fr": [
    "Les comptes (administrateurs, responsables, clients) sont maintenant dans un onglet à part, distinct du personnel."

@@ -318,7 +318,7 @@
     "x": [
      "Dès le premier pointage, Sijil prévoit les jours suivants selon la rotation (28/28, 14/14…). Un pointage réel n'est jamais remplacé : s'il diffère de la prévision, il devient le nouveau repère.",
      "From the first record, Sijil forecasts the following days according to the rotation (28/28, 14/14…). A real record is never replaced: if it differs from the forecast, it becomes the new reference.",
-     "منذ أول تسجيل يتوقّع Sijil الأيام التالية حسب التناوب (28/28، 14/14…). لا يُستبدل التسجيل الفعلي أبدًا: إن اختلف عن التوقع يصبح المرجع الجديد."
+     "منذ أول تسجيل يتوقّع Sijil الأيام التالية حسب المناوبة (28/28، 14/14…). لا يُستبدل التسجيل الفعلي أبدًا: إن اختلف عن التوقع يصبح المرجع الجديد."
     ]
    },
    {
@@ -330,7 +330,7 @@
     "x": [
      "Vous n'avez pas pointé pendant plusieurs jours ? Dans la barre au-dessus de la grille : cochez les agents (cases à gauche des noms), choisissez la date de fin (aujourd'hui par défaut), puis « Copier le dernier pointage ». Chaque agent garde son dernier statut jusqu'à cette date. Un résumé vous est montré avant d'écrire, et un jour déjà pointé n'est jamais remplacé. La case « rotation » suit la rotation prévue à la place.",
      "Haven't recorded for several days? In the bar above the grid: tick the agents (boxes left of the names), choose the end date (today by default), then \"Copy the last record\". Each agent keeps their last status until that date. A summary is shown before writing, and a day already recorded is never replaced. The \"rotation\" box follows the planned rotation instead.",
-     "لم تسجّل منذ عدة أيام؟ في الشريط فوق الشبكة: حدّد الأعوان (الخانات يسار الأسماء) واختر تاريخ النهاية (اليوم افتراضيًا) ثم «نسخ آخر تسجيل». يحتفظ كل عون بآخر حالة له حتى هذا التاريخ. يُعرض ملخص قبل الكتابة ولا يُستبدل أي يوم مسجَّل. وخانة «التناوب» تتبع التناوب المتوقّع بدلًا من ذلك."
+     "لم تسجّل منذ عدة أيام؟ في الشريط فوق الشبكة: حدّد الأعوان (الخانات يسار الأسماء) واختر تاريخ النهاية (اليوم افتراضيًا) ثم «نسخ آخر تسجيل». يحتفظ كل عون بآخر حالة له حتى هذا التاريخ. يُعرض ملخص قبل الكتابة ولا يُستبدل أي يوم مسجَّل. وخانة «المناوبة» تتبع المناوبة المتوقّعة بدلًا من ذلك."
     ]
    },
    {
@@ -354,7 +354,7 @@
     "x": [
      "Sur « Pointage global » (ou « Mon groupe »), les boutons Mois, 3 mois, 6 mois et 1 an étalent la grille à partir du mois choisi. Le jour d'aujourd'hui est marqué. Les fêtes nationales et religieuses algériennes sont marquées ; les dates religieuses sont estimées (un jour d'écart possible) et se corrigent dans Paramètres → Rotation.",
      "On \"Global attendance\" (or \"My group\"), the buttons Month, 3 months, 6 months and 1 year spread the grid from the chosen month. Today is marked. Algerian national and religious holidays are marked; religious dates are estimated (a one-day difference is possible) and can be corrected in Settings → Rotation.",
-     "في «الحضور العام» (أو «فريقي») تمدّد أزرار شهر و3 أشهر و6 أشهر وسنة الشبكة ابتداءً من الشهر المختار. يُميَّز اليوم الحالي. وتُميَّز الأعياد الوطنية والدينية الجزائرية؛ والتواريخ الدينية تقديرية (قد يختلف يوم) ويمكن تصحيحها في الإعدادات ← التناوب."
+     "في «الحضور العام» (أو «فريقي») تمدّد أزرار شهر و3 أشهر و6 أشهر وسنة الشبكة ابتداءً من الشهر المختار. يُميَّز اليوم الحالي. وتُميَّز الأعياد الوطنية والدينية الجزائرية؛ والتواريخ الدينية تقديرية (قد يختلف يوم) ويمكن تصحيحها في الإعدادات ← المناوبة."
     ],
     "img": {
      "f": "pointage-global",
@@ -444,7 +444,7 @@
     "x": [
      "Page « Agents » : nom, e-mail (c'est son identifiant), rôle, contrat, fonction, affectation, rotation, responsable d’équipe. Laissez le mot de passe vide : il est généré. La case « Envoyer ses accès par e-mail » lui envoie le lien, son identifiant et son mot de passe provisoire.",
      "\"Agents\" page: name, e-mail (this is the login), role, contract, function, assignment, rotation, team manager. Leave the password empty: it is generated. The \"Send access by e-mail\" box sends the link, the login and a temporary password.",
-     "صفحة «الأعوان»: الاسم والبريد (وهو المعرّف) والدور والعقد والوظيفة والتعيين والتناوب ورئيس الفريق. اترك كلمة المرور فارغة: تُنشأ تلقائيًا. خانة «إرسال بيانات الدخول بالبريد» ترسل الرابط والمعرّف وكلمة المرور المؤقتة."
+     "صفحة «الأعوان»: الاسم والبريد (وهو المعرّف) والدور والعقد والوظيفة والتعيين والمناوبة ورئيس الفريق. اترك كلمة المرور فارغة: تُنشأ تلقائيًا. خانة «إرسال بيانات الدخول بالبريد» ترسل الرابط والمعرّف وكلمة المرور المؤقتة."
     ],
     "img": {
      "f": "agents",
@@ -488,7 +488,7 @@
     "x": [
      "Cochez plusieurs lignes : une barre apparaît en bas pour changer l'affectation, la rotation, le contrat, la fonction, le responsable ou le statut de tous.",
      "Tick several lines: a bar appears at the bottom to change the assignment, rotation, contract, function, manager or status of all of them.",
-     "حدّد عدة أسطر: يظهر شريط في الأسفل لتغيير التعيين أو التناوب أو العقد أو الوظيفة أو المسؤول أو الحالة للجميع."
+     "حدّد عدة أسطر: يظهر شريط في الأسفل لتغيير التعيين أو المناوبة أو العقد أو الوظيفة أو المسؤول أو الحالة للجميع."
     ]
    },
    {
@@ -795,12 +795,12 @@
     "t": [
      "Rotation et jours fériés",
      "Rotation and holidays",
-     "التناوب والأعياد"
+     "المناوبة والأعياد"
     ],
     "x": [
      "Rotation par défaut (28/28, 14/14, 21/21, 42/14, 7/7, 6/2, 3/3, 5/2 ou personnalisée), modifiable agent par agent. Le champ « Jours fériés » ajoute un jour (« 2027-03-10 Aïd el-Fitr ») ou en retire un (« - 2027-03-10 »).",
      "Default rotation (28/28, 14/14, 21/21, 42/14, 7/7, 6/2, 3/3, 5/2 or custom), editable agent by agent. The \"Public holidays\" field adds a day (\"2027-03-10 Eid el-Fitr\") or removes one (\"- 2027-03-10\").",
-     "التناوب الافتراضي (28/28، 14/14، 21/21، 42/14، 7/7، 6/2، 3/3، 5/2 أو مخصّص) ويمكن تعديله لكل عون. يضيف حقل «الأعياد الرسمية» يومًا («2027-03-10 عيد الفطر») أو يحذف يومًا («- 2027-03-10»)."
+     "المناوبة الافتراضي (28/28، 14/14، 21/21، 42/14، 7/7، 6/2، 3/3، 5/2 أو مخصّص) ويمكن تعديله لكل عون. يضيف حقل «الأعياد الرسمية» يومًا («2027-03-10 عيد الفطر») أو يحذف يومًا («- 2027-03-10»)."
     ]
    },
    {

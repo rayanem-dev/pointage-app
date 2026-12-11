@@ -72,7 +72,7 @@
  [
   " (rotation ",
   " (rotation ",
-  " (نظام التناوب "
+  " (نظام المناوبة "
  ],
  [
   " (sera converti en PDF à l'envoi)",
@@ -212,7 +212,7 @@
  [
   " Suivre la rotation prévue au lieu de répéter le dernier statut",
   " Follow the planned rotation instead of repeating the last status",
-  " اتباع التناوب المتوقّع بدل تكرار آخر حالة"
+  " اتباع المناوبة المتوقّعة بدل تكرار آخر حالة"
  ],
  [
   " Tous les agents",
@@ -467,7 +467,7 @@
  [
   " personne(s) en rotation ",
   " person(s) in rotation ",
-  " شخص (أشخاص) في التناوب "
+  " شخص (أشخاص) في المناوبة "
  ],
  [
   " pointé",
@@ -2707,7 +2707,7 @@
  [
   "Dans Setup, les onglets sont dans un nouvel ordre : Prestataire (mon entreprise), Client, Contrat, Rotation.",
   "In Setup, the tabs have a new order: Provider (my company), Client, Contract, Rotation.",
-  "في الإعدادات، ترتيب جديد للعلامات: المزوّد (شركتي)، العميل، العقد، التناوب."
+  "في الإعدادات، ترتيب جديد للعلامات: المزوّد (شركتي)، العميل، العقد، المناوبة."
  ],
  [
   "Dans la liste des agents, cochez plusieurs lignes pour les modifier en une seule fois.",
@@ -4687,7 +4687,7 @@
  [
   "Le Setup est rangé en onglets : Contrat, Prestataire, Client, Rotation et Maintenance.",
   "Setup is organised in tabs: Contract, Provider, Client, Rotation and Maintenance.",
-  "الإعداد منظّم في تبويبات: العقد، المؤدّي، الزبون، التناوب والصيانة."
+  "الإعداد منظّم في تبويبات: العقد، المؤدّي، الزبون، المناوبة والصيانة."
  ],
  [
   "Le cadre « Détail calcul du droit de congé » n’apparaît que si vous remplissez les jours de présence, le droit ou le reliquat ; le total et le reste sont calculés.",
@@ -4902,7 +4902,7 @@
  [
   "Les jours fériés algériens sont visibles dans toutes les vues : fêtes nationales et fêtes religieuses. Les dates religieuses sont estimées (un jour d'écart est possible) et se corrigent dans Setup → Rotation.",
   "Algerian public holidays are visible in all views: national and religious holidays. Religious dates are estimated (a one-day difference is possible) and can be corrected in Setup → Rotation.",
-  "الأعياد الرسمية الجزائرية ظاهرة في جميع العروض: الوطنية والدينية. التواريخ الدينية تقديرية (قد يكون هناك فرق يوم واحد) ويمكن تصحيحها في الإعداد ← التناوب."
+  "الأعياد الرسمية الجزائرية ظاهرة في جميع العروض: الوطنية والدينية. التواريخ الدينية تقديرية (قد يكون هناك فرق يوم واحد) ويمكن تصحيحها في الإعداد ← المناوبة."
  ],
  [
   "Les jours prévus se calculent seuls dès le premier pointage T ou R",
@@ -5877,7 +5877,7 @@
  [
   "Paramètres : prestataire, client, rotation, couleurs…",
   "Settings: provider, client, rotation, colours…",
-  "الإعدادات: المؤدّي، الزبون، التناوب، الألوان…"
+  "الإعدادات: المؤدّي، الزبون، المناوبة، الألوان…"
  ],
  [
   "Pas encore remise à zéro",
@@ -6732,7 +6732,7 @@
  [
   "Rotation",
   "Rotation",
-  "التناوب"
+  "المناوبة"
  ],
  [
   "Rotation invalide : écrire jours de travail/jours de repos, par exemple 14/14",
@@ -6742,12 +6742,12 @@
  [
   "Rotation par défaut",
   "Default rotation",
-  "التناوب الافتراضي"
+  "المناوبة الافتراضي"
  ],
  [
   "Rotations et modification groupée",
   "Rotations and bulk edit",
-  "التناوب والتعديل الجماعي"
+  "المناوبة والتعديل الجماعي"
  ],
  [
   "Rouvrez d'abord l'attachement de ",
@@ -7192,7 +7192,7 @@
  [
   "Suivre la rotation prévue au lieu de répéter le dernier statut",
   "Follow the planned rotation instead of repeating the last status",
-  "اتباع التناوب المتوقّع بدل تكرار آخر حالة"
+  "اتباع المناوبة المتوقّعة بدل تكرار آخر حالة"
  ],
  [
   "Suppression",
@@ -7552,7 +7552,7 @@
  [
   "Type de rotation (jours de travail / jours de repos)",
   "Rotation type (work days / rest days)",
-  "نوع التناوب (أيام العمل / أيام الراحة)"
+  "نوع المناوبة (أيام العمل / أيام الراحة)"
  ],
  [
   "Types ajoutés",
@@ -7942,7 +7942,7 @@
  [
   "Vous choisissez les agents (ou tous) et la date de fin. Vous pouvez aussi suivre la rotation prévue.",
   "You choose the agents (or all) and the end date. You can also follow the planned rotation.",
-  "تختار الأعوان (أو الكل) وتاريخ النهاية. ويمكنك أيضًا اتباع التناوب المتوقّع."
+  "تختار الأعوان (أو الكل) وتاريخ النهاية. ويمكنك أيضًا اتباع المناوبة المتوقّعة."
  ],
  [
   "Vous n'avez fait aucune demande.",
@@ -8502,7 +8502,7 @@
  [
   "rotation",
   "rotation",
-  "التناوب"
+  "المناوبة"
  ],
  [
   "réglages",

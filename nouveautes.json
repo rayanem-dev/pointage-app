@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.70.1",
+   "date": "2026-12-11",
+   "fr": [
+    "Version arabe : vocabulaire harmonisé pour la rotation (المناوبة)."
+   ],
+   "en": [
+    "Arabic version: harmonised wording for rotation (المناوبة)."
+   ],
+   "ar": [
+    "النسخة العربية: توحيد مصطلح المناوبة."
+   ]
+  },
+  {
    "version": "3.70.0",
    "date": "2026-12-11",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "يعتمد الملف الإداري للعون الآن القائمة الرسمية للوثائق المطلوبة."
-   ]
-  },
-  {
-   "version": "3.60.1",
-   "date": "2026-12-10",
-   "fr": [
-    "Précision de vocabulaire : le prestataire est aussi l'employeur des agents."
-   ],
-   "en": [
-    "Wording clarified: the provider is also the employer of the agents."
-   ],
-   "ar": [
-    "توضيح في المصطلحات: المقاول هو أيضًا رب عمل الأعوان."
    ]
   }
  ]
