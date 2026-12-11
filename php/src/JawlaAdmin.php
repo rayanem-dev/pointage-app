@@ -22,16 +22,21 @@ final class JawlaAdmin {
         if (!self::https($serveur) && !conf('jawla_admin_http')) return [403, null];       // HTTPS seulement
         if (!self::dossier($dossier)) return [503, null];
         if (!self::cadence($dossier, $now)) { self::journal($dossier, $now, $chemin, 429); return [429, null]; }
-        $route = preg_match('#/jawla-admin/v1/(clients|ping|evaluation|licence)/?$#', $chemin, $m) ? $m[1] : '';
+        $route = preg_match('#/jawla-admin/v1/(clients|ping|evaluation|licence|sauvegardes|sauvegarde|restauration)(?:/(S\d{14}[a-f0-9]{8})/fichier)?/?$#', $chemin, $m) ? $m[1] : ''; $idSauv = (string)($m[2] ?? '');
+        if ($route === 'sauvegardes' && $idSauv !== '') $route = 'fichier'; elseif ($route !== 'sauvegardes' && $idSauv !== '') $route = '';
         $t = (int)($serveur['HTTP_X_JD_TIME'] ?? 0); $n = (string)($serveur['HTTP_X_JD_NONCE'] ?? ''); $s = (string)($serveur['HTTP_X_JD_SIG'] ?? '');
         if ($route === '' || abs($now - $t) > self::TOLERANCE || !preg_match('/^[a-f0-9]{16,64}$/', $n) || $s === '') { self::journal($dossier, $now, $route ?: '?', 401); return [401, null]; }
         $attendu = hash_hmac('sha256', $methode . "\n" . $chemin . "\n" . $t . "\n" . $n . "\n" . hash('sha256', $corps), $cle);
         if (!hash_equals($attendu, strtolower($s))) { self::journal($dossier, $now, $route, 401); return [401, null]; }
         if (!self::nonceNeuf($dossier, $n, $now)) { self::journal($dossier, $now, $route, 401); return [401, null]; }   // rejeu
-        $action = in_array($route, ['evaluation', 'licence'], true);
+        $action = in_array($route, ['evaluation', 'licence', 'sauvegarde', 'restauration'], true);
         if ($methode !== ($action ? 'POST' : 'GET')) { self::journal($dossier, $now, $route, 405); return [405, null]; }
         if ($action) return self::executer($route, $corps, (string)($serveur['HTTP_X_JD_IDEM'] ?? ''), $now, $dossier);
-        try { $reponse = $route === 'ping' ? self::ping() : self::clients($now); }
+        try {
+            if ($route === 'fichier') { $reponse = ['ok' => true] + Sauvegardes::lienFichier($idSauv, $now); }
+            else $reponse = $route === 'ping' ? self::ping() : ($route === 'sauvegardes' ? self::listeSauvegardes($now) : self::clients($now));
+        }
+        catch (SijilError $e) { self::journal($dossier, $now, $route, $e->errCode === 'INTROUVABLE' ? 404 : 400); return self::refus($e->errCode === 'INTROUVABLE' ? 404 : 400, strtolower($e->errCode)); }
         catch (Throwable $e) { error_log('jawla-admin : ' . $e->getMessage()); self::journal($dossier, $now, $route, 500); return [500, null]; }
         self::journal($dossier, $now, $route, 200);
         return [200, json_encode($reponse, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)];
@@ -108,7 +113,7 @@ final class JawlaAdmin {
             if ($deja !== '') { $r = json_decode($deja, true); self::journal($dossier, $now, $route . ' idem', (int)$r['code']); return [(int)$r['code'], (string)$r['corps']]; }
             $b = json_decode($corps, true);
             if (!is_array($b)) { self::journal($dossier, $now, $route, 400); return self::refus(400, 'corps'); }
-            try { [$code, $rep, $client, $action] = $route === 'evaluation' ? self::evaluation($b, $now) : self::licence($b, $now); }
+            try { [$code, $rep, $client, $action] = $route === 'evaluation' ? self::evaluation($b, $now) : ($route === 'licence' ? self::licence($b, $now) : ($route === 'sauvegarde' ? self::sauvegarde($b, $now) : self::restauration($b, $now))); }
             catch (Throwable $e) { error_log('jawla-admin : ' . $e->getMessage()); self::journal($dossier, $now, $route, 500); return self::refus(500, 'erreur'); }
             self::journal($dossier, $now, $route, $code);
             if ($code !== 200) return [$code, json_encode($rep)];
@@ -138,6 +143,32 @@ final class JawlaAdmin {
         return substr($code, 0, 20);
     }
     /** @return array{0:int,1:array,2:string,3:string} code HTTP, réponse, client concerné, action */
+    // ----- sauvegardes (règle commune : docs/SAUVEGARDES-MULTISITES.md de la console) -----
+    private static function listeSauvegardes(int $now): array {
+        return ['api' => 1, 'app' => 'sijil', 'version' => CFG()['VERSION'], 'sauvegardes' => Sauvegardes::lister(), 'derniere_ok' => Sauvegardes::derniereOk(), 'prochaine' => Sauvegardes::prochaine($now)];
+    }
+    /** POST /sauvegarde {espace|"tous", type?} : lance une sauvegarde (« auto » par défaut, « manuelle » depuis le bouton de la console). */
+    private static function sauvegarde(array $b, int $now): array {
+        $esp = trim((string)($b['espace'] ?? '')); $type = (string)($b['type'] ?? 'auto');
+        if ($esp === '' || !in_array($type, ['auto', 'manuelle'], true)) return [400, ['ok' => false, 'err' => 'corps'], $esp ?: '-', 'sauvegarde'];
+        $cibles = strtolower($esp) === 'tous' ? array_keys(Sauvegardes::espaces()) : [strtoupper($esp)];
+        if (strtolower($esp) !== 'tous' && !isset(Sauvegardes::espaces()[$cibles[0]])) return [404, ['ok' => false, 'err' => 'espace'], $esp, 'sauvegarde'];
+        $faites = []; $echecs = [];
+        foreach ($cibles as $c) { try { $faites[] = Sauvegardes::creer($c, $type, 'console'); } catch (Throwable $e) { error_log('jawla-admin sauvegarde ' . $c . ' : ' . $e->getMessage()); $echecs[] = ['espace' => $c, 'err' => 'echec']; } }
+        if (!$faites) return [500, ['ok' => false, 'err' => 'echec', 'echecs' => $echecs], $esp, 'sauvegarde'];
+        return [200, ['ok' => true, 'sauvegardes' => $faites, 'echecs' => $echecs], strtolower($esp) === 'tous' ? 'tous' : $cibles[0], 'sauvegarde'];
+    }
+    /** POST /restauration {id, espace, confirme} : un seul espace ; refus si le fichier n'appartient pas à l'espace cible. */
+    private static function restauration(array $b, int $now): array {
+        $id = (string)($b['id'] ?? ''); $esp = strtoupper(trim((string)($b['espace'] ?? ''))); $conf = (string)($b['confirme'] ?? '');
+        if ($id === '' || $esp === '' || $esp === 'TOUS' || $conf === '') return [400, ['ok' => false, 'err' => 'corps'], $esp ?: '-', 'restauration'];
+        try { $r = Sauvegardes::restaurer($id, $esp, $conf, 'console'); }
+        catch (SijilError $e) {
+            $http = ['INTROUVABLE' => 404, 'ESPACE' => 409, 'ALTEREE' => 409, 'CONFIRMATION' => 400, 'SCHEMA' => 422][$e->errCode] ?? 400;
+            return [$http, ['ok' => false, 'err' => strtolower($e->errCode)], $esp, 'restauration'];
+        }
+        return [200, ['ok' => true, 'restauration' => ['espace' => $esp, 'id' => $id, 'avant' => $r['avant'], 'tables' => $r['tables'], 'pointage' => $r['pointage']]], $esp, 'restauration'];
+    }
     private static function evaluation(array $b, int $now): array {
         $nom = trim((string)($b['nom'] ?? '')); $mail = strtolower(trim((string)($b['contact_email'] ?? ''))); $jours = self::entier($b['jours'] ?? null, 1, 60);
         if ($nom === '' || mb_strlen($nom) > 120 || !filter_var($mail, FILTER_VALIDATE_EMAIL) || !Format::validEmail($mail) || strlen($mail) > 120 || $jours === null) return [422, ['ok' => false, 'err' => 'valeurs'], '-', 'evaluation'];

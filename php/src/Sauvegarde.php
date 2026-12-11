@@ -8,7 +8,7 @@ final class Sauvegarde {
     const EXCLUES = ['Clients', 'Prospects', 'Depots'];
     const LOGOS = ['logo_prestataire_id', 'logo_client_id'];
     private static function tables(): array { return array_values(array_filter(array_keys(CFG()['TABLES']), fn($t) => !in_array($t, self::EXCLUES, true))); }
-    private static function normaliser(string $name, $rows): array {
+    public static function normaliser(string $name, $rows): array {
         $cols = CFG()['TABLES'][$name]; $out = [];
         foreach (is_array($rows) ? $rows : [] as $r) { if (!is_array($r)) continue; $o = []; foreach ($cols as $c) $o[$c] = isset($r[$c]) && !is_array($r[$c]) ? (string)$r[$c] : ''; $out[] = $o; }
         return $out;

@@ -242,6 +242,8 @@ final class Rpc {
             'backupCreate' => ['roles' => $A, 'write' => true, 'fn' => fn($u) => Setup::backup($u)],
             'backupList' => ['roles' => $A, 'fn' => fn() => Setup::listBackups()],
             'backupExport' => ['roles' => $A, 'fn' => fn($u, $a) => Sauvegarde::exporter($u, $a[0] ?? [])],
+            'backupTelecharger' => ['roles' => $A, 'fn' => fn($u, $a) => Sauvegardes::fichier((string)($a[0] ?? ''), Sauvegarde::espace())],
+            'backupJournal' => ['roles' => $A, 'fn' => fn() => Sauvegardes::journal(Sauvegarde::espace(), 30)],
             'backupInspecter' => ['roles' => $A, 'fn' => fn($u, $a) => Sauvegarde::inspecter($u, $a[0] ?? [])],
             'backupImport' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => Sauvegarde::importer($u, $a[0] ?? [])],
             'agentsExport' => ['roles' => $A, 'fn' => fn($u) => AgentsImport::exporter($u)],

@@ -1,4 +1,15 @@
 {
+ "3.68.0": {
+  "fr": [
+   "Vos données sont sauvegardées chaque nuit, de façon chiffrée, et leur restauration est mieux protégée."
+  ],
+  "en": [
+   "Your data is backed up every night, encrypted, and restoring it is better protected."
+  ],
+  "ar": [
+   "تُحفظ بياناتك كل ليلة بشكل مشفّر، واستعادتها أكثر حماية."
+  ]
+ },
  "3.67.0": {
   "fr": [
    "Nouvel écran d'accueil avec « سجل » en calligraphie, et bandeau d'installation toujours visible tant que l'application n'est pas installée."

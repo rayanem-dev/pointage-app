@@ -2,6 +2,10 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.68.0 — 2026-12-11 — Sauvegardes chiffrées, chaque nuit, restauration protégée
+
+- Les données de chaque espace sont sauvegardées chaque nuit : on garde 7 jours, puis la dernière de chaque mois pendant 12 mois. Les sauvegardes sont chiffrées, et la restauration refuse tout fichier qui ne vient pas de l'espace où l'on se trouve ; il faut retaper le nom de l'espace, et une copie de l'état précédent est faite juste avant.
+
 ## 3.67.0 — 2026-12-11 — Écran d'accueil et installation
 
 - Écran de connexion : « سجل » en calligraphie arabe ancienne (ruqʿa) au centre, avec son ornement, en clair comme en sombre.

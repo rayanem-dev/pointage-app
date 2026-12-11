@@ -798,7 +798,7 @@
      "النسخ الاحتياطي والصيانة وتبادل الحضور"
     ],
     "x": [
-     "Paramètres → Sauvegardes et maintenance : sauvegarder maintenant, restaurer une sauvegarde, télécharger ou restaurer une sauvegarde en fichier, réparer la structure, actualiser les données ou remettre à zéro (confirmation par saisie). L'export et l'import d'un pointage Excel (contrat, prix, agents, attachements ; un mois par onglet) sont dans la page Exports.",
+     "Paramètres → Sauvegardes et maintenance : Sijil sauvegarde chaque nuit les données de l'espace (chiffrées ; 7 jours gardés, puis la dernière de chaque mois pendant 12 mois). Vous pouvez sauvegarder maintenant, télécharger, restaurer une sauvegarde (retaper le nom de l'espace ; une copie « avant restauration » est faite), télécharger ou restaurer une sauvegarde en fichier, réparer la structure, actualiser les données ou remettre à zéro (confirmation par saisie). L'export et l'import d'un pointage Excel (contrat, prix, agents, attachements ; un mois par onglet) sont dans la page Exports.",
      "Settings → Backups and maintenance: back up now, restore a backup, download or restore a backup file, repair the structure, refresh data or reset (typed confirmation). Exporting and importing an Excel attendance record (contract, prices, agents, statements; one month per tab) are on the Exports page.",
      "الإعدادات ← النسخ الاحتياطي والصيانة: أخذ نسخة الآن، استعادة نسخة، تنزيل أو استعادة نسخة في ملف، إصلاح البنية، تحديث البيانات أو التصفير (تأكيد بالكتابة). أما تصدير واستيراد سجل حضور Excel (العقد والأسعار والأعوان وكشوف الإنجاز؛ شهر لكل ورقة) فيوجدان في صفحة التصدير."
     ]

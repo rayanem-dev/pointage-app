@@ -1970,6 +1970,11 @@
   "هذه الفاتورة لم تصدر بعد"
  ],
  [
+  "Cette sauvegarde n'appartient pas à l'espace",
+  "This backup does not belong to the space",
+  "هذه النسخة لا تخص الفضاء"
+ ],
+ [
   "Changer d'entreprise",
   "Change company",
   "تغيير المؤسسة"
@@ -2593,6 +2598,11 @@
   "Corriger",
   "Correct",
   "تصحيح"
+ ],
+ [
+  "Création",
+  "Creation",
+  "إنشاء"
  ],
  [
   "Crée un classeur vierge pour ce client, son compte administrateur et son code entreprise. Le message de bienvenue (lien, code, mot de passe provisoire) est prêt à envoyer.",
@@ -4395,6 +4405,11 @@
   "سجل آخر الاتصالات"
  ],
  [
+  "Journal des sauvegardes",
+  "Backup log",
+  "سجل النسخ الاحتياطية"
+ ],
+ [
   "Jours",
   "Days",
   "الأيام"
@@ -4943,6 +4958,11 @@
   "Lien",
   "Link",
   "الرابط"
+ ],
+ [
+  "Lien de téléchargement",
+  "Download link",
+  "رابط التنزيل"
  ],
  [
   "Lieu de naissance",
@@ -6530,6 +6550,11 @@
   "مسؤولو الفرق"
  ],
  [
+  "Restauration",
+  "Restore",
+  "استعادة"
+ ],
+ [
   "Restaurer",
   "Restore",
   "استعادة"
@@ -6563,6 +6588,11 @@
   "Rester connecté",
   "Stay signed in",
   "البقاء متصلًا"
+ ],
+ [
+  "Retapez le nom de l’espace",
+  "Retype the space name",
+  "أعد كتابة اسم الفضاء"
  ],
  [
   "Retirer TOUS les documents de la liste ? Ils ne seront pas envoyés.",
@@ -6908,6 +6938,11 @@
   "Sauvegarde restaurée : rechargez la page.",
   "Backup restored: reload the page.",
   "تمت استعادة النسخة الاحتياطية: أعد تحميل الصفحة."
+ ],
+ [
+  "Sauvegarde restaurée : rechargez la page. Une copie de l’état précédent a été faite (« avant restauration »).",
+  "Backup restored: reload the page. A copy of the previous state was made (“before restore”).",
+  "تمت استعادة النسخة: أعد تحميل الصفحة. أُخذت نسخة من الحالة السابقة («قبل الاستعادة»)."
  ],
  [
   "Sauvegarde téléchargée",
@@ -7480,6 +7515,11 @@
   "الأنواع المتاحة"
  ],
  [
+  "Téléchargement",
+  "Download",
+  "تنزيل"
+ ],
+ [
   "Télécharger",
   "Download",
   "تنزيل"
@@ -7643,6 +7683,11 @@
   "Une sauvegarde est une copie complète des données (agents, pointages, contrats, paramètres) conservée sur le serveur. Pour en garder une copie sur votre poste, utilisez « Sauvegarde en fichier » ci-dessous.",
   "A backup is a full copy of the data (agents, attendance, contracts, settings) kept on the server. To keep a copy on your computer, use “File backup” below.",
   "النسخة الاحتياطية نسخة كاملة من البيانات (الأعوان والحضور والعقود والإعدادات) محفوظة على الخادم. للاحتفاظ بنسخة على حاسوبك استعمل «نسخة احتياطية في ملف» أدناه."
+ ],
+ [
+  "Une sauvegarde est une copie complète des données de cet espace (agents, pointages, contrats, paramètres), chiffrée et conservée sur le serveur. Une sauvegarde automatique est faite chaque nuit : on garde 7 jours, puis la dernière de chaque mois pendant 12 mois. Les documents (fichiers) ne sont pas recopiés. Une restauration ne concerne que cet espace : un fichier venant d’un autre espace est refusé.",
+  "A backup is a full copy of this space’s data (agents, attendance, contracts, settings), encrypted and kept on the server. An automatic backup is made every night: 7 days are kept, then the last one of each month for 12 months. Documents (files) are not copied. A restore only concerns this space: a file from another space is refused.",
+  "النسخة الاحتياطية نسخة كاملة من بيانات هذا الفضاء (الأعوان والحضور والعقود والإعدادات)، مشفّرة ومحفوظة على الخادم. تُؤخذ نسخة تلقائية كل ليلة: تُحفظ 7 أيام ثم آخر نسخة من كل شهر لمدة 12 شهرًا. الوثائق (الملفات) لا تُنسخ. الاستعادة تخص هذا الفضاء فقط: يُرفض ملف قادم من فضاء آخر."
  ],
  [
   "Une sauvegarde est une copie complète du classeur (agents, pointages, contrats, paramètres) rangée dans le dossier « Sauvegardes » de Drive, à côté du classeur. Les documents des agents restent dans leur dossier Drive.",
@@ -8295,6 +8340,11 @@
   "ورقة"
  ],
  [
+  "ou RESTAURER pour une très ancienne sauvegarde",
+  "or RESTAURER for a very old backup",
+  "أو RESTAURER لنسخة قديمة جدًا"
+ ],
+ [
   "ou choisir des fichiers",
   "or choose files",
   "أو اختر ملفات"
@@ -8538,6 +8588,11 @@
   "ÉDITEUR",
   "PUBLISHER",
   "الناشر"
+ ],
+ [
+  "Échec",
+  "Failure",
+  "إخفاق"
  ],
  [
   "Écrivez votre commentaire",

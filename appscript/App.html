@@ -2579,22 +2579,25 @@ function backupCard() {
   var box = msgBox();
   function load() {
     call('backupList').then(function (list) {
-      var mk = h('button', { class: 'primary' }, 'Sauvegarder maintenant');
+      var jr = h('div'); var mk = h('button', { class: 'primary' }, 'Sauvegarder maintenant');
       mk.onclick = function () { act(mk, box, function () { return call('backupCreate'); }, 'Sauvegarde créée sur le serveur').then(load); };
-      var conf = h('input', { placeholder: 'Tapez RESTAURER pour confirmer' });
+      var espNom = S.espace === 'ADMIN' ? tr('éditeur') : (S.params.prestataire || S.espace || '');
+      var conf = h('input', { placeholder: tr('Retapez le nom de l’espace') + ' : ' + espNom + ' (' + tr('ou RESTAURER pour une très ancienne sauvegarde') + ')', style: 'min-width:320px' });
       var rows = list.map(function (b) {
         var rs = h('button', { class: 'danger' }, 'Restaurer'); var del = h('button', { type: 'button' }, 'Supprimer');
         rs.onclick = function () {
           if (!window.confirm('Remplacer toutes les données actuelles par « ' + b.nom + ' » ? Une sauvegarde de sécurité sera faite avant.')) return;
-          act(rs, box, function () { return call('backupRestore', b.id, conf.value.trim()); }, 'Sauvegarde restaurée : rechargez la page.').then(function (r) { if (r) conf.value = ''; });
+          act(rs, box, function () { return call('backupRestore', b.id, conf.value.trim()); }, 'Sauvegarde restaurée : rechargez la page. Une copie de l’état précédent a été faite (« avant restauration »).').then(function (r) { if (r) conf.value = ''; });
         };
         del.onclick = function () { if (window.confirm('Supprimer cette sauvegarde ?')) act(del, box, function () { return call('backupDelete', b.id); }).then(load); };
-        return h('tr', null, h('td', null, h('a', { href: b.url, target: '_blank', rel: 'noopener' }, b.nom)), h('td', null, rs, ' ', del));
+        var dl = (b.id.charAt(0) === 'S') ? h('button', { type: 'button' }, 'Télécharger') : null; if (dl) dl.onclick = function () { act(dl, box, function () { return call('backupTelecharger', b.id).then(saveFile); }); };
+        return h('tr', null, h('td', null, b.url ? h('a', { href: b.url, target: '_blank', rel: 'noopener' }, b.nom) : b.nom), h('td', null, dl, ' ', rs, ' ', del));
       });
       host.replaceChildren.apply(host, [h('h2', null, 'Sauvegarde et restauration'),
-        h('p', { class: 'muted' }, "Une sauvegarde est une copie complète des données (agents, pointages, contrats, paramètres) conservée sur le serveur. Pour en garder une copie sur votre poste, utilisez « Sauvegarde en fichier » ci-dessous."),
+        h('p', { class: 'muted' }, "Une sauvegarde est une copie complète des données de cet espace (agents, pointages, contrats, paramètres), chiffrée et conservée sur le serveur. Une sauvegarde automatique est faite chaque nuit : on garde 7 jours, puis la dernière de chaque mois pendant 12 mois. Les documents (fichiers) ne sont pas recopiés. Une restauration ne concerne que cet espace : un fichier venant d’un autre espace est refusé."),
         mk, list.length ? h('div', { class: 'gridwrap' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, h('th', null, 'Sauvegarde'), h('th', null, ''))), h('tbody', null, rows))) : h('p', { class: 'muted' }, 'Aucune sauvegarde pour le moment.'),
-        list.length ? h('div', { class: 'row' }, field('Confirmation avant de restaurer', conf)) : null, box, fichierBloc()].filter(Boolean));
+        list.length ? h('div', { class: 'row' }, field('Confirmation avant de restaurer', conf)) : null, box, jr, fichierBloc()].filter(Boolean));
+      call('backupJournal').then(function (j) { if (!j.length) return; var V = { creation: 'Création', restauration: 'Restauration', suppression: 'Suppression', telechargement: 'Téléchargement', echec: 'Échec', lien: 'Lien de téléchargement' }; jr.replaceChildren(h('h3', { style: 'margin-top:14px' }, 'Journal des sauvegardes'), h('div', { class: 'gridwrap' }, h('table', { class: 'table' }, h('tbody', null, j.slice(0, 12).map(function (x) { return h('tr', null, h('td', null, frDateTime(x.le)), h('td', null, tr(V[x.action] || x.action)), h('td', null, x.type), h('td', null, x.par), h('td', null, x.detail)); }))))); }).catch(function () {});
     }).catch(function (e) { host.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
   }
   load();

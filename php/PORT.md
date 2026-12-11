@@ -69,3 +69,6 @@ Nouvelles colonnes `contrat_debut` et `contrat_fin` dans la table `agents` (pré
 
 ## v3.58.0 : dossier administratif de l'agent (PHP seulement)
 `php/src/DossierAdmin.php` + table `dossieradmin` (créée automatiquement au premier accès : `Store::readTable` recrée une table absente). Droits : agent = son dossier en lecture ; administrateur et responsable avec `acces_rh` = lecture/écriture ; client = lecture des agents de son contrat. Journal des accès dans la propriété `DOSSIER_JOURNAL` (300 derniers événements). Test : `php tests/dossier.php`. Pas d'équivalent Apps Script (version abandonnée).
+
+## v3.68.0 : sauvegardes selon la règle commune JawlaDev
+`php/src/Sauvegardes.php` (docs/SAUVEGARDES-MULTISITES.md du dépôt de la console) : fichiers chiffrés AES-256-GCM dans `data/sauvegardes/<ESPACE>/`, manifeste, rotation 7 + 12 mois, restauration refusée hors de l'espace d'origine, journal. Routes signées dans `JawlaAdmin.php` (`sauvegardes`, `sauvegarde`, `sauvegardes/<id>/fichier`, `restauration`) et téléchargement par jeton à usage unique (`public/jawla-admin.php`). Anciennes sauvegardes (`data/backups/B*.json`) toujours listées et restaurables. Tests : `php tests/sauvegardes.php` (vide la base de test).

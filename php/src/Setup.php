@@ -49,30 +49,21 @@ final class Setup {
     private static function file(string $id): string { if (!preg_match('/^B[0-9a-f]{16}$/', $id)) throw httpErr('Sauvegarde introuvable'); return self::dir() . '/' . $id . '.json'; }
     /** Tables d'une société : l'annuaire des clients et les demandes d'essai sont communs à toutes les sociétés et n'en font pas partie. */
     private static function tablesSauvegardees(): array { return array_values(array_filter(array_keys(CFG()['TABLES']), fn($t) => !in_array(strtolower($t), Store::GLOBALES, true))); }
+    /** Sauvegarde de l'espace courant (format chiffré avec manifeste : voir Sauvegardes). « avant restauration » = sauvegarde de sécurité. */
     public static function backup(?array $user, $note = ''): array {
-        $dump = ['version' => CFG()['VERSION'], 'tables' => [], 'pointage' => Store::pdo()->query('SELECT agent_id, DATE_FORMAT(jour,"%Y-%m-%d") AS jour, statut FROM ' . Store::t('pointage'))->fetchAll()];
-        foreach (self::tablesSauvegardees() as $t) $dump['tables'][$t] = Store::readTable($t);
-        $id = 'B' . substr(bin2hex(random_bytes(8)), 0, 16); $stamp = date('Y-m-d H:i');
-        $name = 'Sauvegarde ' . $stamp . ($note ? ' (' . $note . ')' : '');
-        file_put_contents(self::file($id), json_encode(['nom' => $name, 'date' => nowIso(), 'dump' => $dump], JSON_UNESCAPED_UNICODE));
-        self::purgerAnciennes();
-        return ['id' => $id, 'nom' => $name, 'par' => $user ? $user['nom'] : ''];
-    }
-    const GARDER = 7; const GARDER_SECURITE = 3; // même règle que la console JawlaDev : 7 sauvegardes, et 3 « avant restauration » (sécurité)
-    /** Rétention : au-delà du quota, les plus anciennes sont supprimées — mais jamais une sauvegarde de moins de 7 jours (par société, séparément pour la sécurité). */
-    private static function purgerAnciennes(): void {
-        $fichiers = []; foreach (glob(self::dir() . '/B*.json') ?: [] as $f) { $j = json_decode((string)file_get_contents($f), true); if ($j) $fichiers[] = ['f' => $f, 'date' => (string)($j['date'] ?? ''), 'secu' => strpos((string)($j['nom'] ?? ''), 'avant restauration') !== false]; }
-        usort($fichiers, fn($a, $b) => strcmp($b['date'], $a['date']));
-        $n = ['n' => 0, 's' => 0];
-        foreach ($fichiers as $x) { $k = $x['secu'] ? 's' : 'n'; $n[$k]++; if ($n[$k] > ($x['secu'] ? self::GARDER_SECURITE : self::GARDER) && $x['date'] < gmdate('Y-m-d\TH:i:s', time() - 7 * 86400)) @unlink($x['f']); } // jamais une sauvegarde de moins de 7 jours
+        $type = strpos((string)$note, 'avant restauration') !== false ? 'avant_restauration' : 'manuelle';
+        $m = Sauvegardes::creer(Sauvegarde::espace(), $type, $user ? (string)$user['nom'] : '');
+        return ['id' => $m['id'], 'nom' => 'Sauvegarde ' . gmdate('Y-m-d H:i', strtotime($m['date'])) . ' (' . ($type === 'avant_restauration' ? 'avant restauration' : 'manuelle') . ')', 'par' => $user ? $user['nom'] : ''];
     }
     public static function listBackups(): array {
         $out = [];
         foreach (glob(self::dir() . '/B*.json') ?: [] as $f) { $j = json_decode((string)file_get_contents($f), true); if ($j) $out[] = ['id' => basename($f, '.json'), 'nom' => $j['nom'], 'date' => $j['date'], 'url' => '']; }
-        usort($out, fn($a, $b) => strcmp($b['nom'], $a['nom']));
+        foreach (Sauvegardes::lister(Sauvegarde::espace()) as $m) $out[] = ['id' => $m['id'], 'nom' => 'Sauvegarde ' . gmdate('Y-m-d H:i', strtotime($m['date'])) . ' (' . ($m['type'] === 'avant_restauration' ? 'avant restauration' : ($m['type'] === 'auto' ? 'automatique' : 'manuelle')) . ')' . ($m['garde'] === 'mensuelle' ? ' · fin de mois' : ''), 'date' => $m['date'], 'url' => '', 'type' => $m['type'], 'taille' => $m['taille']];
+        usort($out, fn($a, $b) => strcmp($b['date'], $a['date']));
         return $out;
     }
     public static function restore(array $user, $id, $confirm): array {
+        if (is_string($id) && ($id[0] ?? '') === 'S') { $r = Sauvegardes::restaurer($id, Sauvegarde::espace(), (string)$confirm, (string)($user['nom'] ?? '')); return ['restaure' => $r['tables'], 'securite' => $r['avant']]; }
         if ($confirm !== 'RESTAURER') throw httpErr('Confirmation incorrecte : tapez RESTAURER');
         $f = self::file((string)$id); if (!is_file($f)) throw httpErr('Sauvegarde introuvable');
         $j = json_decode((string)file_get_contents($f), true);
@@ -85,5 +76,6 @@ final class Setup {
         Store::reset();
         return ['restaure' => count($j['dump']['tables']), 'securite' => $safety['nom']];
     }
-    public static function removeBackup($id): bool { $f = self::file((string)$id); if (!is_file($f)) throw httpErr('Sauvegarde introuvable'); unlink($f); return true; }
+    public static function removeBackup($id): bool {
+        if (is_string($id) && ($id[0] ?? '') === 'S') { Sauvegardes::supprimer($id, Sauvegarde::espace()); return true; } $f = self::file((string)$id); if (!is_file($f)) throw httpErr('Sauvegarde introuvable'); unlink($f); return true; }
 }

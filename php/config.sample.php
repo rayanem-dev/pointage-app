@@ -15,6 +15,8 @@ return [
     'editeur' => ['nom' => 'JawlaDev', 'email' => '', 'tel' => ''],   // email : reçoit les demandes d'essai ; réponse (Reply-To) des messages envoyés aux clients
     // API d'administration JawlaDev (lecture seule) : de préférence la variable d'environnement JAWLA_ADMIN_KEY de l'hébergement ; à défaut, la clé ici (32 caractères au moins : openssl rand -base64 48). Sans clé, la route répond 503.
     // 'jawla_admin_key' => '',
+    // Clé de chiffrement des sauvegardes (32 caractères aléatoires au moins, jamais dans un dépôt). Facultatif : sans elle, Sijil en génère une dans data/sauvegardes/.cle ; sans cette clé, les sauvegardes ne se relisent pas : la conserver avec elles.
+    // 'backup_key' => '',
     'debug' => false,                                  // true : affiche le détail des erreurs internes
     'cron_key' => 'changez-moi',                       // clé pour lancer cron.php depuis une URL (si votre hébergeur ne permet que cela)
 ];

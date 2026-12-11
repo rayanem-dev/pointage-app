@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.68.0",
+   "date": "2026-12-11",
+   "fr": [
+    "Vos données sont sauvegardées chaque nuit, de façon chiffrée, et leur restauration est mieux protégée."
+   ],
+   "en": [
+    "Your data is backed up every night, encrypted, and restoring it is better protected."
+   ],
+   "ar": [
+    "تُحفظ بياناتك كل ليلة بشكل مشفّر، واستعادتها أكثر حماية."
+   ]
+  },
+  {
    "version": "3.67.0",
    "date": "2026-12-11",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "جديد: الملف الإداري لكل عون (الهوية، الشهادات، الحساب البنكي…) مع قائمة الوثائق الناقصة أو المنتهية."
-   ]
-  },
-  {
-   "version": "3.57.0",
-   "date": "2026-12-08",
-   "fr": [
-    "Les nouveautés de Sijil sont publiées automatiquement sur la vitrine JawlaDev."
-   ],
-   "en": [
-    "What's new in Sijil is now published automatically on the JawlaDev showcase."
-   ],
-   "ar": [
-    "تُنشر مستجدات Sijil تلقائيًا في واجهة JawlaDev."
    ]
   }
  ]

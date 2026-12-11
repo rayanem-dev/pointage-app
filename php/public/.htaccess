@@ -22,7 +22,9 @@ Require all granted
 # API d'administration JawlaDev (lecture seule, signée) : réécriture interne, sans redirection
 <IfModule mod_rewrite.c>
 RewriteEngine On
-RewriteRule ^jawla-admin/v1/(clients|ping|evaluation|licence)/?$ jawla-admin.php [L]
+RewriteRule ^jawla-admin/v1/(clients|ping|evaluation|licence|sauvegardes|sauvegarde|restauration)/?$ jawla-admin.php [L]
+RewriteRule ^jawla-admin/v1/sauvegardes/S[0-9]{14}[a-f0-9]{8}/fichier/?$ jawla-admin.php [L]
+RewriteRule ^jawla-admin/v1/telechargement/[a-f0-9]{32}$ jawla-admin.php [L]
 </IfModule>
 
 # Politique de sécurité de l'application : remplace celle d'un .htaccess parent ou de l'hébergeur (qui bloquait les scripts de la page)

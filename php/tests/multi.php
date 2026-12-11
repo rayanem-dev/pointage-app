@@ -35,20 +35,17 @@ verif(($det('ACME')['code'] ?? '') === 'ACME', 'détection : code exact priorita
 verif($det('admin') === null && $det('demo') === null, 'détection : codes réservés jamais proposés');
 foreach (['SETERSUD', 'ACMEX'] as $cc) appel($te, 'clientDelete', [$cc, $cc]); // retour à deux sociétés pour la suite
 // sauvegardes serveur : jamais l'annuaire des clients ; une restauration ne le touche pas ; récupération si l'annuaire a été perdu
-$bk = donnees(appel($te, 'backupCreate'), 'sauvegarde serveur'); $fb = rtrim((string)conf('data_dir'), '/') . '/backups/' . $bk['id'] . '.json';
-$dump = json_decode((string)file_get_contents($fb), true);
-verif(!isset($dump['dump']['tables']['Clients']) && !isset($dump['dump']['tables']['Prospects']) && isset($dump['dump']['tables']['Agents']), 'la sauvegarde ne contient pas l\'annuaire des clients');
+$bk = donnees(appel($te, 'backupCreate'), 'sauvegarde serveur');
+$rf = new ReflectionMethod('Sauvegardes', 'dechiffrer'); $rf->setAccessible(true);
+$cont = json_decode(json_decode($rf->invoke(null, (string)file_get_contents(Sauvegardes::racine() . '/ADMIN/' . $bk['id'] . '.sbk')), true)['contenu'], true);
+verif(!isset($cont['tables']['Clients']) && !isset($cont['tables']['Prospects']) && isset($cont['tables']['Agents']), 'la sauvegarde ne contient pas l\'annuaire des clients');
 $avant = count(Store::withPrefixe('', fn() => Store::readTable('Clients')));
-$ancien = json_decode((string)file_get_contents($fb), true); $ancien['dump']['tables']['Clients'] = []; file_put_contents($fb, json_encode($ancien)); // ancienne sauvegarde : annuaire vide
-donnees(appel($te, 'backupRestore', [$bk['id'], 'RESTAURER']), 'restauration');
+// ancienne sauvegarde (ancien format, lisible) dont l'annuaire est vide : sa restauration ne vide pas l'annuaire
+$dirB = rtrim((string)conf('data_dir'), '/') . '/backups'; @mkdir($dirB, 0750, true); $idVieux = 'B' . bin2hex(random_bytes(8));
+file_put_contents("$dirB/$idVieux.json", json_encode(['nom' => 'Sauvegarde ancienne', 'date' => gmdate('Y-m-d\\TH:i:s'), 'dump' => ['tables' => ['Agents' => Store::readTable('Agents'), 'Params' => Store::readTable('Params'), 'Clients' => []], 'pointage' => []]]));
+donnees(appel($te, 'backupRestore', [$idVieux, 'RESTAURER']), 'restauration ancien format');
 Store::reset(); Tenants::recharger();
 verif(count(Store::withPrefixe('', fn() => Store::readTable('Clients'))) === $avant, 'restaurer une sauvegarde ne touche pas à l\'annuaire des clients');
-// rétention : au-delà de 7 (et 3 « avant restauration »), seules les sauvegardes de plus de 7 jours partent ; les récentes restent toujours
-$dirB = rtrim((string)conf('data_dir'), '/') . '/backups'; $vieux = [];
-for ($i = 0; $i < 10; $i++) { $id = 'B' . bin2hex(random_bytes(8)); $vieux[] = $id; file_put_contents("$dirB/$id.json", json_encode(['nom' => 'Sauvegarde ancienne', 'date' => gmdate('Y-m-d\\TH:i:s', time() - (30 + $i) * 86400), 'dump' => ['tables' => ['Agents' => [['id' => 'x']]], 'pointage' => []]])); }
-$recents = []; for ($i = 0; $i < 9; $i++) $recents[] = donnees(appel($te, 'backupCreate'), 'sauvegarde récente')['id'];
-$restent = array_filter($vieux, fn($id) => is_file("$dirB/$id.json")); $recentsOk = count(array_filter($recents, fn($id) => is_file("$dirB/$id.json")));
-verif(count($restent) === 0 && $recentsOk === 9, 'rétention : les anciennes au-delà du quota sont purgées, les récentes jamais (' . count($restent) . ' anciennes, ' . $recentsOk . '/9 récentes)');
 // annuaire perdu : retrouvé d'après la base, puis d'après une sauvegarde qui le contient
 Store::withPrefixe('', fn() => Store::writeTable('Clients', [])); Tenants::recharger();
 $rc = donnees(appel($te, 'annuaireRecuperation'), 'recuperation'); $codesO = array_column($rc['orphelines'] ?? [], 'code');
