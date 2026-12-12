@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.74.2",
+   "date": "2026-12-12",
+   "fr": [
+    "Écran de connexion allégé."
+   ],
+   "en": [
+    "Lighter sign-in screen."
+   ],
+   "ar": [
+    "شاشة دخول أخف."
+   ]
+  },
+  {
    "version": "3.74.1",
    "date": "2026-12-12",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "تتبّع أفضل لرسائل الدخول المرسلة إلى المستخدمين."
-   ]
-  },
-  {
-   "version": "3.65.1",
-   "date": "2026-12-11",
-   "fr": [
-    "Les sauvegardes sont mieux protégées : chaque entreprise ne voit que les siennes."
-   ],
-   "en": [
-    "Backups are better protected: each company only sees its own."
-   ],
-   "ar": [
-    "النسخ الاحتياطية أفضل حماية: كل مؤسسة ترى نسخها فقط."
    ]
   }
  ]

@@ -244,8 +244,6 @@ function loginView() {
   } },
     h('img', { src: LOGO, alt: 'Sijil', width: 72, height: 72, style: 'display:block;margin:0 auto 0' }), h('div', { class: 'sijil-ar', lang: 'ar', dir: 'rtl', 'aria-label': 'Sijil' }, h('span', { class: 'mot', 'aria-hidden': 'true' }, 'سجل'), h('span', { class: 'orn', 'aria-hidden': 'true' }, '❦')), titre, h('p', { style: 'text-align:center;margin:-4px 0 4px;color:var(--accent);font-weight:600' }, 'Gestion du temps de travail'), h('p', { class: 'muted' }, 'Connectez-vous à votre espace'),
     S.flash ? h('p', { class: 'msg err' }, S.flash) : null, S.notice ? h('p', { class: 'msg ok' }, S.notice) : null,
-    info.shell ? h('p', { class: 'muted', style: 'text-align:center;margin:4px 0' }, tr('Pas encore client ?'), ' ', h('a', { href: info.shell + '#essai', target: '_top', rel: 'noopener' }, tr('Demander une évaluation ou une démonstration'))) : null,
-    h('small', { style: 'text-align:center' }, 'Version ' + (info.version || '?')),
     info.installed === false ? h('p', { class: 'msg warn' }, "Application non installée : le propriétaire du classeur doit lancer le menu « Sijil → Installer / mettre à jour la structure ».") : null,
     info.multi ? [field('Code entreprise', code), trouve] : null, field('Email', email), field('Mot de passe', pw),
     h('div', { class: 'loginopts' }, h('label', { class: 'inline' }, remember, ' Rester connecté'), h('a', { href: '#', onclick: function (ev) { ev.preventDefault(); S.loginMode = 'forgot'; S.forgotStep = 1; S.forgotEmail = email.value; S.forgotCode = code.value; render(); } }, 'Mot de passe oublié ?')), box, btn);

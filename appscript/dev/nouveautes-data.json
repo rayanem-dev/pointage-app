@@ -1,4 +1,15 @@
 {
+ "3.74.2": {
+  "fr": [
+   "Écran de connexion allégé."
+  ],
+  "en": [
+   "Lighter sign-in screen."
+  ],
+  "ar": [
+   "شاشة دخول أخف."
+  ]
+ },
  "3.74.1": {
   "fr": [
    "Écran de connexion : un lien permet de demander une évaluation ou une démonstration."
