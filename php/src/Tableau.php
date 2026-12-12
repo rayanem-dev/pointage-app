@@ -40,7 +40,7 @@ final class Tableau {
         foreach ($eff['contrats'] as $c) {
             if ($u['role'] !== 'admin' && !isset($numeros[$c['numero']])) continue;
             $inf = Contrats::info($c['numero']) ?? []; $fin = $inf['date_fin'] ?? '';
-            $contrats[] = ['numero' => $c['numero'], 'client' => $c['client'], 'date_fin' => $fin, 'jours_restants' => $fin !== '' ? Dates::diffDays($today, $fin) : null,
+            $deb = $inf['date_debut'] ?? ''; $contrats[] = ['numero' => $c['numero'], 'client' => $c['client'], 'date_debut' => Dates::isDate($deb) ? $deb : '', 'jours_avant_debut' => Dates::isDate($deb) ? Dates::diffDays($today, $deb) : null, 'date_fin' => $fin, 'jours_restants' => $fin !== '' ? Dates::diffDays($today, $fin) : null,
                 'fonctions' => array_map(fn($f) => ['libelle' => $f['libelle'], 'nature' => $f['nature'], 'besoin' => $f['besoin'], 'affectes' => $f['affectes']], $c['fonctions']),
                 'besoin' => array_sum(array_map(fn($f) => (float)$f['besoin'], $c['fonctions'])), 'affectes' => array_sum(array_map(fn($f) => $f['affectes'], $c['fonctions']))];
         }

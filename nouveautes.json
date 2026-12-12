@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.71.0",
+   "date": "2026-12-12",
+   "fr": [
+    "Le tableau de bord signale en rouge ce qui manque par rapport au contrat (personnel et matériel)."
+   ],
+   "en": [
+    "The dashboard flags in red what is missing compared with the contract (personnel and equipment)."
+   ],
+   "ar": [
+    "تُظهر لوحة القيادة باللون الأحمر ما ينقص مقارنة بالعقد (الأعوان والعتاد)."
+   ]
+  },
+  {
    "version": "3.70.1",
    "date": "2026-12-11",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "يمكن للعون الآن إيداع وثائقه في ملفه؛ ويصادق عليها رب العمل أو يرفضها."
-   ]
-  },
-  {
-   "version": "3.61.0",
-   "date": "2026-12-10",
-   "fr": [
-    "Le dossier administratif de l'agent reprend la liste officielle des pièces à fournir."
-   ],
-   "en": [
-    "The agent's administrative file now follows the official list of papers to provide."
-   ],
-   "ar": [
-    "يعتمد الملف الإداري للعون الآن القائمة الرسمية للوثائق المطلوبة."
    ]
   }
  ]

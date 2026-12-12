@@ -1,4 +1,15 @@
 {
+ "3.71.0": {
+  "fr": [
+   "Le tableau de bord signale en rouge ce qui manque par rapport au contrat (personnel et matériel)."
+  ],
+  "en": [
+   "The dashboard flags in red what is missing compared with the contract (personnel and equipment)."
+  ],
+  "ar": [
+   "تُظهر لوحة القيادة باللون الأحمر ما ينقص مقارنة بالعقد (الأعوان والعتاد)."
+  ]
+ },
  "3.70.1": {
   "fr": [
    "Version arabe : vocabulaire harmonisé pour la rotation (المناوبة)."

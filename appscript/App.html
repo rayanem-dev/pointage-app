@@ -624,6 +624,31 @@ function DashboardPage() {
     return svg('<svg viewBox="0 0 ' + W + ' ' + H + '" class="tb-area" role="img" aria-label="' + tr('Présence des 14 derniers jours') + '">' + out + '</svg>');
   }
   function legende() { return h('div', { class: 'tb-leg' }, ['T', 'R', 'ABS', 'vide'].map(function (k) { return h('span', null, h('i', { style: 'background:' + COUL[k] }), tr(LIB[k])); })); }
+  // Conformité au contrat : personnel et matériel affectés comparés à ce que le contrat prévoit ; le manque est signalé en rouge.
+  // Le détail se masque / s'affiche (choix mémorisé) : seule une barre rouge reste, pour que l'alerte ne soit jamais trop imposante.
+  function conformite(d) {
+    if (d.role === 'client' || !d.contrats || !d.contrats.length) return null;
+    var man = []; var avecFonctions = false;
+    d.contrats.forEach(function (c) { c.fonctions.forEach(function (f) {
+      if (f.nature === 'demande') return; avecFonctions = true; var b = Number(f.besoin) || 0; var a = Number(f.affectes) || 0;
+      if (a < b) man.push({ contrat: c.numero, debut: c.date_debut, jours: c.jours_avant_debut, libelle: f.libelle, materiel: f.nature === 'vehicule', besoin: b, affectes: a, manque: b - a });
+    }); });
+    if (!avecFonctions) return null;
+    var nbH = 0, nbM = 0; man.forEach(function (x) { if (x.materiel) nbM += x.manque; else nbH += x.manque; });
+    if (!man.length) return h('p', { class: 'msg ok', style: 'margin:0' }, '✓ ' + tr('Effectif conforme au contrat : personnel et matériel au complet.'));
+    var ouvert = false; try { ouvert = localStorage.getItem('pt-conformite') === '1'; } catch (e) { /* ignore */ }
+    var detail = h('div', { hidden: !ouvert, style: 'margin-top:8px' }); var bascule = h('button', { type: 'button', style: 'margin-left:auto' }, ouvert ? 'Masquer le détail' : 'Afficher le détail');
+    var parContrat = {}; man.forEach(function (x) { (parContrat[x.contrat] = parContrat[x.contrat] || []).push(x); });
+    detail.append.apply(detail, Object.keys(parContrat).map(function (num) {
+      var l = parContrat[num]; var j = l[0].jours; var mise = l[0].debut ? (j !== null && j > 0 ? tr('Mise en service le') + ' ' + frDate(l[0].debut) + ' (' + tr('dans') + ' ' + j + ' ' + tr(j > 1 ? 'jours' : 'jour') + ')' : tr('En service depuis le') + ' ' + frDate(l[0].debut)) : '';
+      return h('div', { style: 'margin-bottom:8px' }, h('b', null, tr('Contrat') + ' ' + num), mise ? h('small', { class: 'muted', style: 'margin-left:8px' }, mise) : null,
+        h('div', { class: 'gridwrap' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, ['Fonction ou matériel', 'Nature', 'Affectés / prévus au contrat', 'Manque'].map(function (t) { return h('th', null, t); }))),
+          h('tbody', null, l.map(function (x) { return h('tr', null, h('td', null, h('b', null, x.libelle)), h('td', null, x.materiel ? 'Matériel' : 'Personnel'), h('td', null, x.affectes + ' / ' + x.besoin), h('td', { style: 'color:var(--neg,#c0392b);font-weight:700' }, '− ' + x.manque + ' ' + tr(x.materiel ? 'véhicule(s)' : 'personne(s)'))); })))));
+    }));
+    bascule.onclick = function () { detail.hidden = !detail.hidden; bascule.textContent = tr(detail.hidden ? 'Afficher le détail' : 'Masquer le détail'); try { localStorage.setItem('pt-conformite', detail.hidden ? '0' : '1'); } catch (e) { /* ignore */ } };
+    return h('section', { class: 'card', style: 'border:2px solid #c0392b;background:var(--err-bg);color:var(--err-fg);padding:10px 14px' },
+      h('div', { style: 'display:flex;align-items:center;gap:10px;flex-wrap:wrap' }, h('b', { style: 'color:var(--neg,#c0392b)' }, '⚠ ' + tr('Non conforme au contrat') + ' : ' + tr('il manque') + ' ' + [nbH ? nbH + ' ' + tr('personne(s)') : '', nbM ? nbM + ' ' + tr('matériel(s)') : ''].filter(Boolean).join(' ' + tr('et') + ' ')), bascule), detail);
+  }
   function vue(d) {
     var staff = d.role !== 'client'; var j = d.jour; var np = d.effectif.personnes; var out = [];
     out.push(h('section', { class: 'card' }, h('h2', null, tr('Tableau de bord') + ' — ' + frDate(d.today)),
@@ -643,6 +668,7 @@ function DashboardPage() {
             e.fait ? null : h('a', { href: '#', class: e === prochaine ? 'btnlike primary' : 'btnlike', onclick: go1 }, e === prochaine ? 'Commencer' : 'Ouvrir'));
         }))));
     }
+    var conf = conformite(d); if (conf) out.push(conf);
     // 1. aujourd'hui et ce mois-ci : deux anneaux, et l'essentiel à surveiller
     var prevu = j.vide ? (j.prevuT || j.prevuR ? tr('prévus') + ' : ' + j.prevuT + ' T · ' + j.prevuR + ' R' : '') : '';
     var fait = function (val, label, cls, href, sous) {
@@ -2627,7 +2653,7 @@ function ContratsPage(opts) {
   var isAdmin = S.user.role === 'admin'; var money = S.user.role !== 'chef'; // admin et client voient prix et montants
   function load() { call('contratsSynthese').then(draw).catch(function (e) { wrap.replaceChildren(h('p', { class: 'msg err' }, e.message)); }); }
   function effectif(l) {
-    var etat = l.affectes === l.besoin ? h('span', { class: 'chip' }, '✓ complet') : l.affectes < l.besoin ? h('span', { class: 'badge en_attente' }, 'manque ' + (l.besoin - l.affectes)) : h('span', { class: 'badge refusee' }, 'dépassé de ' + (l.affectes - l.besoin));
+    var etat = l.affectes === l.besoin ? h('span', { class: 'chip' }, '✓ complet') : l.affectes < l.besoin ? h('span', { class: 'badge', style: 'background:#c0392b;color:#fff' }, '⚠ manque ' + (l.besoin - l.affectes)) : h('span', { class: 'badge refusee' }, 'dépassé de ' + (l.affectes - l.besoin));
     return h('td', null, h('b', null, l.affectes + ' / ' + l.besoin), ' ', etat, h('small', null, l.membres.length ? l.membres.map(function (m) { return m.nom; }).join(', ') : 'personne d’affecté pour le moment'));
   }
   function card(c) {

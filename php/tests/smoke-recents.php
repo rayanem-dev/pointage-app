@@ -7,6 +7,7 @@ $ok = 0; $ko = 0;
 function verif(bool $c, string $quoi) { global $ok, $ko; if ($c) $ok++; else { $ko++; fwrite(STDERR, "ECHEC : $quoi\n"); } }
 $log = fn($e, $p) => Rpc::call(null, 'login', [$e, $p]);
 $a = $log('admin@demo.local', 'admin1234'); verif($a['ok'], 'connexion administrateur'); $ta = $a['data']['token'];
+$tbx = Rpc::call($ta, 'tableauBord', []); verif($tbx['ok'] && array_key_exists('date_debut', $tbx['data']['contrats'][0] ?? []) && array_key_exists('jours_avant_debut', $tbx['data']['contrats'][0] ?? []), 'tableau de bord : date de mise en service des contrats (conformité)');
 foreach ([['admin', $ta], ['chef', $log('karim@demo.local', 'demo1234')['data']['token'] ?? ''], ['client', $log('client@demo.local', 'demo1234')['data']['token'] ?? '']] as [$role, $t]) {
     $r = Rpc::call($t, 'tableauBord', []);
     verif($r['ok'] && $r['data']['role'] === $role && count($r['data']['tendance']) === 14 && isset($r['data']['jour']['T']), "tableau de bord $role" . ($r['ok'] ? '' : ' : ' . $r['error']));
