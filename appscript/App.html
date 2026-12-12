@@ -244,7 +244,7 @@ function loginView() {
   } },
     h('img', { src: LOGO, alt: 'Sijil', width: 72, height: 72, style: 'display:block;margin:0 auto 0' }), h('div', { class: 'sijil-ar', lang: 'ar', dir: 'rtl', 'aria-label': 'Sijil' }, h('span', { class: 'mot', 'aria-hidden': 'true' }, 'سجل'), h('span', { class: 'orn', 'aria-hidden': 'true' }, '❦')), titre, h('p', { style: 'text-align:center;margin:-4px 0 4px;color:var(--accent);font-weight:600' }, 'Gestion du temps de travail'), h('p', { class: 'muted' }, 'Connectez-vous à votre espace'),
     S.flash ? h('p', { class: 'msg err' }, S.flash) : null, S.notice ? h('p', { class: 'msg ok' }, S.notice) : null,
-    info.demo ? h('div', { class: 'demohint' }, h('b', null, 'Essai immédiat, sans compte'), h('span', null, 'Identifiant ', h('code', null, 'demo'), ' · mot de passe ', h('code', null, 'demo')), h('small', null, 'Entreprise fictive : tout peut être essayé.'), h('button', { type: 'button', onclick: function () { email.value = 'demo'; pw.value = 'demo'; code.value = ''; form.requestSubmit(); } }, 'Entrer dans la démo')) : null,
+    info.shell ? h('p', { class: 'muted', style: 'text-align:center;margin:4px 0' }, tr('Pas encore client ?'), ' ', h('a', { href: info.shell + '#essai', target: '_top', rel: 'noopener' }, tr('Demander une évaluation ou une démonstration'))) : null,
     h('small', { style: 'text-align:center' }, 'Version ' + (info.version || '?')),
     info.installed === false ? h('p', { class: 'msg warn' }, "Application non installée : le propriétaire du classeur doit lancer le menu « Sijil → Installer / mettre à jour la structure ».") : null,
     info.multi ? [field('Code entreprise', code), trouve] : null, field('Email', email), field('Mot de passe', pw),

@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.74.1",
+   "date": "2026-12-12",
+   "fr": [
+    "Écran de connexion : un lien permet de demander une évaluation ou une démonstration."
+   ],
+   "en": [
+    "Sign-in screen: a link lets you request a trial or a demo."
+   ],
+   "ar": [
+    "شاشة الدخول: رابط لطلب تجربة أو عرض توضيحي."
+   ]
+  },
+  {
    "version": "3.74.0",
    "date": "2026-12-12",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "النسخ الاحتياطية أفضل حماية: كل مؤسسة ترى نسخها فقط."
-   ]
-  },
-  {
-   "version": "3.65.0",
-   "date": "2026-12-11",
-   "fr": [
-    "À la connexion, l'entreprise se reconnaît dès la troisième lettre tapée ; les formulaires s'adaptent mieux au téléphone."
-   ],
-   "en": [
-    "At login the company is recognised from the third letter typed; forms adapt better to phones."
-   ],
-   "ar": [
-    "عند الدخول يتم التعرف على المؤسسة من الحرف الثالث؛ والنماذج تتكيف بشكل أفضل مع الهاتف."
    ]
   }
  ]

@@ -1,4 +1,15 @@
 {
+ "3.74.1": {
+  "fr": [
+   "Écran de connexion : un lien permet de demander une évaluation ou une démonstration."
+  ],
+  "en": [
+   "Sign-in screen: a link lets you request a trial or a demo."
+  ],
+  "ar": [
+   "شاشة الدخول: رابط لطلب تجربة أو عرض توضيحي."
+  ]
+ },
  "3.74.0": {
   "fr": [
    "La « Mise en route » peut se replier en une barre de progression ; elle reste toujours accessible dans Paramètres."

@@ -2,6 +2,10 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.74.1 — 2026-12-12 — Écran de connexion
+
+- Écran de connexion : plus d'identifiants d'essai affichés ; un lien « Demander une évaluation ou une démonstration » renvoie vers la page de demande.
+
 ## 3.73.0 — 2026-12-12 — Liens d'accès : adresse définitive et code entreprise
 
 - Les e-mails d'accès et de notification contiennent maintenant l'adresse définitive https://sijil.jawladev.com/ avec le code de l'entreprise (?c=CODE) : le code est déjà rempli à l'ouverture, et le message le rappelle.

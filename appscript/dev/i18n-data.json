@@ -2910,6 +2910,11 @@
   "اطلب تجربتي المجانية"
  ],
  [
+  "Demander une évaluation ou une démonstration",
+  "Request a trial or a demo",
+  "طلب تجربة أو عرض توضيحي"
+ ],
+ [
   "Demandes",
   "Requests",
   "الطلبات"
@@ -5943,6 +5948,11 @@
   "Paramètres : prestataire, client, rotation, couleurs…",
   "Settings: provider, client, rotation, colours…",
   "الإعدادات: المؤدّي، الزبون، المناوبة، الألوان…"
+ ],
+ [
+  "Pas encore client ?",
+  "Not a client yet?",
+  "لستم عميلًا بعد؟"
  ],
  [
   "Pas encore remise à zéro",
