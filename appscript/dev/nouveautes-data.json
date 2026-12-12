@@ -1,4 +1,15 @@
 {
+ "3.72.0": {
+  "fr": [
+   "Depuis une demande, le certificat, l'attestation ou le titre de congé s'ouvre déjà prérempli avec les dates connues."
+  ],
+  "en": [
+   "From a request, the certificate, attestation or leave pass opens already filled in with the known dates."
+  ],
+  "ar": [
+   "انطلاقًا من الطلب، تُفتح الشهادة أو وثيقة العمل أو سند العطلة مملوءة مسبقًا بالتواريخ المعروفة."
+  ]
+ },
  "3.71.0": {
   "fr": [
    "Le tableau de bord signale en rouge ce qui manque par rapport au contrat (personnel et matériel)."

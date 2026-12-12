@@ -31,7 +31,8 @@ final class Modeles {
         $f = []; foreach (Store::readTable('FichesRH') as $x) if ($x['agent_id'] === $a['id']) $f = $x;
         $c = ['numero' => '', 'civilite' => 'Monsieur', 'nom' => $np['nom'], 'prenom' => $np['prenom'], 'fonction' => mb_strtoupper($a['fonction'] ?? ''), 'ville' => $soc['ville'], 'date_doc' => Dates::today(), 'signataire' => 'LA DIRECTION',
             'date_naissance' => $f['date_naissance'] ?? '', 'lieu_naissance' => mb_strtoupper($f['lieu_naissance'] ?? ''), 'nss' => $f['nss'] ?? '', 'date_debut' => Dates::isDate($a['date_entree'] ?? '') ? $a['date_entree'] : ($a['contrat_debut'] ?? ''), 'date_fin' => '', 'qualite' => 'Gérant'];
-        if ($type === 'attestation_travail') $c['date_fin'] = Dates::today(); // attestation : de la date de recrutement (date_debut) à aujourd'hui, modifiable
+        if ($type === 'attestation_travail') $c['date_fin'] = Dates::today();
+        if ($type === 'certificat_travail') { $fc = Agents::contratDates($a)['fin'] ?? ''; $c['date_fin'] = (Dates::isDate($fc) && $fc < Dates::today()) ? $fc : Dates::today(); } // certificat : fin du contrat de l'agent si elle est passée, sinon aujourd'hui // attestation : de la date de recrutement (date_debut) à aujourd'hui, modifiable
         $manque = [];
         if ($type !== 'titre_conge') { if (!$c['date_naissance']) $manque[] = 'date de naissance'; if (!$c['lieu_naissance']) $manque[] = 'lieu de naissance'; if (!$c['nss']) $manque[] = 'n° de sécurité sociale'; if (!$c['date_debut']) $manque[] = "date d'entrée"; }
         else {

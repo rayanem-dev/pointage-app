@@ -57,7 +57,19 @@ if ($ag) {
     Rpc::call($ta, 'agentUpdate', [$ag['id'], ['date_entree' => '2024-02-12']]);
     $at = Rpc::call($ta, 'modeleDonnees', [['type' => 'attestation_travail', 'agent_id' => $ag['id']]]);
     verif($at['ok'] && $at['data']['champs']['date_debut'] === '2024-02-12' && $at['data']['champs']['date_fin'] === Dates::today(), 'attestation de travail : début = date de recrutement, fin = aujourd\'hui par défaut');
-    $ce = Rpc::call($ta, 'modeleDonnees', [['type' => 'certificat_travail', 'agent_id' => $ag['id']]]); verif($ce['ok'] && $ce['data']['champs']['date_fin'] === '' && $ce['data']['champs']['date_debut'] === '2024-02-12', 'certificat de travail : début = recrutement, fin à saisir');
+    $ce = Rpc::call($ta, 'modeleDonnees', [['type' => 'certificat_travail', 'agent_id' => $ag['id']]]); verif($ce['ok'] && $ce['data']['champs']['date_debut'] === '2024-02-12' && $ce['data']['champs']['date_fin'] !== '', 'certificat de travail : début = recrutement, fin préremplie (fin de contrat passée, sinon aujourd\'hui)');
+    // depuis une demande : le bouton « Établir le document » est proposé et le document arrive prérempli
+    $ch = null; foreach (Agents::list() as $x) if ($x['role'] === 'chef' && $x['actif'] === '1' && $x['origine'] === '') { $ch = $x; break; }
+    foreach ([['attestation_travail', []], ['titre_conge', ['date_debut' => '2026-12-20', 'date_fin' => '2027-01-02']]] as [$ty, $extra]) {
+        $dm = Rpc::call($ta, 'demandeCreate', [array_merge(['type' => $ty, 'agent_id' => $ag['id'], 'message' => 'essai'], $extra)]);
+        if (!$dm['ok']) { verif(false, "demande $ty créée : " . $dm['error']); continue; }
+        Rpc::call($ta, 'demandeRepondre', [$dm['data']['id'], 'acceptee', '']);
+        $ls = Rpc::call($ta, 'demandesList', [])['data']; $dd = null; foreach (array_merge($ls['toHandle'], $ls['mine']) as $x) if ($x['id'] === $dm['data']['id']) $dd = $x;
+        verif($dd && ($dd['modele'] ?? '') === $ty, "demande $ty : le bouton « Établir le document » est proposé");
+        $pr = Rpc::call($ta, 'modeleDonnees', [['type' => $ty, 'agent_id' => $ag['id'], 'demande_id' => $dm['data']['id']]]);
+        if ($ty === 'attestation_travail') verif($pr['ok'] && $pr['data']['champs']['date_debut'] === '2024-02-12' && $pr['data']['champs']['date_fin'] === Dates::today() && $pr['data']['champs']['fonction'] !== '', 'attestation depuis la demande : recrutement → aujourd\'hui, fonction reprise');
+        else verif($pr['ok'] && $pr['data']['champs']['date_debut'] === '2026-12-20' && $pr['data']['champs']['date_fin'] === '2027-01-02' && $pr['data']['champs']['reprise'] === '2027-01-03' && $pr['data']['champs']['jours'] === '14', 'titre de congé depuis la demande : départ, fin, reprise et jours repris');
+    }
     $ap0 = Rpc::call($ta, 'modeleApercu', [['type' => 'attestation_travail', 'agent_id' => $ag['id'], 'champs' => $at['data']['champs'] + ['ville' => 'Alger']]]); verif($ap0['ok'] && strpos($ap0['data']['html'], 'Au : ') !== false && strpos($ap0['data']['html'], date('d-m-Y')) !== false, 'attestation : « Au » = aujourd\'hui dans le document');
     $ch2 = $at['data']['champs']; $ch2['date_fin'] = ''; $ap1 = Rpc::call($ta, 'modeleApercu', [['type' => 'attestation_travail', 'agent_id' => $ag['id'], 'champs' => $ch2 + ['ville' => 'Alger']]]); verif($ap1['ok'] && strpos($ap1['data']['html'], 'à ce jour') !== false, 'attestation sans date de fin : « à ce jour »');
     foreach (['certificat_travail', 'attestation_travail', 'titre_conge'] as $ty) {

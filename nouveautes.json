@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.72.0",
+   "date": "2026-12-12",
+   "fr": [
+    "Depuis une demande, le certificat, l'attestation ou le titre de congé s'ouvre déjà prérempli avec les dates connues."
+   ],
+   "en": [
+    "From a request, the certificate, attestation or leave pass opens already filled in with the known dates."
+   ],
+   "ar": [
+    "انطلاقًا من الطلب، تُفتح الشهادة أو وثيقة العمل أو سند العطلة مملوءة مسبقًا بالتواريخ المعروفة."
+   ]
+  },
+  {
    "version": "3.71.0",
    "date": "2026-12-12",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "جديد: ملف العون يجمع بنقرة واحدة الوظيفة والحضور والملف الإداري لكل شخص."
-   ]
-  },
-  {
-   "version": "3.62.0",
-   "date": "2026-12-10",
-   "fr": [
-    "L'agent peut maintenant déposer ses pièces dans son dossier ; son employeur les valide ou les refuse."
-   ],
-   "en": [
-    "Agents can now upload their own papers to their file; their employer validates or rejects them."
-   ],
-   "ar": [
-    "يمكن للعون الآن إيداع وثائقه في ملفه؛ ويصادق عليها رب العمل أو يرفضها."
    ]
   }
  ]
