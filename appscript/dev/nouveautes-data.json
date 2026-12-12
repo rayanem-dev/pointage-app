@@ -1,4 +1,15 @@
 {
+ "3.74.0": {
+  "fr": [
+   "La « Mise en route » peut se replier en une barre de progression ; elle reste toujours accessible dans Paramètres."
+  ],
+  "en": [
+   "The “Getting started” guide can be collapsed to a progress bar; it always stays available in Settings."
+  ],
+  "ar": [
+   "يمكن طي دليل «البدء» إلى شريط تقدّم، ويبقى متاحًا دائمًا في الإعدادات."
+  ]
+ },
  "3.73.0": {
   "fr": [
    "Les liens reçus par e-mail ouvrent directement la bonne entreprise, à l'adresse sijil.jawladev.com."

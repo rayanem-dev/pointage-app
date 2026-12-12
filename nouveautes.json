@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.74.0",
+   "date": "2026-12-12",
+   "fr": [
+    "La « Mise en route » peut se replier en une barre de progression ; elle reste toujours accessible dans Paramètres."
+   ],
+   "en": [
+    "The “Getting started” guide can be collapsed to a progress bar; it always stays available in Settings."
+   ],
+   "ar": [
+    "يمكن طي دليل «البدء» إلى شريط تقدّم، ويبقى متاحًا دائمًا في الإعدادات."
+   ]
+  },
+  {
    "version": "3.73.0",
    "date": "2026-12-12",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "عند الدخول يتم التعرف على المؤسسة من الحرف الثالث؛ والنماذج تتكيف بشكل أفضل مع الهاتف."
-   ]
-  },
-  {
-   "version": "3.64.0",
-   "date": "2026-12-11",
-   "fr": [
-    "L'administrateur peut maintenant supprimer définitivement un compte désactivé."
-   ],
-   "en": [
-    "The administrator can now permanently delete a deactivated account."
-   ],
-   "ar": [
-    "يمكن للمدير الآن حذف حساب معطّل نهائيًا."
    ]
   }
  ]

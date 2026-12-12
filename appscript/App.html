@@ -649,25 +649,35 @@ function DashboardPage() {
     return h('section', { class: 'card', style: 'border:2px solid #c0392b;background:var(--err-bg);color:var(--err-fg);padding:10px 14px' },
       h('div', { style: 'display:flex;align-items:center;gap:10px;flex-wrap:wrap' }, h('b', { style: 'color:var(--neg,#c0392b)' }, '⚠ ' + tr('Non conforme au contrat') + ' : ' + tr('il manque') + ' ' + [nbH ? nbH + ' ' + tr('personne(s)') : '', nbM ? nbM + ' ' + tr('matériel(s)') : ''].filter(Boolean).join(' ' + tr('et') + ' ')), bascule), detail);
   }
+  // Carte « Mise en route » : repliée par défaut sur le tableau de bord (état mémorisé), dépliée dans Paramètres.
+  function miseEnRouteCard(d, fixe) {
+    var MER = { identite: ['Renseigner le prestataire (employeur) et le client', 'Nom, adresse et en-têtes qui figureront sur les fiches de pointage, attachements et factures.'], contrat: ['Saisir le contrat et son bordereau des prix', 'Numéro, dates et fonctions avec leurs prix : le bordereau peut être importé depuis un fichier.'], personnel: ['Créer le personnel et le matériel', 'Un par un, ou en important la fiche RH de vos agents (Excel ou CSV).'], affectation: ['Affecter chaque agent à son contrat, sa fonction et sa rotation', 'C’est ce qui permet de prévoir ses jours de travail et de repos.'], responsables: ['Créer les responsables d’équipe', 'Ils pointent leur groupe ; vous leur accordez les accès (exports, documents RH).'], pointage: ['Faire le premier pointage', 'Pointer le personnel et le matériel d’une journée.'], attachement: ['Valider un premier attachement', 'Dès qu’un mois est pointé : attachement validé, puis facture.'] };
+    var mer = d.mise_en_route; var prochaine = mer.etapes.filter(function (e) { return !e.fait; })[0];
+    var ouvert = !!fixe; if (!fixe) { try { ouvert = localStorage.getItem('pt-mer') === '1'; } catch (e) { /* ignore */ } }
+    var bascule = fixe ? null : h('button', { type: 'button', 'aria-expanded': ouvert ? 'true' : 'false' }, tr(ouvert ? 'Replier' : 'Déplier'));
+    var bar = h('div', { class: 'tb-bar', role: 'img', 'aria-label': mer.faites + ' / ' + mer.total, style: 'flex:1;min-width:120px;max-width:260px' }, h('span', { style: 'width:' + Math.round(mer.faites / mer.total * 100) + '%;background:var(--pos,#2e9e4f)' }));
+    var entete = h('div', { style: 'display:flex;align-items:center;gap:12px;flex-wrap:wrap' }, h('h3', { style: 'margin:0' }, tr('Mise en route') + ' — ' + mer.faites + ' / ' + mer.total), bar, bascule);
+    var liste = h('div', { style: 'margin-top:8px' }, h('p', { class: 'muted' }, 'Suivez ces étapes dans l’ordre : elles se cochent toutes seules dès que les informations sont saisies.'),
+      h('ol', { class: 'docs', style: 'list-style:none;padding:0' }, mer.etapes.map(function (e, i) {
+        var go1 = function (ev) { ev.preventDefault(); if (e.cible.indexOf('setup:') === 0) { S.setupTab = e.cible.slice(6); go('/setup'); } else go(e.cible); };
+        var libs = MER[e.id];
+        return h('li', { style: 'display:flex;gap:10px;align-items:flex-start;padding:6px 0' }, h('b', { style: 'min-width:1.6em;color:' + (e.fait ? 'var(--pos,#2e9e4f)' : '#b45309') }, e.fait ? '✓' : String(i + 1)),
+          h('div', { style: 'flex:1' }, h('b', { style: e.fait ? 'text-decoration:line-through;opacity:.65' : '' }, tr(libs[0])), e.fait ? null : h('small', { class: 'muted', style: 'display:block' }, tr(libs[1]))),
+          e.fait ? null : h('a', { href: '#', class: e === prochaine ? 'btnlike primary' : 'btnlike', onclick: go1 }, tr(e === prochaine ? 'Commencer' : 'Ouvrir')));
+      })));
+    liste.style.display = ouvert ? '' : 'none';
+    if (bascule) bascule.onclick = function () {
+      ouvert = !ouvert; liste.style.display = ouvert ? '' : 'none'; bascule.textContent = tr(ouvert ? 'Replier' : 'Déplier'); bascule.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+      try { localStorage.setItem('pt-mer', ouvert ? '1' : '0'); } catch (e) { /* ignore */ }
+    };
+    return h('section', { class: 'card compact', id: 'mise-en-route' }, entete, liste);
+  }
   function vue(d) {
     var staff = d.role !== 'client'; var j = d.jour; var np = d.effectif.personnes; var out = [];
     out.push(h('section', { class: 'card' }, h('h2', null, tr('Tableau de bord') + ' — ' + frDate(d.today)),
       h('p', { class: 'muted' }, d.role === 'admin' ? 'Toute l’entreprise, aujourd’hui.' : d.role === 'client' ? 'Le personnel et le matériel mis à votre disposition, aujourd’hui.' : 'Votre équipe, aujourd’hui.')));
-    // 0. mise en route (administrateur, tant que les 7 étapes ne sont pas toutes faites)
-    if (d.mise_en_route && d.mise_en_route.faites < d.mise_en_route.total) {
-      var MER = { identite: ['Renseigner le prestataire (employeur) et le client', 'Nom, adresse et en-têtes qui figureront sur les fiches de pointage, attachements et factures.'], contrat: ['Saisir le contrat et son bordereau des prix', 'Numéro, dates et fonctions avec leurs prix : le bordereau peut être importé depuis un fichier.'], personnel: ['Créer le personnel et le matériel', 'Un par un, ou en important la fiche RH de vos agents (Excel ou CSV).'], affectation: ['Affecter chaque agent à son contrat, sa fonction et sa rotation', 'C’est ce qui permet de prévoir ses jours de travail et de repos.'], responsables: ['Créer les responsables d’équipe', 'Ils pointent leur groupe ; vous leur accordez les accès (exports, documents RH).'], pointage: ['Faire le premier pointage', 'Pointer le personnel et le matériel d’une journée.'], attachement: ['Valider un premier attachement', 'Dès qu’un mois est pointé : attachement validé, puis facture.'] };
-      var mer = d.mise_en_route; var prochaine = mer.etapes.filter(function (e) { return !e.fait; })[0];
-      out.push(h('section', { class: 'card', id: 'mise-en-route' }, h('h3', null, tr('Mise en route') + ' — ' + mer.faites + ' / ' + mer.total),
-        h('p', { class: 'muted' }, 'Suivez ces étapes dans l’ordre : elles se cochent toutes seules dès que les informations sont saisies.'),
-        h('div', { class: 'tb-bar', role: 'img', 'aria-label': mer.faites + ' / ' + mer.total }, h('span', { style: 'width:' + Math.round(mer.faites / mer.total * 100) + '%;background:var(--pos,#2e9e4f)' })),
-        h('ol', { class: 'docs', style: 'list-style:none;padding:0;margin-top:10px' }, mer.etapes.map(function (e, i) {
-          var go1 = function (ev) { ev.preventDefault(); if (e.cible.indexOf('setup:') === 0) { S.setupTab = e.cible.slice(6); go('/setup'); } else go(e.cible); };
-          var libs = MER[e.id];
-          return h('li', { style: 'display:flex;gap:10px;align-items:flex-start;padding:6px 0' }, h('b', { style: 'min-width:1.6em;color:' + (e.fait ? 'var(--pos,#2e9e4f)' : '#b45309') }, e.fait ? '✓' : String(i + 1)),
-            h('div', { style: 'flex:1' }, h('b', { style: e.fait ? 'text-decoration:line-through;opacity:.65' : '' }, libs[0]), e.fait ? null : h('small', { class: 'muted', style: 'display:block' }, libs[1])),
-            e.fait ? null : h('a', { href: '#', class: e === prochaine ? 'btnlike primary' : 'btnlike', onclick: go1 }, e === prochaine ? 'Commencer' : 'Ouvrir'));
-        }))));
-    }
+    // 0. mise en route (administrateur, repliable, jusqu'à ce que les 7 étapes soient faites ; ensuite dans Paramètres)
+    if (d.mise_en_route && d.mise_en_route.faites < d.mise_en_route.total) out.push(miseEnRouteCard(d));
     var conf = conformite(d); if (conf) out.push(conf);
     // 1. aujourd'hui et ce mois-ci : deux anneaux, et l'essentiel à surveiller
     var prevu = j.vide ? (j.prevuT || j.prevuR ? tr('prévus') + ' : ' + j.prevuT + ' T · ' + j.prevuR + ' R' : '') : '';
@@ -1982,7 +1992,7 @@ function ClientsPage() {
     function adminPanel(c, redraw) {
       var box = msgBox(); var body = h('div', null, loading());
       call('clientAdmins', c.code).then(function (list) {
-        if (!list.length) { body.replaceChildren(h('p', { class: 'muted' }, 'Aucun gérant (administrateur) dans ce classeur.')); return; }
+        if (!list.length) { body.replaceChildren(h('p', { class: 'muted' }, 'Aucun administrateur dans cette entreprise.')); return; }
         var cur = list[0]; var sel = h('select', null, list.map(function (a) { return h('option', { value: a.id }, a.nom + ' — ' + a.email); }));
         var email = h('input', { type: 'email', value: cur.email }); var nom = h('input', { value: cur.nom }); var pw = h('input', { placeholder: 'laisser vide = inchangé' });
         sel.onchange = function () { cur = list.filter(function (a) { return a.id === sel.value; })[0]; email.value = cur.email; nom.value = cur.nom; pw.value = ''; };
@@ -1991,7 +2001,7 @@ function ClientsPage() {
         var show = function (r) { if (!r) return; cur.email = r.email; cur.nom = r.nom; box.show('✓ Gérant mis à jour : ' + r.email + (r.password ? ' — mot de passe : ' + r.password + ' (à communiquer)' : '') + '.', true); pw.value = ''; };
         save.onclick = function () { act(save, box, function () { return call('clientAdminUpdate', c.code, { id: cur.id, email: email.value, nom: nom.value, password: pw.value }); }).then(show); };
         reset.onclick = function () { if (window.confirm('Générer un nouveau mot de passe provisoire pour ' + cur.email + ' ?')) act(reset, box, function () { return call('clientAdminUpdate', c.code, { id: cur.id, reinit: true }); }).then(show); };
-        body.replaceChildren.apply(body, [list.length > 1 ? field('Gérant', sel) : null, h('div', { class: 'row' }, field('E-mail (identifiant de connexion)', email, 'grow2'), field('Nom', nom), field('Nouveau mot de passe', pw)), h('div', { class: 'sendbar' }, save, reset, envoi)].filter(Boolean));
+        body.replaceChildren.apply(body, [list.length > 1 ? field('Administrateur', sel) : null, h('div', { class: 'row' }, field('E-mail (identifiant de connexion)', email, 'grow2'), field('Nom', nom), field('Nouveau mot de passe', pw)), h('div', { class: 'sendbar' }, save, reset, envoi)].filter(Boolean));
       }).catch(function (e) { body.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
       return h('div', { class: 'compact', style: 'padding:6px 0' }, body, box);
     }
@@ -2019,7 +2029,7 @@ function ClientsPage() {
       var cl = h('button', { type: 'button' }, 'Copier le lien'); cl.onclick = function () { copy(c.lien, cl); };
       var tst = h('button', { type: 'button' }, 'Tester l\'accès'); var tm = msgBox();
       tst.onclick = function () { act(tst, tm, function () { return call('clientTest', c.code); }).then(function (r) { if (r) tm.show(r.ok ? '✓ Classeur « ' + r.classeur + ' » ouvert : ' + r.onglets + ' onglets, ' + r.administrateurs + ' administrateur(s), ' + r.agents + ' agent(s). Adresse : ' + r.adresse + '.' : r.detail, r.ok); }); };
-      var adm = h('button', { type: 'button', title: "Changer l'e-mail et le mot de passe du gérant de cette entreprise" }, 'Gérant : e-mail / mot de passe'); adm.onclick = function () { open[c.code] = !open[c.code]; draw(data); };
+      var adm = h('button', { type: 'button', title: "Voir ou changer l'e-mail, le nom et le mot de passe de l'administrateur de cette entreprise", class: 'primary' }, 'Administrateur de l’entreprise'); adm.onclick = function () { open[c.code] = !open[c.code]; draw(data); };
       var enter = h('button', { type: 'button', class: 'primary', disabled: c.statut === 'suspendu', title: c.statut === 'suspendu' ? 'Abonné suspendu : réactivez-le (Statut) pour entrer' : "Ouvrir l'espace de cet abonné avec tous les droits de son administrateur (sans mot de passe)" }, 'Entrer dans l\u2019espace'); var enm = msgBox();
       enter.onclick = function () {
         act(enter, enm, function () { return call('clientAcces', c.code); }).then(function (r) {
@@ -2185,7 +2195,7 @@ function VitrinePage() {
   return wrap;
 }
 // ---------- Paramètres : un onglet par sujet ----------
-var SETUP_TABS = [['prestataire', 'Prestataire / employeur (mon entreprise)'], ['client', 'Client du contrat'], ['contrat', 'Contrat'], ['rotation', 'Rotation'], ['agents', 'Personnel et matériel'], ['utilisateurs', 'Utilisateurs et accès'], ['demandes', 'Types de demande'], ['maintenance', 'Sauvegardes et maintenance'], ['connexions', 'Connexions']]; // dans l'ordre de la mise en route
+var SETUP_TABS = [['miseenroute', 'Mise en route'], ['prestataire', 'Prestataire / employeur (mon entreprise)'], ['client', 'Client du contrat'], ['contrat', 'Contrat'], ['rotation', 'Rotation'], ['agents', 'Personnel et matériel'], ['utilisateurs', 'Utilisateurs et accès'], ['demandes', 'Types de demande'], ['maintenance', 'Sauvegardes et maintenance'], ['connexions', 'Connexions']]; // dans l'ordre de la mise en route
 var SETUP_INTRO = {
   prestataire: "Le prestataire, qui est aussi l’employeur de ses agents, est la société qui utilise l'application : son nom apparaît dans l'en-tête, les documents et les e-mails. Les champs vides sont remplis automatiquement à la lecture du bordereau.",
   client: "L'autre partie du contrat : son nom, son en-tête et son adresse de facturation apparaissent sur la fiche de pointage, l'attachement et la facture. Le nom est pré-rempli à la lecture du bordereau.",
@@ -2197,7 +2207,7 @@ function SetupPage() {
   wrap.append(loading());
   call('setupGet').then(function (data) {
     var tab = S.setupTab || 'prestataire';
-    var tabs = SETUP_TABS.filter(function (t) { return (t[0] !== 'maintenance' && t[0] !== 'connexions' && t[0] !== 'utilisateurs') || data.isAdmin; });
+    var tabs = SETUP_TABS.filter(function (t) { return (t[0] !== 'maintenance' && t[0] !== 'connexions' && t[0] !== 'utilisateurs' && t[0] !== 'miseenroute') || data.isAdmin; });
     if (!tabs.some(function (t) { return t[0] === tab; })) tab = 'prestataire';
     function bar() {
       return h('nav', { class: 'tabs', role: 'tablist' }, tabs.map(function (t) {
@@ -2271,6 +2281,7 @@ function SetupPage() {
     function show() {
       var nodes;
       if (tab === 'contrat') nodes = [ContratsPage({ embedded: true, onSaved: show }), contratsCard(), paramsForm('contrat')];
+      else if (tab === 'miseenroute') { var merBox = h('div', null, loading()); nodes = [merBox]; call('tableauBord').then(function (d) { merBox.replaceChildren(d.mise_en_route ? miseEnRouteCard(d, true) : h('p', { class: 'muted' }, 'Non disponible.')); }).catch(function (e) { merBox.replaceChildren(h('p', { class: 'msg err' }, e.message)); }); }
       else if (tab === 'demandes') nodes = [typesDemandeCard()];
       else if (tab === 'agents') nodes = [AgentsPage()];
       else if (tab === 'utilisateurs') nodes = [AgentsPage({ mode: 'utilisateurs' })];

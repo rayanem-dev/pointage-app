@@ -1055,6 +1055,11 @@
   "مسؤول"
  ],
  [
+  "Administrateur de l’entreprise",
+  "Company administrator",
+  "مسؤول الشركة"
+ ],
+ [
   "Administrateur introuvable",
   "Administrator not found",
   "المسؤول غير موجود"
@@ -1458,6 +1463,11 @@
   "Aucun administrateur actif dans ce classeur",
   "No active administrator in this workbook",
   "لا يوجد مسؤول نشط في هذا المصنّف"
+ ],
+ [
+  "Aucun administrateur dans cette entreprise.",
+  "No administrator in this company.",
+  "لا يوجد مسؤول في هذه الشركة."
  ],
  [
   "Aucun agent",
@@ -3353,6 +3363,11 @@
   "Départ en congé le ",
   "Leave starts on ",
   "بداية الإجازة في "
+ ],
+ [
+  "Déplier",
+  "Expand",
+  "توسيع"
  ],
  [
   "Déposer",
@@ -5575,6 +5590,11 @@
   "غير مطابق للعقد"
  ],
  [
+  "Non disponible.",
+  "Not available.",
+  "غير متاح."
+ ],
+ [
   "Non fournie",
   "Not provided",
   "غير مقدّمة"
@@ -6568,6 +6588,11 @@
   "Renvoyer par e-mail",
   "Send again by e-mail",
   "إعادة الإرسال بالبريد الإلكتروني"
+ ],
+ [
+  "Replier",
+  "Collapse",
+  "طي"
  ],
  [
   "Repris : ",
