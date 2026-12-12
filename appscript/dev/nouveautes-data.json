@@ -1,4 +1,15 @@
 {
+ "3.73.0": {
+  "fr": [
+   "Les liens reçus par e-mail ouvrent directement la bonne entreprise, à l'adresse sijil.jawladev.com."
+  ],
+  "en": [
+   "Links received by e-mail now open the right company directly, at sijil.jawladev.com."
+  ],
+  "ar": [
+   "الروابط المستلمة بالبريد تفتح الآن المؤسسة الصحيحة مباشرة على العنوان sijil.jawladev.com."
+  ]
+ },
  "3.72.0": {
   "fr": [
    "Depuis une demande, le certificat, l'attestation ou le titre de congé s'ouvre déjà prérempli avec les dates connues."

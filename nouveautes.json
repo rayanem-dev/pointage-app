@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.73.0",
+   "date": "2026-12-12",
+   "fr": [
+    "Les liens reçus par e-mail ouvrent directement la bonne entreprise, à l'adresse sijil.jawladev.com."
+   ],
+   "en": [
+    "Links received by e-mail now open the right company directly, at sijil.jawladev.com."
+   ],
+   "ar": [
+    "الروابط المستلمة بالبريد تفتح الآن المؤسسة الصحيحة مباشرة على العنوان sijil.jawladev.com."
+   ]
+  },
+  {
    "version": "3.72.0",
    "date": "2026-12-12",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "يمكن للمدير الآن حذف حساب معطّل نهائيًا."
-   ]
-  },
-  {
-   "version": "3.63.0",
-   "date": "2026-12-10",
-   "fr": [
-    "Nouveau : la fiche agent réunit en un clic le poste, le pointage et le dossier administratif d'une personne."
-   ],
-   "en": [
-    "New: the agent file brings together a person's position, attendance and administrative file in one click."
-   ],
-   "ar": [
-    "جديد: ملف العون يجمع بنقرة واحدة الوظيفة والحضور والملف الإداري لكل شخص."
    ]
   }
  ]

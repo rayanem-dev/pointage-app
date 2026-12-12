@@ -2,6 +2,11 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.73.0 — 2026-12-12 — Liens d'accès : adresse définitive et code entreprise
+
+- Les e-mails d'accès et de notification contiennent maintenant l'adresse définitive https://sijil.jawladev.com/ avec le code de l'entreprise (?c=CODE) : le code est déjà rempli à l'ouverture, et le message le rappelle.
+- L'ancienne adresse jawladev.com/sijil/ redirige automatiquement vers sijil.jawladev.com en gardant le code, ce qui évite de confondre l'application avec celle de la vitrine sur le téléphone.
+
 ## 3.68.1 — 2026-12-11 — Écran de connexion : thème et police
 
 - « سجل » suit le thème jour / nuit (brun foncé le jour, or clair la nuit) et le nom de l'entreprise sur l'écran de connexion prend la police de la barre du haut.

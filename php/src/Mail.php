@@ -3,8 +3,14 @@
 final class Mail {
     const BLEU = '#16598D'; const BLEU2 = '#0E4377'; const FOND = '#F3F6FA';
     private static function esc($t): string { return htmlspecialchars((string)($t ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
-    public static function shell(): string { return rtrim((string)conf('app_url', ''), '/') . '/'; }
-    public static function lien(): string { return self::shell(); }
+    /** Adresse publique de l'application. L'ancienne adresse (dossier /sijil du site de la vitrine, qui entre en conflit avec l'application installée de la vitrine) est remplacée par l'adresse définitive, un sous-domaine par application. */
+    public static function shell(): string {
+        $u = rtrim((string)conf('app_url', ''), '/');
+        if ($u === '' || preg_match('#^https?://(www\.)?jawladev\.com/sijil$#i', $u)) $u = rtrim((string)CFG()['APP_SHELL_URL'], '/');
+        return $u . '/';
+    }
+    /** Lien d'ouverture de l'application pour l'espace courant : « ?c=CODE » remplit le code entreprise à la connexion. */
+    public static function lien(): string { return Tenants::lien(Tenants::codeActuel()); }
     private static function copyright(): string {
         $c = (string)CFG()['COPYRIGHT']; $m = (string)(CFG()['MARQUE'] ?? ''); $i = $m !== '' ? mb_strpos($c, $m) : false;
         if ($i === false) return self::esc($c);

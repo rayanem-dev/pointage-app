@@ -168,8 +168,8 @@ final class Agents {
         $pw = (string)($password ?? ''); $reuse = $pw !== '' && Auth::check($a, $pw);
         if (!$reuse) { $pw = self::randomPassword(); self::setPassword($user, $id, $pw); }
         $societe = Params::get()['prestataire_nom'] ?: 'Sijil';
-        $body = 'Bonjour ' . $a['nom'] . ",\n\nVotre accès à Sijil (" . $societe . ") :\nLien : " . Mail::shell() . "\nIdentifiant : " . $a['email'] . "\nMot de passe provisoire : " . $pw . "\n(à changer à la première connexion)\n\nCordialement,\n" . $user['nom'];
-        Mail::send(['to' => $a['email'], 'replyTo' => $user['email'] ?: null, 'subject' => 'Votre accès Sijil — ' . $societe, 'body' => $body, 'societe' => $societe, 'cta' => ['label' => 'Ouvrir Sijil', 'url' => Mail::shell()]]);
+        $body = 'Bonjour ' . $a['nom'] . ",\n\nVotre accès à Sijil (" . $societe . ") :\nLien : " . Mail::lien() . (Tenants::codeActuel() !== '' ? "\nCode entreprise : " . Tenants::codeActuel() : '') . "\nIdentifiant : " . $a['email'] . "\nMot de passe provisoire : " . $pw . "\n(à changer à la première connexion)\n\nCordialement,\n" . $user['nom'];
+        Mail::send(['to' => $a['email'], 'replyTo' => $user['email'] ?: null, 'subject' => 'Votre accès Sijil — ' . $societe, 'body' => $body, 'societe' => $societe, 'cta' => ['label' => 'Ouvrir Sijil', 'url' => Mail::lien()]]);
         return ['envoye' => true, 'to' => $a['email'], 'nouveau' => !$reuse, 'password' => $reuse ? '' : $pw];
     }
     public static function sendAccessByEmail(array $user, $email): array {

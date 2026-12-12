@@ -62,6 +62,15 @@ $jm = donnees(appel($te, 'mailJournal'), 'journal e-mails'); $types = array_colu
 verif(in_array('societe_inconnue', $types, true) && in_array('adresse_inconnue', $types, true) && in_array('code_envoye', $types, true), 'journal des e-mails : société inconnue, adresse inconnue, code envoyé');
 verif(strpos(json_encode($jm), 'admin@acme.fr') === false && strpos(json_encode($jm), 'ad***@acme.fr') !== false, 'journal des e-mails : adresses masquées');
 verif(!appel($ta2, 'mailJournal')['ok'], 'journal des e-mails réservé à l\'éditeur');
+// liens des e-mails : adresse définitive (sous-domaine) et code entreprise inclus
+$sauv = $GLOBALS['SIJIL_CONFIG']['app_url'] ?? null;
+foreach (['https://jawladev.com/sijil/', 'https://www.jawladev.com/sijil', ''] as $vieux) { $GLOBALS['SIJIL_CONFIG']['app_url'] = $vieux; verif(Mail::shell() === 'https://sijil.jawladev.com/', 'adresse des e-mails : « ' . $vieux . ' » devient https://sijil.jawladev.com/'); }
+$GLOBALS['SIJIL_CONFIG']['app_url'] = 'https://autre-hebergeur.dz/sijil/'; verif(Mail::shell() === 'https://autre-hebergeur.dz/sijil/', 'adresse propre à un autre hébergement : respectée');
+$GLOBALS['SIJIL_CONFIG']['app_url'] = 'https://jawladev.com/sijil/';
+$cl = donnees(appel($ta2, 'agentCreate', [['nom' => 'CLIENT ESSAI', 'email' => 'client.essai@acme.fr', 'role' => 'client', 'password' => 'client12345']]), 'compte client ACME');
+Mail::$sent = []; donnees(appel($ta2, 'agentEnvoyerAcces', [$cl['agent']['id']]), 'envoi des accès');
+verif(count(Mail::$sent) === 1 && strpos(Mail::$sent[0]['body'], 'Lien : https://sijil.jawladev.com/?c=ACME') !== false && strpos(Mail::$sent[0]['body'], 'Code entreprise : ACME') !== false && Mail::$sent[0]['cta']['url'] === 'https://sijil.jawladev.com/?c=ACME', 'e-mail d\'accès : lien du sous-domaine avec ?c=CODE et code entreprise rappelé');
+if ($sauv === null) unset($GLOBALS['SIJIL_CONFIG']['app_url']); else $GLOBALS['SIJIL_CONFIG']['app_url'] = $sauv;
 // garde-fou de restauration : un fichier d'un autre espace est refusé (éditeur <-> entreprise)
 $fAcme = donnees(appel($ta2, 'backupExport', [[]]), 'export ACME'); $fEd = donnees(appel($te, 'backupExport', [[]]), 'export éditeur');
 $ins = donnees(appel($te, 'backupInspecter', [['base64' => $fAcme['base64']]]), 'inspecter'); verif($ins['identique'] === false && $ins['code'] === 'ACME' && $ins['actuel'] === 'ADMIN', 'fichier ACME inspecté depuis l\'espace éditeur : espace différent');

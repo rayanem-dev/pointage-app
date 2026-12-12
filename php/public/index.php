@@ -1,6 +1,13 @@
 <?php
 // Page de l'application (interface générée depuis la version Apps Script : voir README).
 declare(strict_types=1);
+// Ancienne adresse (dossier /sijil du site de la vitrine) : redirection permanente vers l'adresse définitive, code entreprise (?c=…) conservé.
+// Deux applications sur la même adresse se disputent le nom de l'appli installée sur le téléphone ; chaque application a son sous-domaine.
+$hote = strtolower((string)($_SERVER['HTTP_HOST'] ?? '')); $chemin = (string)parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
+if (preg_match('/^(www\.)?jawladev\.com(:\d+)?$/', $hote) && preg_match('#^/sijil(/|$)#i', $chemin) && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+    $q = (string)parse_url((string)$_SERVER['REQUEST_URI'], PHP_URL_QUERY);
+    header('Location: https://sijil.jawladev.com/' . ltrim(substr($chemin, 6), '/') . ($q !== '' ? '?' . $q : ''), true, 301); header('Cache-Control: no-store'); exit;
+}
 $f = __DIR__ . '/app.html';
 if (!is_file($f)) { http_response_code(500); echo 'app.html manquant : lancez « node appscript/dev/gen-php.js ».'; exit; }
 header('Content-Type: text/html; charset=utf-8');
