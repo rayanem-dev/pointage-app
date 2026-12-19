@@ -32,5 +32,14 @@ $html = str_replace('</head>', $pwa . '</head>', $html);
 $html = str_replace('</head>', '<style>footer.muted,#prefs{display:none!important}</style></head>', $html);
 // La configuration du pied de page (pied.js : BasDePage.monter, copyright JawlaDev -> jawladev.com) est placée dans la page même
 $pied = is_file(__DIR__ . '/pied.js') ? '<script>' . str_replace('</script', '<\\/script', (string)file_get_contents(__DIR__ . '/pied.js')) . '</script>' : '';
-$html = str_replace('</body>', '<script src="pwa-install.js"></script><script src="essai.js"></script><script src="invitation.js"></script><script src="basdepage.js"></script>' . $pied . '</body>', $html);
+// Pastille « Installer » : brique boutoninstaller de rayanem-dev/lib (copiée telle quelle), montée ici avec l'icône de Sijil
+$installer = '<script src="boutoninstaller.js"></script><script>' . <<<'JS'
+(function () {
+  function l() { var v = document.documentElement.lang; try { v = localStorage.getItem('pt-lang') || v; } catch (e) { /* ignore */ } return /^(ar|en)/.test(v || '') ? v.slice(0, 2) : 'fr'; }
+  BoutonInstaller.monter({ nom: 'Sijil', icone: 'icon-192.png', langue: l(), serviceWorker: 'sw.js' });
+  try { new MutationObserver(function () { BoutonInstaller.maj({ langue: l() }); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch (e) { /* ignore */ }
+})();
+JS
+ . '</script>';
+$html = str_replace('</body>', '' . $installer . '<script src="essai.js"></script><script src="invitation.js"></script><script src="basdepage.js"></script>' . $pied . '</body>', $html);
 echo $html;

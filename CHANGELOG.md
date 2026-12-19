@@ -2,6 +2,10 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.74.3 — 2026-12-19 — Pastille « Installer »
+
+- Installation sur l'écran d'accueil : le bandeau devient une pastille « Installer » avec l'icône de Sijil, en haut de l'écran ; un clic installe l'application (ou indique comment faire sur iPhone et autres navigateurs). Elle disparaît une fois l'application installée.
+
 ## 3.74.1 — 2026-12-12 — Écran de connexion
 
 - Écran de connexion : plus d'identifiants d'essai affichés ; un lien « Demander une évaluation ou une démonstration » renvoie vers la page de demande.

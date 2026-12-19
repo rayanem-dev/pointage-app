@@ -1,4 +1,15 @@
 {
+ "3.74.3": {
+  "fr": [
+   "Le bandeau d'installation devient une discrète pastille « Installer » avec l'icône de Sijil."
+  ],
+  "en": [
+   "The install banner is now a discreet “Install” pill showing the Sijil icon."
+  ],
+  "ar": [
+   "أصبح شريط التثبيت زرًّا صغيرًا «تثبيت» يحمل أيقونة Sijil."
+  ]
+ },
  "3.74.2": {
   "fr": [
    "Écran de connexion allégé."

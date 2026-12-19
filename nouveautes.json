@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.74.3",
+   "date": "2026-12-19",
+   "fr": [
+    "Le bandeau d'installation devient une discrète pastille « Installer » avec l'icône de Sijil."
+   ],
+   "en": [
+    "The install banner is now a discreet “Install” pill showing the Sijil icon."
+   ],
+   "ar": [
+    "أصبح شريط التثبيت زرًّا صغيرًا «تثبيت» يحمل أيقونة Sijil."
+   ]
+  },
+  {
    "version": "3.74.2",
    "date": "2026-12-12",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "استعادة النسخة الاحتياطية أكثر أمانًا: يتحقق Sijil من أنها تخص الفضاء الحالي."
-   ]
-  },
-  {
-   "version": "3.65.2",
-   "date": "2026-12-11",
-   "fr": [
-    "Meilleur suivi des e-mails d'accès envoyés aux utilisateurs."
-   ],
-   "en": [
-    "Better tracking of the access e-mails sent to users."
-   ],
-   "ar": [
-    "تتبّع أفضل لرسائل الدخول المرسلة إلى المستخدمين."
    ]
   }
  ]
