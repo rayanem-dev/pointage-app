@@ -41,5 +41,26 @@ $installer = '<script src="boutoninstaller.js"></script><script>' . <<<'JS'
 })();
 JS
  . '</script>';
-$html = str_replace('</body>', '' . $installer . '<script src="essai.js"></script><script src="invitation.js"></script><script src="basdepage.js"></script>' . $pied . '</body>', $html);
+// Thème saisonnier discret : brique themedynamique de rayanem-dev/lib (copiée telle quelle). « accueil » sur la connexion, « travail » (sans neige ni étoiles) une fois connecté.
+$theme = '<link rel="stylesheet" href="themedynamique.css"><script src="themedynamique.js"></script><script>' . <<<'JS'
+(function () {
+  if (!window.ThemeDynamique) return;
+  function l() { var v = document.documentElement.lang; try { v = localStorage.getItem('pt-lang') || v; } catch (e) { /* ignore */ } return /^(ar|en)/.test(v || '') ? v.slice(0, 2) : 'fr'; }
+  var mode = null;
+  function monter() {
+    var m = document.querySelector('header.top') ? 'travail' : 'accueil';
+    if (m === mode) return; mode = m;
+    try { ThemeDynamique.demonter(); } catch (e) { /* ignore */ }
+    var o = { langue: l(), mode: m, theme: { a: '#16598D', b: '#2FB5B4', c: '#C9A24B' } };
+    if (m === 'travail') o.entete = 'header.top';
+    ThemeDynamique.monter(o);
+  }
+  monter();
+  var t = null;
+  try { new MutationObserver(function () { clearTimeout(t); t = setTimeout(monter, 250); }).observe(document.body, { childList: true, subtree: true }); } catch (e) { /* ignore */ }
+  try { new MutationObserver(function () { try { ThemeDynamique.maj({ langue: l() }); } catch (e) { /* ignore */ } }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch (e) { /* ignore */ }
+})();
+JS
+ . '</script>';
+$html = str_replace('</body>', '' . $installer . $theme . '<script src="essai.js"></script><script src="invitation.js"></script><script src="basdepage.js"></script>' . $pied . '</body>', $html);
 echo $html;

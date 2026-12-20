@@ -2,6 +2,10 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.74.4 — 2026-12-20 — Thème de saison
+
+- Un décor discret suit les fêtes (guirlande, neige légère, croissant et étoiles, vœux en français, anglais et arabe) : complet sur l'écran de connexion, réduit à une fine guirlande une fois connecté.
+
 ## 3.74.3 — 2026-12-19 — Pastille « Installer »
 
 - Installation sur l'écran d'accueil : le bandeau devient une pastille « Installer » avec l'icône de Sijil, en haut de l'écran ; un clic installe l'application (ou indique comment faire sur iPhone et autres navigateurs). Elle disparaît une fois l'application installée.
