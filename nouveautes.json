@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.74.5",
+   "date": "2026-12-20",
+   "fr": [
+    "Le décor de saison affiche une ligne de vœux une fois connecté ; la pastille « Installer » passe en bas à gauche."
+   ],
+   "en": [
+    "The seasonal decor now shows a greeting line once signed in; the “Install” pill moves to the bottom left."
+   ],
+   "ar": [
+    "تظهر الزينة الموسمية سطر تهنئة بعد الدخول، ويُنقل زر «تثبيت» إلى أسفل اليسار."
+   ]
+  },
+  {
    "version": "3.74.4",
    "date": "2026-12-20",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "شاشة ترحيب جديدة بخط «سجل» الكاليغرافي، وشريط تثبيت يبقى ظاهرًا حتى يتم تثبيت التطبيق."
-   ]
-  },
-  {
-   "version": "3.66.1",
-   "date": "2026-12-11",
-   "fr": [
-    "Les anciennes sauvegardes sont maintenant nettoyées automatiquement."
-   ],
-   "en": [
-    "Old backups are now cleaned up automatically."
-   ],
-   "ar": [
-    "تُنظَّف النسخ الاحتياطية القديمة الآن تلقائيًا."
    ]
   }
  ]

@@ -33,7 +33,7 @@ $html = str_replace('</head>', '<style>footer.muted,#prefs{display:none!importan
 // La configuration du pied de page (pied.js : BasDePage.monter, copyright JawlaDev -> jawladev.com) est placée dans la page même
 $pied = is_file(__DIR__ . '/pied.js') ? '<script>' . str_replace('</script', '<\\/script', (string)file_get_contents(__DIR__ . '/pied.js')) . '</script>' : '';
 // Pastille « Installer » : brique boutoninstaller de rayanem-dev/lib (copiée telle quelle), montée ici avec l'icône de Sijil
-$installer = '<script src="boutoninstaller.js"></script><script>' . <<<'JS'
+$installer = '<style>.bi-pill{top:auto!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;left:12px!important;right:auto!important}</style><script src="boutoninstaller.js"></script><script>' . <<<'JS'
 (function () {
   function l() { var v = document.documentElement.lang; try { v = localStorage.getItem('pt-lang') || v; } catch (e) { /* ignore */ } return /^(ar|en)/.test(v || '') ? v.slice(0, 2) : 'fr'; }
   BoutonInstaller.monter({ nom: 'Sijil', icone: 'icon-192.png', langue: l(), serviceWorker: 'sw.js' });

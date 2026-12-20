@@ -1,4 +1,15 @@
 {
+ "3.74.5": {
+  "fr": [
+   "Le décor de saison affiche une ligne de vœux une fois connecté ; la pastille « Installer » passe en bas à gauche."
+  ],
+  "en": [
+   "The seasonal decor now shows a greeting line once signed in; the “Install” pill moves to the bottom left."
+  ],
+  "ar": [
+   "تظهر الزينة الموسمية سطر تهنئة بعد الدخول، ويُنقل زر «تثبيت» إلى أسفل اليسار."
+  ]
+ },
  "3.74.4": {
   "fr": [
    "Un décor de saison discret accompagne les fêtes (guirlande, neige légère, croissant et étoiles, vœux)."

@@ -2,6 +2,11 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.74.5 — 2026-12-20 — Décor de saison plus présent, pastille déplacée
+
+- Le décor de saison montre aussi, une fois connecté, une ligne de vœux et un voile de neige ou d'étoiles très léger.
+- La pastille « Installer » passe en bas à gauche : elle ne masque plus le menu du haut.
+
 ## 3.74.4 — 2026-12-20 — Thème de saison
 
 - Un décor discret suit les fêtes (guirlande, neige légère, croissant et étoiles, vœux en français, anglais et arabe) : complet sur l'écran de connexion, réduit à une fine guirlande une fois connecté.
