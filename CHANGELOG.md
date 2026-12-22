@@ -2,6 +2,10 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.82.0 — 2026-12-22 — Aide : liens directs
+
+- L'aide s'ouvre directement sur l'entrée demandée par un lien (sijil.jawladev.com/#/aide/…), par exemple depuis l'assistant Naïm de JawlaDev.
+
 ## 3.76.0 — 2026-12-22 — Connexion : l'adresse e-mail oriente vers la bonne entreprise
 
 - Écran de connexion : dès que l'adresse e-mail est saisie, l'entreprise correspondante est reconnue et son code est complété ; si l'adresse est enregistrée chez plusieurs entreprises, ou seulement chez une entreprise suspendue ou échue, un message clair l'indique.

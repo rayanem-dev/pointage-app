@@ -10,8 +10,8 @@ AddType application/manifest+json .webmanifest
 <FilesMatch "\.(sql|md)$">
   Require all denied
 </FilesMatch>
-# les fichiers .json restent fermés, sauf version.json (lu par la vitrine jawladev.com), manifest.json (installation sur l'écran d'accueil) et nouveautes.json (notes de version publiques, lues par la vitrine)
-<FilesMatch "^(?!(version|manifest|nouveautes)\.json$).+\.json$">
+# les fichiers .json restent fermés, sauf version.json (lu par la vitrine jawladev.com), manifest.json (installation sur l'écran d'accueil), nouveautes.json (notes de version publiques, lues par la vitrine) et naim-kb.json (textes d'aide lus par l'assistant Naïm de JawlaDev)
+<FilesMatch "^(?!(version|manifest|nouveautes|naim-kb)\.json$).+\.json$">
   Require all denied
 </FilesMatch>
 <Files "_boot.php">
@@ -39,6 +39,11 @@ Header always set Strict-Transport-Security "max-age=31536000"
 </Files>
 <Files "nouveautes.json">
   Header set Cache-Control "no-cache"
+</Files>
+<Files "naim-kb.json">
+  Header set Content-Type "application/json; charset=utf-8"
+  Header set Cache-Control "no-cache"
+  Header set Access-Control-Allow-Origin "https://naim.jawladev.com"
 </Files>
 Header unset Content-Security-Policy
 Header always unset Content-Security-Policy

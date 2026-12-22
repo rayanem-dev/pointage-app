@@ -334,12 +334,13 @@ function HelpPage() {
     function block(s, open) {
       var items = s.items.filter(function (it) { return !needle || (it.t[li] + ' ' + it.x[li]).toLowerCase().indexOf(needle) >= 0; });
       if (!items.length) return null;
-      return h('details', { class: 'card helpsec', open: open || !!needle }, h('summary', null, h('b', null, s.t[li])), items.map(function (it) { return h('div', { class: 'helpitem' }, h('h3', null, it.t[li]), h('p', null, it.x[li]), it.img ? h('figure', { class: 'helpfig' }, h('img', { src: HELP_IMG + it.img.f + '.jpg', alt: it.img.c[li], loading: 'lazy', onclick: function () { window.open(HELP_IMG + it.img.f + '.jpg', '_blank', 'noopener'); } }), h('figcaption', null, it.img.c[li])) : null); }));
+      return h('details', { class: 'card helpsec', id: 'aide-' + s.id, open: open || !!needle || (S.aideCible && S.aideCible.s === s.id) }, h('summary', null, h('b', null, s.t[li])), items.map(function (it) { return h('div', { class: 'helpitem', id: 'aide-' + s.id + '-' + (s.items.indexOf(it) + 1) }, h('h3', null, it.t[li]), h('p', null, it.x[li]), it.img ? h('figure', { class: 'helpfig' }, h('img', { src: HELP_IMG + it.img.f + '.jpg', alt: it.img.c[li], loading: 'lazy', onclick: function () { window.open(HELP_IMG + it.img.f + '.jpg', '_blank', 'noopener'); } }), h('figcaption', null, it.img.c[li])) : null); }));
     }
     var a1 = mine.map(function (s) { return block(s, true); }).filter(Boolean); var a2 = others.map(function (s) { return block(s, false); }).filter(Boolean);
     host.replaceChildren.apply(host, [].concat(a1, a2.length ? [h('h2', { style: 'margin-top:10px' }, 'Pour les autres rôles')] : [], a2, !a1.length && !a2.length ? [h('p', { class: 'muted' }, 'Aucun résultat.')] : []));
   }
   q.oninput = draw; draw();
+  if (S.aideCible) { var cible = S.aideCible; S.aideCible = null; setTimeout(function () { var el = document.getElementById('aide-' + cible.s + (cible.n ? '-' + cible.n : '')); if (el) { el.scrollIntoView({ block: 'start' }); el.classList.add('helpflash'); } }, 80); }
   return h('div', { style: 'display:grid;gap:12px;max-width:900px;margin:0 auto' }, h('h2', null, 'Aide'), h('p', { class: 'muted' }, "Les sections de votre rôle sont ouvertes ; les autres sont en dessous. Les captures d'écran utilisent une entreprise fictive ; cliquez sur une image pour l'agrandir."), q, host);
 }
 function applyColors() { Object.keys(S.params.colors).forEach(function (k) { document.documentElement.style.setProperty('--c-' + k, S.params.colors[k]); }); }
@@ -587,6 +588,7 @@ function render() {
   var path = S.path || (location.hash.replace(/^#/, '') || '/');
   if (S.canSetup && MOVED[path]) { S.setupTab = MOVED[path]; path = '/setup'; }
   if (S.owner && (path === '/clients' || path === '/prospects')) { S.vitrineTab = path.slice(1); path = '/vitrine'; }
+  var ma = /^\/aide\/([a-z0-9]+)(?:\.(\d+))?$/.exec(path); if (ma) { S.aideCible = { s: ma[1], n: ma[2] || '' }; path = '/aide'; } // lien profond vers une entrée de l'aide (assistant Naïm)
   var allowed = links.map(function (l) { return l[0].replace('#', ''); }).concat(['/motdepasse', '/nouveautes', '/confidentialite', '/fiche']);
   if (allowed.indexOf(path) < 0) path = '/';
   S.path = path;

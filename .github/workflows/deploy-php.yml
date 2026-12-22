@@ -88,6 +88,9 @@ jobs:
           # themedynamique.json (interrupteur du thème saisonnier) n'est JAMAIS envoyé : le propriétaire le modifie sur le serveur
           cp version.json out/public/version.json
           cp nouveautes.json out/public/nouveautes.json
+          # textes d'aide pour l'assistant Naïm de JawlaDev (généré par appscript/dev/gen-naim.js ; même version que version.json)
+          node -e "const v=require('./version.json').version, k=require('./naim-kb.json'); if(k.version!==v||!k.passages.length){console.error('naim-kb.json n est pas a jour : node appscript/dev/gen-naim.js');process.exit(1)}"
+          cp naim-kb.json out/public/naim-kb.json
           mkdir -p out/public/help out/public/mail/img
           cp help/* out/public/help/ && cp -r mail/img/. out/public/mail/img/
           mkdir -p out/public/docs && cp docs/Sijil-Presentation.pptx kit/Sijil-manuel-*.pdf out/public/docs/
