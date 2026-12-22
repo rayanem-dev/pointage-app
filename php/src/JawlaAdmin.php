@@ -97,7 +97,9 @@ final class JawlaAdmin {
     public static function clients(int $now): array {
         $aujourdhui = date('Y-m-d', $now); $jd = self::jd(); $out = [];
         foreach (self::annuaire() as $c) { if (count($out) >= self::MAX_CLIENTS) break; $out[] = self::vue($c, $jd, $aujourdhui); }
-        return ['api' => 1, 'app' => 'sijil', 'version' => CFG()['VERSION'], 'generated' => gmdate('Y-m-d\TH:i:s\Z', $now), 'clients' => $out];
+        $r = ['api' => 1, 'app' => 'sijil', 'version' => CFG()['VERSION'], 'generated' => gmdate('Y-m-d\TH:i:s\Z', $now), 'clients' => $out];
+        if (SoloAcces::actif()) $r['solo'] = SoloEspace::compteurs(); // Sijil Solo : des chiffres seulement, jamais un compte ni une adresse
+        return $r;
     }
     private static function mailDe(array $c): ?string { $m = trim((string)($c['contact'] ?? '')); return $m !== '' && Format::validEmail($m) && strlen($m) <= 120 ? strtolower($m) : null; }
 

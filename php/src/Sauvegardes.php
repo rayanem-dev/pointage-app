@@ -24,6 +24,7 @@ final class Sauvegardes {
             if (($c['classeur_id'] ?? '') === '' || ($c['code'] ?? '') === '') continue;
             $out[$c['code']] = ['code' => $c['code'], 'nom' => (string)$c['nom'], 'prefixe' => $c['classeur_id'], 'portee' => 'espace'];
         }
+        if (SoloAcces::actif()) $out['SOLO'] = ['code' => 'SOLO', 'nom' => 'Sijil Solo', 'prefixe' => '', 'portee' => 'solo']; // comptes personnels (tables communes) : sauvegarde à part, conservée 7 jours
         return $out;
     }
     public static function espaceActuel(): string { return Sauvegarde::espace(); }
@@ -70,7 +71,7 @@ final class Sauvegardes {
         if (!in_array($type, self::TYPES, true)) throw httpErr('Type de sauvegarde invalide');
         $e = self::espace($codeEspace);
         try {
-            $contenu = Store::withPrefixe($e['prefixe'], function () {
+            $contenu = $e['portee'] === 'solo' ? ['solo' => SoloEspace::exporterTout()] : Store::withPrefixe($e['prefixe'], function () {
                 $t = []; foreach (self::tables() as $n) $t[$n] = Store::readTable($n);
                 $p = Store::pdo()->query('SELECT agent_id, DATE_FORMAT(jour,"%Y-%m-%d") AS jour, statut FROM ' . Store::t('pointage') . ' ORDER BY jour, agent_id')->fetchAll();
                 return ['tables' => $t, 'pointage' => $p];
@@ -97,19 +98,20 @@ final class Sauvegardes {
         return $out;
     }
     /** Ce que la règle garde : 7 jours (la dernière « auto » de chaque jour), puis la dernière de chaque mois pendant 12 mois. */
-    private static function gardes(array $metas, ?int $now = null): array {
+    private static function gardes(array $metas, ?int $now = null, bool $mensuel = true): array {
         $now = $now ?? time(); $g = []; $jours = []; $mois = [];
         foreach ($metas as $m) { // du plus récent au plus ancien
             if ($m['type'] !== 'auto') continue;
             $j = substr($m['date'], 0, 10);
             if (!isset($jours[$j])) { $jours[$j] = $m['id']; if (count($jours) <= self::QUOTIDIENNES) { $g[$m['id']] = 'quotidienne'; continue; } }
+            if (!$mensuel) continue; // Sijil Solo : 7 jours seulement (les données d'un compte supprimé disparaissent vite des sauvegardes)
             $mo = substr($m['date'], 0, 7);
-            if (!isset($mois[$mo]) && !isset($g[$m['id']]) && $m['date'] >= gmdate('Y-m-d\TH:i:s\Z', $now - 366 * 86400)) { $mois[$mo] = $m['id']; $g[$m['id']] = 'mensuelle'; }
+            if (!isset($mois[$mo]) && !isset($g[$m['id']]) && $mo >= gmdate('Y-m', gmmktime(0, 0, 0, (int)gmdate('n', $now) - (self::MOIS - 1), 1, (int)gmdate('Y', $now)))) { $mois[$mo] = $m['id']; $g[$m['id']] = 'mensuelle'; } // 12 mois civils au plus (le mois en cours compte)
         }
         return $g;
     }
     public static function rotation(string $espace, ?int $now = null): int {
-        $now = $now ?? time(); $metas = self::metas($espace); $g = self::gardes($metas, $now); $sup = 0; $man = 0;
+        $now = $now ?? time(); $metas = self::metas($espace); $g = self::gardes($metas, $now, strtoupper($espace) !== 'SOLO'); $sup = 0; $man = 0;
         foreach ($metas as $m) {
             $x = false;
             if ($m['type'] === 'auto') $x = !isset($g[$m['id']]);
@@ -126,7 +128,7 @@ final class Sauvegardes {
     public static function lister(?string $espace = null): array {
         $out = []; foreach (self::espaces() as $code => $e) {
             if ($espace !== null && strtoupper($espace) !== $code) continue;
-            $metas = self::metas($code); $g = self::gardes($metas);
+            $metas = self::metas($code); $g = self::gardes($metas, null, $code !== 'SOLO');
             foreach ($metas as $m) $out[] = self::publique($m, $g[$m['id']] ?? '');
         }
         usort($out, fn($a, $b) => strcmp($b['date'], $a['date']));
@@ -186,7 +188,7 @@ final class Sauvegardes {
         $c = self::norm($confirme); if ($c === '') return false;
         $ok = [self::norm($e['code']), self::norm($e['nom'])];
         if ($e['code'] === 'ADMIN') $ok[] = 'editeur';
-        try { $ok[] = self::norm((string)(Store::withPrefixe($e['prefixe'], fn() => Params::get()['prestataire_nom'] ?? ''))); } catch (Throwable $x) { /* paramètres illisibles */ }
+        if ($e['portee'] !== 'solo') { try { $ok[] = self::norm((string)(Store::withPrefixe($e['prefixe'], fn() => Params::get()['prestataire_nom'] ?? ''))); } catch (Throwable $x) { /* paramètres illisibles */ } }
         return in_array($c, array_filter($ok), true);
     }
     /** @return array{avant:string,tables:int,pointage:int} */
@@ -203,6 +205,11 @@ final class Sauvegardes {
         if (!is_array($contenu) || hash('sha256', (string)$p['contenu']) !== ($mf['sha256'] ?? '')) throw httpErr('Contenu de la sauvegarde altéré : restauration refusée', 'ALTEREE');
         $avant = self::creer($e['code'], 'avant_restauration', $par);
         $n = 0; $lignes = 0;
+        if ($e['portee'] === 'solo') {
+            $n = SoloEspace::importerTout($contenu['solo'] ?? []);
+            self::journaliser('restauration', $e['code'], $m['id'], $m['type'], $par, 'avant : ' . $avant['id']);
+            return ['avant' => $avant['id'], 'tables' => $n, 'pointage' => 0];
+        }
         Store::withPrefixe($e['prefixe'], function () use ($contenu, &$n, &$lignes) {
             Store::withLock(function () use ($contenu, &$n) {
                 foreach (self::tables() as $t) { if (!isset($contenu['tables'][$t])) continue; Store::writeTable($t, Sauvegarde::normaliser($t, $contenu['tables'][$t])); $n++; }

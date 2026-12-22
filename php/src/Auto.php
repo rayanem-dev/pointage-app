@@ -25,6 +25,7 @@ final class Auto {
     public static function run(?string $now = null): array {
         $heureNow = $now ?: date('H:i'); $faits = [];
         Props::set('CRON_LAST', (string)time());
+        self::soloQuotidien();
         foreach (Props::prefix('AUTO_MAIN_') as $k => $raw) {
             $userId = substr($k, strlen('AUTO_MAIN_')); $s = json_decode($raw, true);
             if (!$s || empty($s['on'])) continue;
@@ -42,5 +43,16 @@ final class Auto {
             }
         }
         return $faits;
+    }
+    /** Sijil Solo (seulement s'il est ouvert) : une fois par jour, comptes dormants puis sauvegarde « SOLO » si aucune n'a moins de 20 h (filet de sécurité : la console JawlaDev sauvegarde aussi). */
+    private static function soloQuotidien(): void {
+        if (!SoloAcces::actif()) return;
+        try {
+            $auj = Dates::today(); if (Props::get('SOLO_QUOTIDIEN') === $auj) return;
+            Props::set('SOLO_QUOTIDIEN', $auj);
+            SoloEspace::maintenance();
+            $recent = false; foreach (Sauvegardes::lister('SOLO') as $m) if ($m['type'] === 'auto' && $m['date'] >= gmdate('Y-m-d\TH:i:s\Z', time() - 20 * 3600)) $recent = true;
+            if (!$recent) Sauvegardes::creer('SOLO', 'auto', 'tâche planifiée');
+        } catch (Throwable $e) { error_log('Sijil Solo (tâche quotidienne) : ' . $e->getMessage()); }
     }
 }

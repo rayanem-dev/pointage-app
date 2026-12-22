@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.79.0",
+   "date": "2026-12-22",
+   "fr": [
+    "Préparation de Sijil Solo : entretien automatique des comptes inactifs et sauvegarde dédiée."
+   ],
+   "en": [
+    "Getting ready for Sijil Solo: automatic upkeep of inactive accounts and a dedicated backup."
+   ],
+   "ar": [
+    "تمهيد لـ Sijil Solo: صيانة تلقائية للحسابات غير النشطة ونسخة احتياطية مخصصة."
+   ]
+  },
+  {
    "version": "3.78.0",
    "date": "2026-12-22",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "الروابط المستلمة بالبريد تفتح الآن المؤسسة الصحيحة مباشرة على العنوان sijil.jawladev.com."
-   ]
-  },
-  {
-   "version": "3.72.0",
-   "date": "2026-12-12",
-   "fr": [
-    "Depuis une demande, le certificat, l'attestation ou le titre de congé s'ouvre déjà prérempli avec les dates connues."
-   ],
-   "en": [
-    "From a request, the certificate, attestation or leave pass opens already filled in with the known dates."
-   ],
-   "ar": [
-    "انطلاقًا من الطلب، تُفتح الشهادة أو وثيقة العمل أو سند العطلة مملوءة مسبقًا بالتواريخ المعروفة."
    ]
   }
  ]

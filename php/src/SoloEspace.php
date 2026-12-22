@@ -30,6 +30,8 @@ final class SoloEspace {
             `id` CHAR(16) NOT NULL PRIMARY KEY, `solo_id` CHAR(16) NOT NULL, `du` DATE NOT NULL, `au` DATE NOT NULL, `libelle` VARCHAR(80) NOT NULL DEFAULT "",
             KEY `k_solo` (`solo_id`, `du`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+        $col = $pdo->query("SHOW COLUMNS FROM `solos` LIKE 'avert_le'")->fetch();
+        if (!$col) $pdo->exec('ALTER TABLE `solos` ADD COLUMN `avert_le` DATETIME NULL');
         self::$pret = true;
     }
     private static function maintenant(): string { return gmdate('Y-m-d H:i:s'); }
@@ -52,6 +54,8 @@ final class SoloEspace {
             }
             Store::pdo()->prepare('UPDATE `solos` SET verifie_le = ? WHERE id = ?')->execute([self::maintenant(), $s['id']]);
         }
+        if (strtotime($s['derniere_connexion'] . ' UTC') < time() - 86400 || $s['avert_le'] !== null) // activité : repousse la suppression des comptes dormants
+            Store::pdo()->prepare('UPDATE `solos` SET derniere_connexion = ?, avert_le = NULL WHERE id = ?')->execute([self::maintenant(), $s['id']]);
         return self::utilisateur($s);
     }
     /** Ouvre (ou crée) le compte solo d'une adresse confirmée et renvoie { token, user }. */
@@ -65,7 +69,7 @@ final class SoloEspace {
             $id = bin2hex(random_bytes(8)); $now = self::maintenant();
             $pdo->prepare('INSERT INTO `solos` (id, email, nom, cree_le, derniere_connexion, verifie_le) VALUES (?,?,?,?,?,?)')->execute([$id, $email, '', $now, $now, $now]);
             $s = self::ligne($id);
-        } else $pdo->prepare('UPDATE `solos` SET derniere_connexion = ?, verifie_le = ? WHERE id = ?')->execute([self::maintenant(), self::maintenant(), $s['id']]);
+        } else $pdo->prepare('UPDATE `solos` SET derniere_connexion = ?, verifie_le = ?, avert_le = NULL WHERE id = ?')->execute([self::maintenant(), self::maintenant(), $s['id']]);
         $token = bin2hex(random_bytes(32));
         Cache::put(self::cleSession($token), 'SOLO|' . $s['id'], self::SESSION_SECONDS);
         return ['token' => $token, 'user' => self::utilisateur($s)];
@@ -190,9 +194,69 @@ final class SoloEspace {
     /** Suppression définitive du compte et de toutes ses données, sur demande de la personne (elle retape « SUPPRIMER »). */
     public static function supprimer(array $u, $confirme): array {
         if (trim((string)$confirme) !== 'SUPPRIMER') throw httpErr('Confirmation incorrecte : tapez SUPPRIMER');
-        $pdo = Store::pdo();
-        foreach (['solo_evenements', 'solo_conges'] as $t) $pdo->prepare('DELETE FROM `' . $t . '` WHERE solo_id = ?')->execute([$u['id']]);
-        $pdo->prepare('DELETE FROM `solos` WHERE id = ?')->execute([$u['id']]);
+        self::supprimerCompte($u['id']);
         return ['supprime' => true];
+    }
+    private static function supprimerCompte(string $id): void {
+        $pdo = Store::pdo();
+        foreach (['solo_evenements', 'solo_conges'] as $t) $pdo->prepare('DELETE FROM `' . $t . '` WHERE solo_id = ?')->execute([$id]);
+        $pdo->prepare('DELETE FROM `solos` WHERE id = ?')->execute([$id]);
+    }
+
+    // ----- comptes dormants -----
+    /** Une fois par jour (appelée par la tâche planifiée) : avertit UNE fois par e-mail les comptes sans connexion depuis `solo_dormant_jours` − 30 jours (365 par défaut), puis supprime
+     *  ceux qui ne se sont pas reconnectés dans les 30 jours qui suivent l'avertissement. Jamais plus de 50 e-mails par passage (pas d'envoi en masse). */
+    public static function maintenance(?int $now = null): array {
+        $now = $now ?? time(); self::schema(); $pdo = Store::pdo();
+        $dormant = max(60, (int)conf('solo_dormant_jours', 365)); $delai = 30;
+        $date = fn(int $t) => gmdate('Y-m-d H:i:s', $t);
+        $supprimes = 0; $avertis = 0;
+        $st = $pdo->prepare('SELECT id FROM `solos` WHERE avert_le IS NOT NULL AND avert_le <= ? AND derniere_connexion <= avert_le LIMIT 500');
+        $st->execute([$date($now - $delai * 86400)]);
+        foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $id) { self::supprimerCompte((string)$id); $supprimes++; }
+        $st = $pdo->prepare('SELECT id, email FROM `solos` WHERE avert_le IS NULL AND derniere_connexion < ? ORDER BY derniere_connexion LIMIT 50');
+        $st->execute([$date($now - ($dormant - $delai) * 86400)]);
+        foreach ($st->fetchAll() as $s) {
+            try {
+                $lien = rtrim(Mail::shell(), '/') . '/';
+                Mail::send(['to' => $s['email'], 'subject' => 'Sijil Solo — votre compte sera supprimé / Your account will be deleted / سيُحذف حسابك', 'cta' => ['label' => 'Garder mon compte', 'url' => $lien],
+                    'body' => "Bonjour,\n\nVous ne vous êtes pas connecté à Sijil Solo depuis longtemps. Sans connexion dans les $delai prochains jours, votre compte et ses données (rotation, congés, événements) seront supprimés.\nPour le garder, il suffit de vous reconnecter :\n$lien\n\n---\nHello,\n\nYou have not signed in to Sijil Solo for a long time. Without a sign-in in the next $delai days, your account and its data (rotation, leave, events) will be deleted.\nTo keep it, just sign in again:\n$lien\n\n---\nمرحبًا،\n\nلم تسجّل الدخول إلى Sijil Solo منذ مدة طويلة. إذا لم تسجّل الدخول خلال $delai يومًا القادمة فسيُحذف حسابك وبياناته (المناوبة والإجازات والأحداث).\nللاحتفاظ به يكفي أن تسجّل الدخول من جديد:\n$lien"]);
+                $pdo->prepare('UPDATE `solos` SET avert_le = ? WHERE id = ?')->execute([$date($now), $s['id']]); $avertis++;
+            } catch (Throwable $e) { error_log('Avertissement solo non envoyé : ' . $e->getMessage()); } // pas d'avertissement = pas de suppression
+        }
+        return ['avertis' => $avertis, 'supprimes' => $supprimes];
+    }
+
+    // ----- sauvegarde, restauration et chiffres pour la console -----
+    const TABLES_SAUVEGARDE = ['solos', 'solo_evenements', 'solo_conges'];
+    public static function exporterTout(): array {
+        self::schema(); $pdo = Store::pdo(); $out = [];
+        foreach (self::TABLES_SAUVEGARDE as $t) $out[$t] = $pdo->query('SELECT * FROM `' . $t . '`')->fetchAll(PDO::FETCH_ASSOC);
+        return $out;
+    }
+    /** Remplace tous les comptes solo par ceux d'une sauvegarde (appelée après la sauvegarde « avant restauration »). Renvoie le nombre de tables rétablies. */
+    public static function importerTout($d): int {
+        self::schema(); $pdo = Store::pdo(); $d = is_array($d) ? $d : [];
+        foreach (self::TABLES_SAUVEGARDE as $t) if (!isset($d[$t]) || !is_array($d[$t])) throw httpErr('Contenu de la sauvegarde solo incomplet : restauration refusée', 'ALTEREE');
+        $n = 0;
+        Store::withLock(function () use ($pdo, $d, &$n) {
+            foreach (self::TABLES_SAUVEGARDE as $t) {
+                $pdo->exec('DELETE FROM `' . $t . '`');
+                foreach ($d[$t] as $r) {
+                    if (!is_array($r) || !$r) continue;
+                    $cols = array_keys($r); foreach ($cols as $c) if (!preg_match('/^[a-z_]+$/', (string)$c)) throw httpErr('Contenu de la sauvegarde solo invalide : restauration refusée', 'ALTEREE');
+                    $pdo->prepare('INSERT INTO `' . $t . '` (`' . implode('`,`', $cols) . '`) VALUES (' . implode(',', array_fill(0, count($cols), '?')) . ')')->execute(array_values($r));
+                }
+                $n++;
+            }
+        });
+        return $n;
+    }
+    /** Chiffres pour la console JawlaDev : jamais un compte ni une adresse. */
+    public static function compteurs(): array {
+        self::schema(); $pdo = Store::pdo();
+        return ['comptes' => (int)$pdo->query('SELECT COUNT(*) FROM `solos`')->fetchColumn(),
+            'actifs_30_jours' => (int)$pdo->query("SELECT COUNT(*) FROM `solos` WHERE derniere_connexion >= '" . gmdate('Y-m-d H:i:s', time() - 30 * 86400) . "'")->fetchColumn(),
+            'plafond' => (int)conf('solo_max', 5000)];
     }
 }

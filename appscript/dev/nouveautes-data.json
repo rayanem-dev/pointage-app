@@ -1,4 +1,15 @@
 {
+ "3.79.0": {
+  "fr": [
+   "Préparation de Sijil Solo : entretien automatique des comptes inactifs et sauvegarde dédiée."
+  ],
+  "en": [
+   "Getting ready for Sijil Solo: automatic upkeep of inactive accounts and a dedicated backup."
+  ],
+  "ar": [
+   "تمهيد لـ Sijil Solo: صيانة تلقائية للحسابات غير النشطة ونسخة احتياطية مخصصة."
+  ]
+ },
  "3.78.0": {
   "fr": [
    "Préparation de Sijil Solo : les écrans de l'espace personnel (calendrier, congés, événements) sont en place."
