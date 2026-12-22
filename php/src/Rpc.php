@@ -28,8 +28,8 @@ final class Rpc {
             }],
             // Sijil Solo : où est enregistrée cette adresse ? (entreprise active, conflit, entreprises inactives, ou solo) ; limité par IP.
             'emailResoudre' => ['pub' => true, 'fn' => fn($u, $a) => EmailEspaces::appelPublic($a[0] ?? '')],
-            'soloLien' => ['pub' => true, 'write' => true, 'fn' => fn($u, $a) => SoloAcces::demander($a[0] ?? '')],
-            'soloVerifier' => ['pub' => true, 'write' => true, 'fn' => fn($u, $a) => SoloAcces::verifier($a[0] ?? '')],
+            'soloLien' => ['pub' => true, 'fn' => fn($u, $a) => SoloAcces::demander($a[0] ?? '')],
+            'soloVerifier' => ['pub' => true, 'fn' => fn($u, $a) => SoloAcces::verifier($a[0] ?? '')],
             // ----- Sijil Solo : espace d'une personne seule (rôle « solo », session propre ; aucun appel d'entreprise ne lui est ouvert) -----
             'soloMoi' => ['roles' => ['solo'], 'solo' => true, 'fn' => fn($u) => SoloEspace::moi($u)],
             'soloRotationSave' => ['roles' => ['solo'], 'solo' => true, 'write' => true, 'fn' => fn($u, $a) => SoloEspace::rotationEnregistrer($u, $a[0] ?? [])],
@@ -41,6 +41,12 @@ final class Rpc {
             'soloCongeDelete' => ['roles' => ['solo'], 'solo' => true, 'write' => true, 'fn' => fn($u, $a) => SoloEspace::congeSupprimer($u, $a[0] ?? '')],
             'soloExport' => ['roles' => ['solo'], 'solo' => true, 'fn' => fn($u) => SoloEspace::exporter($u)],
             'soloSupprimer' => ['roles' => ['solo'], 'solo' => true, 'write' => true, 'fn' => fn($u, $a) => SoloEspace::supprimer($u, $a[0] ?? '')],
+            // NB : ces quatre appels ne sont volontairement pas « write » : le verrou d'écriture annule en cas d'erreur, ce qui effacerait aussi les compteurs d'essais (cache).
+            // Sijil Solo : récupérer son espace personnel une fois rattaché à une entreprise (code reçu par e-mail), et passage d'un compte solo au payant (éditeur)
+            'soloTransfertEtat' => ['roles' => ['agent', 'chef', 'admin'], 'fn' => fn($u) => SoloTransfert::etat($u)],
+            'soloTransfertDemander' => ['roles' => ['agent', 'chef', 'admin'], 'fn' => fn($u) => SoloTransfert::demander($u)],
+            'soloTransfertAccepter' => ['roles' => ['agent', 'chef', 'admin'], 'fn' => fn($u, $a) => SoloTransfert::accepter($u, $a[0] ?? [])],
+            'soloConvertir' => ['roles' => ['admin'], 'write' => true, 'fn' => fn($u, $a) => SoloTransfert::convertir($u, $a[0] ?? [])],
             'entrepriseDetecter' => ['pub' => true, 'fn' => fn($u, $a) => Tenants::multi() ? Tenants::detecter($a[0] ?? '') : null],
             'charte' => ['pub' => true, 'fn' => function () { $c = $GLOBALS['SIJIL_GEN']['charte']; return ['editeur' => CFG()['EDITEUR'], 'copyright' => CFG()['COPYRIGHT'], 'maj' => $c['maj'], 'sections' => $c['sections']]; }],
             'changelog' => ['pub' => true, 'fn' => fn() => ['version' => CFG()['VERSION'], 'copyright' => CFG()['COPYRIGHT'], 'versions' => Changelog::view(false)]],

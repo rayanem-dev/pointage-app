@@ -1,4 +1,15 @@
 {
+ "3.80.0": {
+  "fr": [
+   "Une personne qui utilisait Sijil Solo et rejoint votre entreprise peut récupérer sa rotation en toute confidentialité."
+  ],
+  "en": [
+   "Someone who used Sijil Solo and joins your company can retrieve their rotation, in full confidentiality."
+  ],
+  "ar": [
+   "يمكن لمن كان يستعمل Sijil Solo وانضمّ إلى مؤسستكم استرجاع مناوبته بسرّية تامة."
+  ]
+ },
  "3.79.0": {
   "fr": [
    "Préparation de Sijil Solo : entretien automatique des comptes inactifs et sauvegarde dédiée."

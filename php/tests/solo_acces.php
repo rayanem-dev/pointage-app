@@ -49,6 +49,8 @@ $ta = donnees(appel(null, 'login', ['admin@alpha.fr', 'motdepasse1', 'ALPHA']), 
 donnees(appel($ta, 'agentCreate', [['nom' => 'TARDE', 'email' => 'tarde@x.fr', 'role' => 'agent', 'password' => 'essai12345']]), 'ajout chez ALPHA');
 Tenants::useSans();
 $r = appel(null, 'soloVerifier', [$tk3]); verif(!$r['ok'] && stripos($r['error'], 'entreprise') !== false, 'adresse devenue celle d\'une entreprise : lien refusé');
+$r = appel(null, 'soloVerifier', [$tk3]); verif(!$r['ok'] && stripos($r['error'], 'invalide') !== false, 'même un lien refusé est consommé (il ne peut pas être réessayé)');
+for ($i = 0; $i < 25; $i++) { $r = appel(null, 'soloVerifier', [str_repeat('b', 48)]); } verif(!$r['ok'] && stripos($r['error'], 'tentatives') !== false, 'les vérifications ratées comptent dans la limite (20 par heure et par adresse IP)');
 
 // 6. limites : 3 liens par heure et par adresse
 for ($i = 0; $i < 3; $i++) appel(null, 'soloLien', ['rep@x.fr']);

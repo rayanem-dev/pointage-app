@@ -32,6 +32,7 @@ final class SoloEspace {
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
         $col = $pdo->query("SHOW COLUMNS FROM `solos` LIKE 'avert_le'")->fetch();
         if (!$col) $pdo->exec('ALTER TABLE `solos` ADD COLUMN `avert_le` DATETIME NULL');
+        foreach (['transfere_le' => 'DATETIME NULL', 'rattache_a' => 'VARCHAR(20) NULL'] as $c => $def) if (!$pdo->query("SHOW COLUMNS FROM `solos` LIKE '$c'")->fetch()) $pdo->exec('ALTER TABLE `solos` ADD COLUMN `' . $c . '` ' . $def);
         self::$pret = true;
     }
     private static function maintenant(): string { return gmdate('Y-m-d H:i:s'); }
@@ -63,7 +64,10 @@ final class SoloEspace {
         self::schema();
         $email = mb_strtolower(trim($email)); $pdo = Store::pdo();
         $st = $pdo->prepare('SELECT * FROM `solos` WHERE email = ?'); $st->execute([$email]); $s = $st->fetch();
-        if ($s && $s['etat'] !== 'actif') throw httpErr("Cette adresse est maintenant enregistrée dans une entreprise : connectez-vous chez elle", 'LIEN');
+        if ($s && $s['etat'] !== 'actif') {   // rattaché à une entreprise : le compte ne se rouvre que si l'adresse est de nouveau libre (agent désactivé, entreprise supprimée) ; son historique est alors intact
+            if (EmailEspaces::calculer($email)['etat'] !== 'solo') throw httpErr("Cette adresse est maintenant enregistrée dans une entreprise : connectez-vous chez elle", 'LIEN');
+            $pdo->prepare("UPDATE `solos` SET etat = 'actif', rattache_a = NULL, transfere_le = NULL WHERE id = ?")->execute([$s['id']]); $s['etat'] = 'actif';
+        }
         if (!$s) {
             if ((int)$pdo->query('SELECT COUNT(*) FROM `solos`')->fetchColumn() >= (int)conf('solo_max', 5000)) throw httpErr("Sijil Solo est complet pour le moment : réessayez plus tard");
             $id = bin2hex(random_bytes(8)); $now = self::maintenant();
@@ -197,7 +201,7 @@ final class SoloEspace {
         self::supprimerCompte($u['id']);
         return ['supprime' => true];
     }
-    private static function supprimerCompte(string $id): void {
+    public static function supprimerCompte(string $id): void {
         $pdo = Store::pdo();
         foreach (['solo_evenements', 'solo_conges'] as $t) $pdo->prepare('DELETE FROM `' . $t . '` WHERE solo_id = ?')->execute([$id]);
         $pdo->prepare('DELETE FROM `solos` WHERE id = ?')->execute([$id]);

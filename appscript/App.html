@@ -343,11 +343,49 @@ function HelpPage() {
   return h('div', { style: 'display:grid;gap:12px;max-width:900px;margin:0 auto' }, h('h2', null, 'Aide'), h('p', { class: 'muted' }, "Les sections de votre rôle sont ouvertes ; les autres sont en dessous. Les captures d'écran utilisent une entreprise fictive ; cliquez sur une image pour l'agrandir."), q, host);
 }
 function applyColors() { Object.keys(S.params.colors).forEach(function (k) { document.documentElement.style.setProperty('--c-' + k, S.params.colors[k]); }); }
+// Sijil Solo : « Récupérer mon espace personnel » (carte affichée seulement si un compte solo attend cette adresse). Rien n'est repris sans le code reçu par e-mail ;
+// les événements et congés personnels ne sont jamais visibles de l'entreprise (ils ne sortent que vers la personne, en fichier).
+function SoloTransfertCard() {
+  var box = h('section', { class: 'card', hidden: true });
+  function telecharger(d) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' })); a.download = 'sijil-solo.json'; document.body.appendChild(a); a.click(); a.remove(); }
+  function etape1() {
+    var m = msgBox(); var b = h('button', { class: 'primary', type: 'button' }, 'Recevoir un code de confirmation');
+    b.onclick = function () { act(b, m, function () { return call('soloTransfertDemander'); }).then(function (r) { if (r) etape2(); }); };
+    box.replaceChildren(h('h2', null, 'Sijil Solo : récupérer mon espace personnel'),
+      h('p', null, 'Un espace personnel Sijil Solo existe avec votre adresse e-mail. Vous pouvez en reprendre votre rotation et récupérer vos données. Rien n’est repris sans votre accord, et vos événements et congés personnels ne sont jamais visibles de l’entreprise.'), m, b);
+  }
+  function etape2() {
+    var m = msgBox(); var code = h('input', { inputmode: 'numeric', maxlength: 6, placeholder: '000000', autocomplete: 'one-time-code', required: true });
+    var rot = h('input', { type: 'checkbox', checked: true }), exp = h('input', { type: 'checkbox', checked: true }), sup = h('input', { type: 'checkbox' });
+    var b = h('button', { class: 'primary' }, 'Récupérer');
+    box.replaceChildren(h('form', { onsubmit: function (ev) {
+      ev.preventDefault();
+      act(b, m, function () { return call('soloTransfertAccepter', { code: code.value, rotation: rot.checked, export: exp.checked, supprimer: sup.checked }); }).then(function (r) {
+        if (!r) return; if (r.export) telecharger(r.export);
+        box.replaceChildren(h('h2', null, 'Sijil Solo : récupérer mon espace personnel'), h('p', { class: 'msg ok' }, '✓ ' + tr('C’est fait.') + (r.rotation ? ' ' + tr('Votre rotation est maintenant') + ' ' + r.rotation.replace('/', ' / ') + '.' : '') + (r.export ? ' ' + tr('Vos données ont été téléchargées.') : '') + (r.supprime ? ' ' + tr('Votre compte Sijil Solo est supprimé.') : '')));
+        S.soloCarteVue = S.user.id;
+      });
+    } }, h('h2', null, 'Sijil Solo : récupérer mon espace personnel'), h('p', { class: 'muted' }, 'Un code à 6 chiffres vient d’être envoyé à votre adresse e-mail (valable 30 minutes).'),
+      field('Code reçu par e-mail', code), h('label', { class: 'inline' }, rot, ' ' + tr('Reprendre ma rotation (jours de travail et de repos)')), h('label', { class: 'inline' }, exp, ' ' + tr('Télécharger mes événements et congés personnels (fichier pour moi seul)')),
+      h('label', { class: 'inline' }, sup, ' ' + tr('Supprimer ensuite mon compte Sijil Solo')), m, b));
+  }
+  if (S.soloCarteVue !== S.user.id) call('soloTransfertEtat').then(function (r) { if (r && r.disponible) { box.hidden = false; etape1(); } else S.soloCarteVue = S.user.id; }).catch(function () { /* silencieux */ });
+  return box;
+}
+// Éditeur : un compte solo devient une entreprise payante (l'adresse du compte en est l'administrateur ; il récupère son historique par le transfert ci-dessus).
+function SoloConvertCard(onDone) {
+  var m = msgBox(); var res = h('div'); var email = h('input', { type: 'email', required: true, placeholder: 'adresse du compte solo' }), code = h('input', { required: true, placeholder: 'ex. HORIZON', style: 'text-transform:uppercase;width:140px' }), nom = h('input', { required: true, placeholder: 'Société' });
+  var b = h('button', { class: 'primary' }, 'Convertir en entreprise');
+  return h('section', { class: 'card compact' }, h('h2', null, 'Passer un compte Sijil Solo au payant'), h('p', { class: 'muted' }, 'Crée l’entreprise avec l’adresse du compte solo comme administrateur ; le compte solo est rattaché (rien n’est fusionné) et son titulaire peut récupérer son historique après sa première connexion.'),
+    h('form', { onsubmit: function (ev) { ev.preventDefault(); act(b, m, function () { return call('soloConvertir', { email: email.value, code: code.value, nom: nom.value }); }).then(function (r) {
+      if (!r) return; var okNode = h('div', null, h('p', { class: 'msg ok' }, '✓ ' + tr('Entreprise créée') + ' : ' + r.client.code), h('pre', { class: 'card', style: 'white-space:pre-wrap;user-select:all' }, r.message)); res.replaceChildren(okNode); if (onDone) onDone(okNode);
+    }); } }, h('div', { class: 'row' }, field('Adresse e-mail', email, 'grow2'), field('Code entreprise', code), field('Société', nom, 'grow2')), m, b), res);
+}
 var ROUTES = {
   '/': function () { // accueil selon le rôle : tableau de bord (administrateur, client, personnel non pointé), tableau de bord + situation personnelle (responsable pointé), situation personnelle (agent)
-    if (S.user.role === 'agent') return HomePage();
-    if (S.user.role === 'chef' && !S.user.origine) return h('div', { style: 'display:grid;gap:16px' }, DashboardPage(), HomePage());
-    return DashboardPage();
+    var page = S.user.role === 'agent' ? HomePage() : (S.user.role === 'chef' && !S.user.origine) ? h('div', { style: 'display:grid;gap:16px' }, DashboardPage(), HomePage()) : DashboardPage();
+    if (S.info && S.info.solo && S.user.role !== 'client') return h('div', { style: 'display:grid;gap:16px' }, SoloTransfertCard(), page); // carte cachée tant qu'aucun compte solo n'attend cette adresse
+    return page;
   },
   '/demandes': function () { return DemandesPage(); }, '/documents': function () { return DocumentsPage(); }, '/dossier': function () { return DossierPage(); }, '/fiche': function () { return FichePage(); },
   '/pointer': function () { return PointerPage(); }, '/groupe': function () { return GroupePage(); },
@@ -2238,7 +2276,7 @@ function ClientsPage() {
         }).catch(function () {});
       }).catch(function (e) { cardSmtp.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
     }
-    wrap.replaceChildren(licencesCard(data), demoCard(), form, res, h('section', { class: 'card' }, h('h2', null, 'Abonnés (' + data.clients.length + ')'),
+    wrap.replaceChildren(licencesCard(data), demoCard(), form, res, S.info && S.info.solo ? SoloConvertCard(function (node) { lastRes = node; load(); }) : null, h('section', { class: 'card' }, h('h2', null, 'Abonnés (' + data.clients.length + ')'),
       h('p', { class: 'muted' }, "Suspendre ou laisser expirer la licence bloque aussitôt la connexion et les sessions ouvertes de cet abonné, sans toucher aux autres. Le lien d'invitation fonctionne aussi en QR code."),
       h('div', { class: 'gridwrap' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, ['Code', 'Société', 'Statut', 'Fin de licence', 'Vitrine', 'Adresse /exec dédiée (facultatif)', 'Actions'].map(function (t) { return h('th', null, t); }))), h('tbody', null, rows)))), cardContact, cardSmtp);
   }

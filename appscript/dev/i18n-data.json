@@ -2630,6 +2630,11 @@
   "تصحيح التحويل إلى PDF"
  ],
  [
+  "Convertir en entreprise",
+  "Convert to a company",
+  "تحويل إلى مؤسسة"
+ ],
+ [
   "Convertir les images (photos, scans JPG ou PNG) en PDF",
   " Convert images (photos, JPG or PNG scans) to PDF",
   "تحويل الصور (JPG أو PNG) إلى PDF"
@@ -2703,6 +2708,11 @@
   "Création",
   "Creation",
   "إنشاء"
+ ],
+ [
+  "Crée l’entreprise avec l’adresse du compte solo comme administrateur ; le compte solo est rattaché (rien n’est fusionné) et son titulaire peut récupérer son historique après sa première connexion.",
+  "Creates the company with the solo account address as administrator; the solo account is attached (nothing is merged) and its owner can retrieve their history after the first sign-in.",
+  "تُنشئ المؤسسة بعنوان حساب Solo مسؤولًا عنها؛ يُربط الحساب (دون دمج) ويستطيع صاحبه استرجاع سجلّه بعد أول دخول."
  ],
  [
   "Crée un classeur vierge pour ce client, son compte administrateur et son code entreprise. Le message de bienvenue (lien, code, mot de passe provisoire) est prêt à envoyer.",
@@ -2788,6 +2798,11 @@
   "C’est ce qui permet de prévoir ses jours de travail et de repos.",
   "This is what allows planning their working and rest days.",
   "هذا ما يتيح التخطيط لأيام عمله وراحته."
+ ],
+ [
+  "C’est fait.",
+  "Done.",
+  "تم."
  ],
  [
   "Dans Setup, les onglets sont dans un nouvel ordre : Prestataire (mon entreprise), Client, Contrat, Rotation.",
@@ -3848,6 +3863,11 @@
   "Entreprise",
   "Company",
   "الشركة"
+ ],
+ [
+  "Entreprise créée",
+  "Company created",
+  "تم إنشاء المؤسسة"
  ],
  [
   "Entreprise détectée",
@@ -6125,6 +6145,11 @@
   "لم تُعَد تهيئتها بعد"
  ],
  [
+  "Passer un compte Sijil Solo au payant",
+  "Move a Sijil Solo account to a paid plan",
+  "ترقية حساب Sijil Solo إلى اشتراك مدفوع"
+ ],
+ [
   "Pastilles et notifications",
   "Bubbles and notifications",
   "الإشارات والتنبيهات"
@@ -6590,6 +6615,11 @@
   "إرسال رابط التأكيد"
  ],
  [
+  "Recevoir un code de confirmation",
+  "Send me a confirmation code",
+  "إرسال رمز التأكيد"
+ ],
+ [
   "Rechargez la grille pour voir le résultat.",
   "Reload the grid to see the result.",
   "أعد تحميل الجدول لرؤية النتيجة."
@@ -6778,6 +6808,11 @@
   "Replier",
   "Collapse",
   "طي"
+ ],
+ [
+  "Reprendre ma rotation (jours de travail et de repos)",
+  "Take over my rotation (work and rest days)",
+  "اعتماد مناوبتي (أيام العمل والراحة)"
  ],
  [
   "Repris : ",
@@ -7028,6 +7063,11 @@
   "Réactiver",
   "Reactivate",
   "إعادة التفعيل"
+ ],
+ [
+  "Récupérer",
+  "Retrieve",
+  "استرجاع"
  ],
  [
   "Réinitialiser le mot de passe",
@@ -7370,6 +7410,11 @@
   "Sijil: اسم جديد وشعار جديد"
  ],
  [
+  "Sijil Solo : récupérer mon espace personnel",
+  "Sijil Solo: retrieve my personal space",
+  "Sijil Solo: استرجاع مساحتي الشخصية"
+ ],
+ [
   "Sijil Solo est gratuit et personnel : personne d’autre, pas même une entreprise, ne voit votre rotation, vos congés ni vos événements.",
   "Sijil Solo is free and personal: nobody else, not even a company, can see your rotation, leave or events.",
   "Sijil Solo مجاني وشخصي: لا يرى أحد غيرك، ولا حتى مؤسسة، مناوبتك أو إجازاتك أو أحداثك."
@@ -7503,6 +7548,11 @@
   "Supprimer définitivement",
   "Delete permanently",
   "حذف نهائي"
+ ],
+ [
+  "Supprimer ensuite mon compte Sijil Solo",
+  "Then delete my Sijil Solo account",
+  "ثم حذف حسابي في Sijil Solo"
  ],
  [
   "Supprimer le client « ",
@@ -7880,6 +7930,11 @@
   "تنزيل بياناتي"
  ],
  [
+  "Télécharger mes événements et congés personnels (fichier pour moi seul)",
+  "Download my personal events and leave (a file for me alone)",
+  "تنزيل أحداثي وإجازاتي الشخصية (ملف لي وحدي)"
+ ],
+ [
   "Téléphone",
   "Phone",
   "الهاتف"
@@ -7915,6 +7970,11 @@
   "مصنّف Excel بتبويب لكل شهر حضور، وإذا اخترت عقدًا فكل ما يرتبط به: العقد والوظائف والأسعار والأعوان والكميات المدخلة وكشوف الإنجاز المعتمدة والفواتير والإعدادات. لا تُصدَّر كلمات المرور أبدًا. يمكن إعادة استيراد الملف أدناه."
  ],
  [
+  "Un code à 6 chiffres vient d’être envoyé à votre adresse e-mail (valable 30 minutes).",
+  "A 6-digit code has just been sent to your e-mail address (valid for 30 minutes).",
+  "أُرسل رمز من 6 أرقام إلى بريدك الإلكتروني (صالح 30 دقيقة)."
+ ],
+ [
   "Un compte est créé par adresse. Par défaut : consultation seule. Case cochée : mêmes droits que le responsable pointage (pointer les agents, traiter les demandes).",
   "One account is created per address. By default: read-only. Box ticked: same rights as the attendance manager (record attendance, handle requests).",
   "يُنشأ حساب لكل عنوان. افتراضيًا: اطلاع فقط. عند التحديد: نفس صلاحيات مسؤول التسجيل (تسجيل الحضور ومعالجة الطلبات)."
@@ -7923,6 +7983,11 @@
   "Un document du même type et de la même période qu'un document déjà classé (par exemple une 2e fiche de paie de mars) est signalé par un avertissement.",
   "A document of the same type and period as an already filed document (e.g. a second March payslip) is flagged with a warning.",
   "يُنبَّه بتحذير إلى مستند من النوع والفترة نفسيهما لمستند مصنّف بالفعل (مثل كشف راتب ثانٍ لشهر مارس)."
+ ],
+ [
+  "Un espace personnel Sijil Solo existe avec votre adresse e-mail. Vous pouvez en reprendre votre rotation et récupérer vos données. Rien n’est repris sans votre accord, et vos événements et congés personnels ne sont jamais visibles de l’entreprise.",
+  "A personal Sijil Solo space exists with your e-mail address. You can take over your rotation and retrieve your data. Nothing is taken without your consent, and your personal events and leave are never visible to the company.",
+  "توجد مساحة شخصية في Sijil Solo بعنوان بريدك الإلكتروني. يمكنك استرجاع مناوبتك وبياناتك. لا يُؤخذ شيء دون موافقتك، ولا تظهر أحداثك وإجازاتك الشخصية للمؤسسة أبدًا."
  ],
  [
   "Un lien « ↻ Actualiser » en bas de page relit les données du serveur ; dans Setup → Maintenance, « Actualiser les données » vide le cache du classeur.",
@@ -8185,9 +8250,19 @@
   "عرض سجل الإصدارات كاملًا"
  ],
  [
+  "Vos données ont été téléchargées.",
+  "Your data has been downloaded.",
+  "تم تنزيل بياناتك."
+ ],
+ [
   "Votre commentaire, une question, un problème rencontré…",
   "Your comment, a question, a problem you ran into…",
   "تعليقك أو سؤالك أو مشكلة صادفتها…"
+ ],
+ [
+  "Votre compte Sijil Solo est supprimé.",
+  "Your Sijil Solo account is deleted.",
+  "تم حذف حسابك في Sijil Solo."
  ],
  [
   "Votre entreprise",
@@ -8223,6 +8298,11 @@
   "Votre rotation commence le",
   "Your rotation starts on",
   "تبدأ مناوبتك في"
+ ],
+ [
+  "Votre rotation est maintenant",
+  "Your rotation is now",
+  "مناوبتك الآن"
  ],
  [
   "Votre réponse :",
@@ -8363,6 +8443,11 @@
   "admin",
   "admin",
   "مسؤول"
+ ],
+ [
+  "adresse du compte solo",
+  "solo account address",
+  "عنوان حساب Solo"
  ],
  [
   "agent",

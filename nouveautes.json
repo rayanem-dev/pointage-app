@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.80.0",
+   "date": "2026-12-22",
+   "fr": [
+    "Une personne qui utilisait Sijil Solo et rejoint votre entreprise peut récupérer sa rotation en toute confidentialité."
+   ],
+   "en": [
+    "Someone who used Sijil Solo and joins your company can retrieve their rotation, in full confidentiality."
+   ],
+   "ar": [
+    "يمكن لمن كان يستعمل Sijil Solo وانضمّ إلى مؤسستكم استرجاع مناوبته بسرّية تامة."
+   ]
+  },
+  {
    "version": "3.79.0",
    "date": "2026-12-22",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "يمكن طي دليل «البدء» إلى شريط تقدّم، ويبقى متاحًا دائمًا في الإعدادات."
-   ]
-  },
-  {
-   "version": "3.73.0",
-   "date": "2026-12-12",
-   "fr": [
-    "Les liens reçus par e-mail ouvrent directement la bonne entreprise, à l'adresse sijil.jawladev.com."
-   ],
-   "en": [
-    "Links received by e-mail now open the right company directly, at sijil.jawladev.com."
-   ],
-   "ar": [
-    "الروابط المستلمة بالبريد تفتح الآن المؤسسة الصحيحة مباشرة على العنوان sijil.jawladev.com."
    ]
   }
  ]
