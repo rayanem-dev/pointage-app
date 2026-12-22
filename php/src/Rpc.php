@@ -29,6 +29,7 @@ final class Rpc {
             // Sijil Solo : où est enregistrée cette adresse ? (entreprise active, conflit, entreprises inactives, ou solo) ; limité par IP.
             'emailResoudre' => ['pub' => true, 'fn' => fn($u, $a) => EmailEspaces::appelPublic($a[0] ?? '')],
             'soloLien' => ['pub' => true, 'fn' => fn($u, $a) => SoloAcces::demander($a[0] ?? '')],
+            'soloDemo' => ['pub' => true, 'fn' => fn() => SoloAcces::demo()],
             'soloVerifier' => ['pub' => true, 'fn' => fn($u, $a) => SoloAcces::verifier($a[0] ?? '')],
             // ----- Sijil Solo : espace d'une personne seule (rôle « solo », session propre ; aucun appel d'entreprise ne lui est ouvert) -----
             'soloMoi' => ['roles' => ['solo'], 'solo' => true, 'fn' => fn($u) => SoloEspace::moi($u)],
@@ -283,7 +284,7 @@ final class Rpc {
             if (empty($h['pub'])) {
                 // Session solo (Sijil Solo) : n'ouvre QUE les appels marqués `solo`, jamais un appel d'entreprise, même sans contrôle de rôle.
                 $solo = SoloEspace::depuisJeton($token);
-                if ($solo !== null) { if (empty($h['solo'])) throw httpErr('Accès refusé', 'FORBIDDEN'); $user = $solo; }
+                if ($solo !== null) { if (empty($h['solo'])) throw httpErr('Accès refusé', 'FORBIDDEN'); if (!empty($solo['demo']) && !empty($h['write'])) throw httpErr('Désactivé dans la démonstration', 'DEMO'); $user = $solo; }
                 else $user = Auth::userFromToken($token);
             }
             if ($user && Demo::isDemo() && Demo::blocked($name)) throw httpErr('Désactivé dans la démonstration', 'DEMO');

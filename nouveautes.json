@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.81.0",
+   "date": "2026-12-22",
+   "fr": [
+    "Préparation de Sijil Solo : une démonstration en lecture seule de l'espace personnel est prête."
+   ],
+   "en": [
+    "Getting ready for Sijil Solo: a read-only demo of the personal space is ready."
+   ],
+   "ar": [
+    "تمهيد لـ Sijil Solo: نسخة تجريبية للقراءة فقط من المساحة الشخصية جاهزة."
+   ]
+  },
+  {
    "version": "3.80.0",
    "date": "2026-12-22",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "شاشة الدخول: رابط لطلب تجربة أو عرض توضيحي."
-   ]
-  },
-  {
-   "version": "3.74.0",
-   "date": "2026-12-12",
-   "fr": [
-    "La « Mise en route » peut se replier en une barre de progression ; elle reste toujours accessible dans Paramètres."
-   ],
-   "en": [
-    "The “Getting started” guide can be collapsed to a progress bar; it always stays available in Settings."
-   ],
-   "ar": [
-    "يمكن طي دليل «البدء» إلى شريط تقدّم، ويبقى متاحًا دائمًا في الإعدادات."
    ]
   }
  ]

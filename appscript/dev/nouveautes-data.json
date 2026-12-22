@@ -1,4 +1,15 @@
 {
+ "3.81.0": {
+  "fr": [
+   "Préparation de Sijil Solo : une démonstration en lecture seule de l'espace personnel est prête."
+  ],
+  "en": [
+   "Getting ready for Sijil Solo: a read-only demo of the personal space is ready."
+  ],
+  "ar": [
+   "تمهيد لـ Sijil Solo: نسخة تجريبية للقراءة فقط من المساحة الشخصية جاهزة."
+  ]
+ },
  "3.80.0": {
   "fr": [
    "Une personne qui utilisait Sijil Solo et rejoint votre entreprise peut récupérer sa rotation en toute confidentialité."

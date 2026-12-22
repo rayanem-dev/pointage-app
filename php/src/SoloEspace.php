@@ -11,6 +11,7 @@
  */
 final class SoloEspace {
     const SESSION_SECONDS = 2592000;   // 30 jours
+    const DEMO_EMAIL = 'demo@solo.sijil.invalid';   // compte fictif partagé, en lecture seule ; jamais compté, sauvegardé à part, supprimé ni converti
     const MAX_EVENEMENTS = 200; const MAX_CONGES = 100; const MAX_JOURS_CONGE = 120;
     private static bool $pret = false;
 
@@ -69,7 +70,7 @@ final class SoloEspace {
             $pdo->prepare("UPDATE `solos` SET etat = 'actif', rattache_a = NULL, transfere_le = NULL WHERE id = ?")->execute([$s['id']]); $s['etat'] = 'actif';
         }
         if (!$s) {
-            if ((int)$pdo->query('SELECT COUNT(*) FROM `solos`')->fetchColumn() >= (int)conf('solo_max', 5000)) throw httpErr("Sijil Solo est complet pour le moment : réessayez plus tard");
+            if ((int)$pdo->query('SELECT COUNT(*) FROM `solos` WHERE email <> "' . self::DEMO_EMAIL . '"')->fetchColumn() >= (int)conf('solo_max', 5000)) throw httpErr("Sijil Solo est complet pour le moment : réessayez plus tard");
             $id = bin2hex(random_bytes(8)); $now = self::maintenant();
             $pdo->prepare('INSERT INTO `solos` (id, email, nom, cree_le, derniere_connexion, verifie_le) VALUES (?,?,?,?,?,?)')->execute([$id, $email, '', $now, $now, $now]);
             $s = self::ligne($id);
@@ -78,11 +79,28 @@ final class SoloEspace {
         Cache::put(self::cleSession($token), 'SOLO|' . $s['id'], self::SESSION_SECONDS);
         return ['token' => $token, 'user' => self::utilisateur($s)];
     }
+    /** Démonstration : compte fictif partagé, en LECTURE SEULE (le répartiteur refuse tout appel d'écriture), données relatives à la date du jour, remises en place une fois par jour. */
+    public static function ouvrirDemo(): array {
+        self::schema(); $pdo = Store::pdo(); $auj = Dates::today();
+        $st = $pdo->prepare('SELECT * FROM `solos` WHERE email = ?'); $st->execute([self::DEMO_EMAIL]); $s = $st->fetch();
+        $nowT = self::maintenant();
+        if (!$s) { $id = bin2hex(random_bytes(8)); $pdo->prepare('INSERT INTO `solos` (id, email, nom, cree_le, derniere_connexion, verifie_le) VALUES (?,?,?,?,?,?)')->execute([$id, self::DEMO_EMAIL, 'Démo', $nowT, $nowT, $nowT]); $s = self::ligne($id); }
+        if (substr((string)$s['derniere_connexion'], 0, 10) !== $auj || $s['rotation'] === '') {   // remise en place du jeu d'essai (une fois par jour)
+            foreach (['solo_evenements', 'solo_conges'] as $t) $pdo->prepare('DELETE FROM `' . $t . '` WHERE solo_id = ?')->execute([$s['id']]);
+            $pdo->prepare('UPDATE `solos` SET nom = ?, rotation = ?, depuis = ?, statut = ?, langue = ?, etat = ?, derniere_connexion = ?, verifie_le = ? WHERE id = ?')->execute(['Démo', '14/14', Dates::addDays($auj, -5), 'T', 'fr', 'actif', $nowT, $nowT, $s['id']]);
+            $ev = $pdo->prepare('INSERT INTO `solo_evenements` (id, solo_id, jour, libelle, type, annuel) VALUES (?,?,?,?,?,?)');
+            foreach ([[3, 'Dîner de famille', 'autre', '0'], [9, 'Anniversaire de Sara', 'anniversaire', '1'], [20, 'Aïd', 'fete', '0']] as [$j, $l, $t, $a]) $ev->execute([bin2hex(random_bytes(8)), $s['id'], Dates::addDays($auj, $j), $l, $t, $a]);
+            $pdo->prepare('INSERT INTO `solo_conges` (id, solo_id, du, au, libelle) VALUES (?,?,?,?,?)')->execute([bin2hex(random_bytes(8)), $s['id'], Dates::addDays($auj, 12), Dates::addDays($auj, 16), 'Vacances']);
+            $s = self::ligne($s['id']);
+        }
+        $token = bin2hex(random_bytes(32)); Cache::put(self::cleSession($token), 'SOLO|' . $s['id'], 7200);
+        return ['token' => $token, 'user' => self::utilisateur($s)];
+    }
     public static function deconnecter($token): void { if ($token) Cache::remove(self::cleSession((string)$token)); }
 
     private static function ligne(string $id): ?array { $st = Store::pdo()->prepare('SELECT * FROM `solos` WHERE id = ?'); $st->execute([$id]); $r = $st->fetch(); return $r ?: null; }
     private static function utilisateur(array $s): array {
-        return ['id' => $s['id'], 'role' => 'solo', 'email' => $s['email'], 'nom' => $s['nom'], 'langue' => $s['langue'], 'rotation' => $s['rotation'], 'depuis' => $s['depuis'] ?? '', 'statut' => $s['statut'], 'configure' => $s['rotation'] !== '' && !empty($s['depuis'])];
+        return ['id' => $s['id'], 'role' => 'solo', 'email' => $s['email'], 'nom' => $s['nom'], 'langue' => $s['langue'], 'rotation' => $s['rotation'], 'depuis' => $s['depuis'] ?? '', 'statut' => $s['statut'], 'configure' => $s['rotation'] !== '' && !empty($s['depuis']), 'demo' => $s['email'] === self::DEMO_EMAIL];
     }
 
     // ----- profil et rotation -----
@@ -215,11 +233,11 @@ final class SoloEspace {
         $dormant = max(60, (int)conf('solo_dormant_jours', 365)); $delai = 30;
         $date = fn(int $t) => gmdate('Y-m-d H:i:s', $t);
         $supprimes = 0; $avertis = 0;
-        $st = $pdo->prepare('SELECT id FROM `solos` WHERE avert_le IS NOT NULL AND avert_le <= ? AND derniere_connexion <= avert_le LIMIT 500');
-        $st->execute([$date($now - $delai * 86400)]);
+        $st = $pdo->prepare('SELECT id FROM `solos` WHERE avert_le IS NOT NULL AND avert_le <= ? AND derniere_connexion <= avert_le AND email <> ? LIMIT 500');
+        $st->execute([$date($now - $delai * 86400), self::DEMO_EMAIL]);
         foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $id) { self::supprimerCompte((string)$id); $supprimes++; }
-        $st = $pdo->prepare('SELECT id, email FROM `solos` WHERE avert_le IS NULL AND derniere_connexion < ? ORDER BY derniere_connexion LIMIT 50');
-        $st->execute([$date($now - ($dormant - $delai) * 86400)]);
+        $st = $pdo->prepare('SELECT id, email FROM `solos` WHERE avert_le IS NULL AND derniere_connexion < ? AND email <> ? ORDER BY derniere_connexion LIMIT 50');
+        $st->execute([$date($now - ($dormant - $delai) * 86400), self::DEMO_EMAIL]);
         foreach ($st->fetchAll() as $s) {
             try {
                 $lien = rtrim(Mail::shell(), '/') . '/';
@@ -259,8 +277,8 @@ final class SoloEspace {
     /** Chiffres pour la console JawlaDev : jamais un compte ni une adresse. */
     public static function compteurs(): array {
         self::schema(); $pdo = Store::pdo();
-        return ['comptes' => (int)$pdo->query('SELECT COUNT(*) FROM `solos`')->fetchColumn(),
-            'actifs_30_jours' => (int)$pdo->query("SELECT COUNT(*) FROM `solos` WHERE derniere_connexion >= '" . gmdate('Y-m-d H:i:s', time() - 30 * 86400) . "'")->fetchColumn(),
+        return ['comptes' => (int)$pdo->query('SELECT COUNT(*) FROM `solos` WHERE email <> "' . self::DEMO_EMAIL . '"')->fetchColumn(),
+            'actifs_30_jours' => (int)$pdo->query("SELECT COUNT(*) FROM `solos` WHERE email <> '" . self::DEMO_EMAIL . "' AND derniere_connexion >= '" . gmdate('Y-m-d H:i:s', time() - 30 * 86400) . "'")->fetchColumn(),
             'plafond' => (int)conf('solo_max', 5000)];
     }
 }

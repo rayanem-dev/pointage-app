@@ -109,3 +109,8 @@ Nouvelles colonnes `contrat_debut` et `contrat_fin` dans la table `agents` (pré
 - Un compte rattaché se rouvre si l'adresse redevient libre (agent désactivé, entreprise supprimée) : historique intact.
 - **Piège corrigé** : un appel « write » est exécuté sous `Store::withLock` (transaction annulée si l'appel échoue), ce qui annulait aussi les compteurs d'essais et la consommation des jetons écrits dans `cache`. `soloLien`, `soloVerifier`, `soloTransfertDemander` et `soloTransfertAccepter` ne sont donc pas « write » (l'écriture finale du transfert prend le verrou elle-même).
 - Tests : `php tests/solo_transfert.php` (29), `solo_acces.php` (18). Parcours navigateur : conversion par l'éditeur → connexion du nouvel administrateur par son e-mail → carte → code → fichier téléchargé → rotation 28/28.
+
+## 3.81.0 — Sijil Solo, étape 7 (démonstration solo)
+- `?solo=demo` → `soloDemo` (public, 30 ouvertures par heure et par IP) : compte fictif partagé `demo@solo.sijil.invalid`, session de 2 h, **lecture seule** (`Rpc::call` refuse tout appel `write` d'une session solo `demo` : code `DEMO`), jeu d'essai (rotation 14/14 commencée 5 jours plus tôt, 3 événements, 1 congé) remis en place une fois par jour. Jamais comptée (plafond, chiffres de la console), jamais supprimée par la tâche des dormants, ni convertie, et son adresse ne reçoit aucun lien. Non proposée sur la page publique (décision du 22/12) : le lien est envoyé après inscription sur la vitrine, comme la démo d'entreprise.
+- La pastille « Installer » évite aussi `.demobar`.
+- Test : `php tests/solo_demo.php` (19 vérifications).

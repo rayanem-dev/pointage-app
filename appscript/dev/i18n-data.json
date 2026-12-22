@@ -2765,6 +2765,11 @@
   "إنشاء شركة التجربة"
  ],
  [
+  "Créer mon espace gratuit",
+  "Create my free space",
+  "أنشئ مساحتي المجانية"
+ ],
+ [
   "Cumul",
   "Cumulative",
   "المجموع التراكمي"
@@ -8623,6 +8628,11 @@
   "documents non inclus (taille limite)",
   "documents not included (size limit)",
   "وثائق غير مضمّنة (حد الحجم)"
+ ],
+ [
+  "données fictives, lecture seule",
+  "fictitious data, read-only",
+  "بيانات وهمية، للقراءة فقط"
  ],
  [
   "données fictives, remises à zéro chaque nuit",

@@ -36,7 +36,7 @@ $pied = is_file(__DIR__ . '/pied.js') ? '<script>' . str_replace('</script', '<\
 $installer = '<script src="boutoninstaller.js"></script><script>' . <<<'JS'
 (function () {
   function l() { var v = document.documentElement.lang; try { v = localStorage.getItem('pt-lang') || v; } catch (e) { /* ignore */ } return /^(ar|en)/.test(v || '') ? v.slice(0, 2) : 'fr'; }
-  BoutonInstaller.monter({ nom: 'Sijil', icone: 'icon-192.png', langue: l(), serviceWorker: 'sw.js', evite: ['header.top', '.bdp-prefs'] });
+  BoutonInstaller.monter({ nom: 'Sijil', icone: 'icon-192.png', langue: l(), serviceWorker: 'sw.js', evite: ['header.top', '.bdp-prefs', '.demobar'] });
   try { new MutationObserver(function () { BoutonInstaller.maj({ langue: l() }); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch (e) { /* ignore */ }
 })();
 JS

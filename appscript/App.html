@@ -250,7 +250,7 @@ function soloConfirmation(info) {
   if (!t || !info.solo) return null;
   try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* ignore */ }
   var zone = h('p', { class: 'msg' }, tr('Vérification du lien…'));
-  call('soloVerifier', t).then(function (r) { S.token = r.token; try { sessionStorage.setItem('tk', r.token); sessionStorage.setItem('solo', '1'); } catch (e) { /* ignore */ } S.path = null; boot(); })
+  (t === 'demo' ? call('soloDemo') : call('soloVerifier', t)).then(function (r) { S.token = r.token; try { sessionStorage.setItem('tk', r.token); sessionStorage.setItem('solo', '1'); } catch (e) { /* ignore */ } S.path = null; boot(); })
     .catch(function (e) { zone.className = 'msg err'; zone.textContent = e.message; });
   return zone;
 }
@@ -569,7 +569,9 @@ function renderSolo(root) {
     h('nav', null, SOLO_NAV.map(function (l) { return h('a', { href: l[0], 'data-path': l[0].slice(1), class: l[0] === '#' + path ? 'on' : '', onclick: navClick(l[0].slice(1)) }, l[1]); })),
     h('span', { class: 'who' }, S.user.nom || S.user.email, h('button', { class: 'link', onclick: logoutNow }, 'Déconnexion')));
   var main = h('main', null, SOLO_ROUTES[path]());
-  root.replaceChildren(bar, main, h('footer', { class: 'muted', style: 'text-align:center;padding:14px;font-size:.8rem' }, 'Sijil Solo · ' + tr('gratuit et personnel')));
+  var demoBar = S.user.demo ? h('div', { class: 'demobar' }, h('span', null, h('b', null, tr('Démonstration')), ' · ', tr('données fictives, lecture seule')),
+    h('button', { type: 'button', class: 'primary', onclick: function () { try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ } logoutNow(); } }, tr('Créer mon espace gratuit'))) : null;
+  root.replaceChildren.apply(root, [demoBar, bar, main, h('footer', { class: 'muted', style: 'text-align:center;padding:14px;font-size:.8rem' }, 'Sijil Solo · ' + tr('gratuit et personnel'))].filter(Boolean));
   navHeight(); window.scrollTo(0, 0);
 }
 function render() {

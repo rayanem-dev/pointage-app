@@ -55,7 +55,7 @@ final class SoloTransfert {
         Tenants::requireOwner($u); $o = is_array($o) ? $o : [];
         if (!SoloAcces::actif()) throw httpErr("Sijil Solo n'est pas ouvert");
         $email = mb_strtolower(trim((string)($o['email'] ?? '')));
-        if (!Format::validEmail($email)) throw httpErr('Adresse e-mail invalide');
+        if (!Format::validEmail($email) || $email === SoloEspace::DEMO_EMAIL) throw httpErr('Adresse e-mail invalide');
         SoloEspace::schema(); $st = Store::pdo()->prepare("SELECT * FROM `solos` WHERE email = ? AND etat = 'actif'"); $st->execute([$email]); $s = $st->fetch();
         if (!$s) throw httpErr('Aucun compte Sijil Solo actif pour cette adresse');
         if (EmailEspaces::calculer($email)['etat'] !== 'solo') throw httpErr('Cette adresse est déjà enregistrée dans une entreprise');

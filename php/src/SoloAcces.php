@@ -14,6 +14,7 @@ final class SoloAcces {
         if (!self::actif()) throw httpErr("Sijil Solo n'est pas encore ouvert");
         $email = mb_strtolower(trim((string)$email));
         if (!Format::validEmail($email) || mb_strlen($email) > 120) throw httpErr('Adresse e-mail invalide');
+        if ($email === SoloEspace::DEMO_EMAIL) throw httpErr('Adresse e-mail invalide');
         $ip = md5((string)($_SERVER['REMOTE_ADDR'] ?? 'local'));
         if (!Format::allow('SL_IP_' . $ip, 10, 3600) || !Format::allow('SL_ALL', 200, 3600)) throw httpErr('Trop de demandes en ce moment, réessayez plus tard');
         if (!Format::allow('SL_' . hash('sha256', $email), 3, 3600)) throw httpErr('Trop de demandes pour cette adresse, réessayez dans une heure');
@@ -41,5 +42,11 @@ final class SoloAcces {
         if (!is_array($j) || empty($j['e'])) throw httpErr('Lien invalide ou expiré', 'LIEN');
         if (EmailEspaces::calculer($j['e'])['etat'] !== 'solo') throw httpErr('Cette adresse est maintenant enregistrée dans une entreprise : connectez-vous chez elle', 'LIEN');
         return ['email' => $j['e']] + SoloEspace::ouvrirSession($j['e']);
+    }
+    /** Démonstration Sijil Solo : lien `?solo=demo` (non affiché sur la page publique : il est envoyé après inscription sur la vitrine). Limité par adresse IP. */
+    public static function demo(): array {
+        if (!self::actif()) throw httpErr("Sijil Solo n'est pas encore ouvert");
+        if (!Format::allow('SLD_' . md5((string)($_SERVER['REMOTE_ADDR'] ?? 'local')), 30, 3600)) throw httpErr('Trop de demandes, réessayez plus tard');
+        return SoloEspace::ouvrirDemo();
     }
 }
