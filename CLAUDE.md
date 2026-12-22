@@ -42,6 +42,8 @@ Positionnement à reprendre partout : « Gestion du temps de travail qui prend e
 
 ## Démonstration (essai public) et parcours de test
 
+- **Parcours de vente unique (décision du propriétaire, 22/12/2026)** : plus aucune démo ni formulaire d'essai sur la page publique de Sijil. Un seul petit lien « Pas encore client ? Essayer gratuitement » mène à `https://jawladev.com/#sijil/essai` (le visiteur s'y enregistre, puis reçoit le lien de la démo). La démo elle-même (`?c=DEMO`, demo / demo) reste ouverte pour ce lien. Le kit commercial pointe vers `https://jawladev.com/#sijil`.
+
 - **Entreprise DEMO** (`appscript/Demo.gs`) : identifiant `demo`, mot de passe `demo` (comptes `demo-chef`, `demo-agent`, `demo-client`), données fictives relatives à la date du jour, remise à zéro chaque nuit par la tâche planifiée (`Auto.run` → `Demo.tick`). Créée / remise à zéro par l'éditeur : Clients → Démonstration. Protections : aucun e-mail réel (`Mail.send`), mot de passe, vidage et sauvegarde verrouillés (`Demo.blocked`), dépôts limités (`Demo.checkUpload`). Tout nouveau point d'entrée de fichier ou d'e-mail doit respecter ces règles. Lien d'essai : `https://rayanem-dev.github.io/pointage-app/?c=DEMO`.
 - **Parcours complet dans un navigateur** : `cd appscript && SIJIL_DEMO=1 node dev/e2e-demo.js /tmp/e2e` (entre avec demo / demo, teste tous les onglets des 4 profils, relève erreurs JavaScript et appels refusés). À rejouer après toute évolution de l'interface ; corriger les défauts trouvés.
 - **Captures de la démonstration** : `SIJIL_DEMO=1 SIJIL_DATE=… node -r ./dev/freeze-date.js dev/captures.js /tmp/cap` (écran d'essai, bandeau, aide), en plus des captures habituelles.

@@ -62,5 +62,5 @@ $theme = '<link rel="stylesheet" href="themedynamique.css"><script src="themedyn
 })();
 JS
  . '</script>';
-$html = str_replace('</body>', '' . $installer . $theme . '<script src="essai.js"></script><script src="invitation.js"></script><script src="basdepage.js"></script>' . $pied . '</body>', $html);
+$html = str_replace('</body>', '' . $installer . $theme . '<script src="lien-essai.js"></script><script src="invitation.js"></script><script src="basdepage.js"></script>' . $pied . '</body>', $html);
 echo $html;

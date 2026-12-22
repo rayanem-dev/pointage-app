@@ -2,6 +2,10 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.75.1 — 2026-12-22 — Essai gratuit : un seul parcours
+
+- Sous la connexion, le formulaire de demande d'essai est remplacé par un petit lien « Pas encore client ? Essayer gratuitement » : le visiteur s'enregistre sur la fiche de Sijil, puis reçoit le lien de la démonstration.
+
 ## 3.74.6 — 2026-12-22 — Pastille « Installer » mieux placée
 
 - La pastille « Installer » se place d'elle-même dans un coin libre, sans jamais recouvrir le menu ni les boutons de langue et de thème, en français comme en arabe.

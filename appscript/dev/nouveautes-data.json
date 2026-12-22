@@ -1,4 +1,15 @@
 {
+ "3.75.1": {
+  "fr": [
+   "Sous la connexion, un petit lien « Essayer gratuitement » remplace le formulaire de demande d'essai."
+  ],
+  "en": [
+   "Under the sign-in, a small “Try it for free” link replaces the trial request form."
+  ],
+  "ar": [
+   "تحت شاشة الدخول، رابط صغير «جرّبوه مجانًا» يحلّ محل نموذج طلب التجربة."
+  ]
+ },
  "3.75.0": {
   "fr": [
    "Préparation de Sijil Solo : l'adresse e-mail saisie à la connexion est reconnue pour vous orienter vers la bonne entreprise."

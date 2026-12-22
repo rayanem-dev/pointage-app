@@ -83,7 +83,7 @@ jobs:
           cp php/data/.htaccess out/app/data/.htaccess
           cp php/public/.htaccess php/public/_boot.php php/public/api.php php/public/jawla-admin.php php/public/app.html php/public/index.php out/public/
           # installation sur l'écran d'accueil (PWA) : manifeste, service worker, bande « Installer », icônes
-          cp php/public/manifest.json php/public/sw.js php/public/boutoninstaller.js php/public/themedynamique.js php/public/themedynamique.css php/public/essai.js php/public/invitation.js php/public/basdepage.js php/public/pied.js php/public/*.png out/public/
+          cp php/public/manifest.json php/public/sw.js php/public/boutoninstaller.js php/public/themedynamique.js php/public/themedynamique.css php/public/lien-essai.js php/public/invitation.js php/public/basdepage.js php/public/pied.js php/public/*.png out/public/
           # contrat avec la vitrine jawladev.com : version.json à la racine ; captures de l'aide et des e-mails servies par le site
           # themedynamique.json (interrupteur du thème saisonnier) n'est JAMAIS envoyé : le propriétaire le modifie sur le serveur
           cp version.json out/public/version.json

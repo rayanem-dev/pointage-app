@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.75.1",
+   "date": "2026-12-22",
+   "fr": [
+    "Sous la connexion, un petit lien « Essayer gratuitement » remplace le formulaire de demande d'essai."
+   ],
+   "en": [
+    "Under the sign-in, a small “Try it for free” link replaces the trial request form."
+   ],
+   "ar": [
+    "تحت شاشة الدخول، رابط صغير «جرّبوه مجانًا» يحلّ محل نموذج طلب التجربة."
+   ]
+  },
+  {
    "version": "3.75.0",
    "date": "2026-12-22",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "شهادة العمل: التواريخ معبّأة مسبقًا (التوظيف واليوم)."
-   ]
-  },
-  {
-   "version": "3.68.1",
-   "date": "2026-12-11",
-   "fr": [
-    "L'écran de connexion suit mieux le thème jour / nuit."
-   ],
-   "en": [
-    "The sign-in screen follows the day / night theme better."
-   ],
-   "ar": [
-    "شاشة الدخول تتبع وضع النهار / الليل بشكل أفضل."
    ]
   }
  ]
