@@ -8,7 +8,14 @@
  */
 final class SoloAcces {
     const TTL = 900;
-    public static function actif(): bool { return (bool)conf('solo_actif', false); }
+    private static ?bool $memo = null;
+    /** Ouvert si config.php dit `solo_actif => true`, OU si l'éditeur l'a ouvert dans sa console (Vitrine → Abonnés → Sijil Solo). Fermé par défaut. */
+    public static function actif(): bool {
+        if (conf('solo_actif', false)) return true;
+        if (self::$memo === null) { try { self::$memo = Store::withPrefixe('', fn() => Props::get('SOLO_ACTIF')) === '1'; } catch (Throwable $e) { return false; } }
+        return self::$memo;
+    }
+    public static function oublier(): void { self::$memo = null; }
     private static function cle(string $token): string { return 'SLT_' . hash('sha256', $token); }
     public static function demander($email): array {
         if (!self::actif()) throw httpErr("Sijil Solo n'est pas encore ouvert");
@@ -48,5 +55,39 @@ final class SoloAcces {
         if (!self::actif()) throw httpErr("Sijil Solo n'est pas encore ouvert");
         if (!Format::allow('SLD_' . md5((string)($_SERVER['REMOTE_ADDR'] ?? 'local')), 30, 3600)) throw httpErr('Trop de demandes, réessayez plus tard');
         return SoloEspace::ouvrirDemo();
+    }
+    // ----- ouverture par l'éditeur : contrôles préalables, interrupteur, chiffres -----
+    private static function etat(string $etat, string $id, string $texte): array { return ['id' => $id, 'etat' => $etat, 'texte' => $texte]; }
+    /** Ce qu'il faut avoir vérifié avant d'ouvrir : ko = bloquant, alerte = à surveiller, ok. */
+    public static function controles(): array {
+        $c = [];
+        $m = Mail::reglages(); $smtp = !empty($m['smtp']['host']);
+        $c[] = $smtp ? self::etat('ok', 'messagerie', 'Messagerie réglée (' . $m['smtp']['host'] . ') : les liens de confirmation et les codes pourront partir. Envoyez-vous un e-mail d\'essai (carte Messagerie) avant d\'ouvrir.')
+            : self::etat('ko', 'messagerie', 'Aucun serveur de messagerie réglé : sans lui, aucun lien de confirmation ne partirait (carte Messagerie ci-dessus).');
+        $u = Mail::shell(); $c[] = preg_match('#^https://sijil\.jawladev\.com/$#', $u) ? self::etat('ok', 'adresse', 'Adresse publique : ' . $u) : self::etat('alerte', 'adresse', 'Adresse publique (app_url) : ' . $u . ' — les liens envoyés devraient pointer vers https://sijil.jawladev.com/');
+        $cron = Store::withPrefixe('', fn() => Props::get('CRON_LAST')); $age = $cron === null ? null : time() - (int)$cron;
+        $c[] = $age !== null && $age < 36 * 3600 ? self::etat('ok', 'cron', 'Tâche planifiée active (dernier passage il y a ' . max(1, (int)round($age / 60)) . ' min) : comptes dormants et sauvegarde SOLO.')
+            : self::etat('alerte', 'cron', 'La tâche planifiée (cron.php) n\'a pas tourné depuis plus de 36 h : les comptes dormants ne seraient pas nettoyés et la sauvegarde SOLO dépendrait de la console JawlaDev.');
+        $d = rtrim((string)conf('data_dir', SIJIL_ROOT . '/data'), '/');
+        $c[] = is_dir($d) && is_writable($d) ? self::etat('ok', 'donnees', 'Dossier de données accessible en écriture.') : self::etat('ko', 'donnees', 'Dossier de données absent ou fermé en écriture : les sauvegardes échoueraient.');
+        $cle = strlen((string)conf('backup_key', '') ?: (string)getenv('SIJIL_BACKUP_KEY')) >= 32 || is_file($d . '/sauvegardes/.cle');
+        $c[] = $cle ? self::etat('ok', 'cle', 'Clé de chiffrement des sauvegardes en place.') : self::etat('alerte', 'cle', 'Aucune clé de chiffrement encore générée : elle le sera à la première sauvegarde (conservez-la : sans elle, une sauvegarde ne se relit pas).');
+        try { SoloEspace::schema(); $c[] = self::etat('ok', 'tables', 'Tables Sijil Solo prêtes.'); } catch (Throwable $e) { $c[] = self::etat('ko', 'tables', 'Création des tables impossible : ' . $e->getMessage()); }
+        return $c;
+    }
+    public static function reglage(array $u): array {
+        Tenants::requireOwner($u); $dedans = (bool)conf('solo_actif', false);
+        $r = ['ouvert' => self::actif(), 'par_config' => $dedans, 'controles' => self::controles(), 'demo' => rtrim(Mail::shell(), '/') . '/?solo=demo'];
+        if ($r['ouvert']) $r['chiffres'] = SoloEspace::compteurs();
+        return $r;
+    }
+    /** Ouvre ou ferme Sijil Solo. Fermer ne supprime rien : les sessions solo s'arrêtent, les comptes et leurs données restent. Ouvrir est refusé si un contrôle bloquant échoue. */
+    public static function definir(array $u, $ouvert): array {
+        Tenants::requireOwner($u); $ouvert = $ouvert === true || $ouvert === '1' || $ouvert === 1;
+        if (conf('solo_actif', false) && !$ouvert) throw httpErr("Sijil Solo est ouvert par config.php (solo_actif) : retirez ce réglage du serveur pour pouvoir le fermer ici");
+        if ($ouvert) { foreach (self::controles() as $c) if ($c['etat'] === 'ko') throw httpErr('Ouverture refusée : ' . $c['texte']); }
+        Store::withPrefixe('', fn() => $ouvert ? Props::set('SOLO_ACTIF', '1') : Props::delete('SOLO_ACTIF')); self::oublier();
+        try { Store::withPrefixe('', fn() => Props::set('SOLO_JOURNAL', substr(gmdate('Y-m-d H:i') . ' ' . ($ouvert ? 'ouvert' : 'fermé') . ' par ' . ($u['email'] ?? '') . "\n" . (string)Props::get('SOLO_JOURNAL'), 0, 2000))); } catch (Throwable $e) { /* journal facultatif */ }
+        return self::reglage($u);
     }
 }

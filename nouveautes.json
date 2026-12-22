@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.84.0",
+   "date": "2026-12-23",
+   "fr": [
+    "Préparation de Sijil Solo : son ouverture se pilote désormais avec des vérifications préalables."
+   ],
+   "en": [
+    "Getting ready for Sijil Solo: opening it is now guided by pre-checks."
+   ],
+   "ar": [
+    "تمهيد لـ Sijil Solo: أصبح فتحه يمرّ عبر فحوصات مسبقة."
+   ]
+  },
+  {
    "version": "3.83.0",
    "date": "2026-12-23",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "زينة موسمية هادئة ترافق المناسبات (إكليل أضواء، ثلج خفيف، هلال ونجوم، تهاني)."
-   ]
-  },
-  {
-   "version": "3.74.3",
-   "date": "2026-12-19",
-   "fr": [
-    "Le bandeau d'installation devient une discrète pastille « Installer » avec l'icône de Sijil."
-   ],
-   "en": [
-    "The install banner is now a discreet “Install” pill showing the Sijil icon."
-   ],
-   "ar": [
-    "أصبح شريط التثبيت زرًّا صغيرًا «تثبيت» يحمل أيقونة Sijil."
    ]
   }
  ]

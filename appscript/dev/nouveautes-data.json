@@ -1,4 +1,15 @@
 {
+ "3.84.0": {
+  "fr": [
+   "Préparation de Sijil Solo : son ouverture se pilote désormais avec des vérifications préalables."
+  ],
+  "en": [
+   "Getting ready for Sijil Solo: opening it is now guided by pre-checks."
+  ],
+  "ar": [
+   "تمهيد لـ Sijil Solo: أصبح فتحه يمرّ عبر فحوصات مسبقة."
+  ]
+ },
  "3.83.0": {
   "fr": [
    "Naïm, l'assistant automatique, répond à vos questions sur Sijil avec les textes de l'aide (bouton rond en bas à gauche)."

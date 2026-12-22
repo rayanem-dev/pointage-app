@@ -4200,6 +4200,21 @@
   "إغلاق"
  ],
  [
+  "Fermer Sijil Solo",
+  "Close Sijil Solo",
+  "إغلاق Sijil Solo"
+ ],
+ [
+  "Fermer Sijil Solo ? Les sessions solo s’arrêtent ; les comptes et leurs données restent.",
+  "Close Sijil Solo? Solo sessions stop; accounts and their data remain.",
+  "إغلاق Sijil Solo؟ تتوقف جلسات Solo وتبقى الحسابات وبياناتها."
+ ],
+ [
+  "Fermé",
+  "Closed",
+  "مغلق"
+ ],
+ [
   "Fiche",
   "Sheet",
   "الورقة"
@@ -5190,6 +5205,11 @@
   "الرابط"
  ],
  [
+  "Lien de la démonstration (à envoyer après inscription)",
+  "Demo link (to send after sign-up)",
+  "رابط النسخة التجريبية (يُرسل بعد التسجيل)"
+ ],
+ [
   "Lien de téléchargement",
   "Download link",
   "رابط التنزيل"
@@ -6055,9 +6075,24 @@
   "نعم"
  ],
  [
+  "Ouvert",
+  "Open",
+  "مفتوح"
+ ],
+ [
   "Ouvrir",
   "Open",
   "فتح"
+ ],
+ [
+  "Ouvrir Sijil Solo",
+  "Open Sijil Solo",
+  "فتح Sijil Solo"
+ ],
+ [
+  "Ouvrir Sijil Solo ? Toute personne dont l’adresse n’est dans aucune entreprise pourra créer un espace gratuit par lien envoyé par e-mail.",
+  "Open Sijil Solo? Anyone whose address is in no company will be able to create a free space through a link sent by e-mail.",
+  "فتح Sijil Solo؟ يمكن لكل من لا يوجد بريده في أي مؤسسة إنشاء مساحة مجانية عبر رابط يُرسل بالبريد."
  ],
  [
   "Ouvrir dans un onglet",
@@ -7415,6 +7450,11 @@
   "Sijil: اسم جديد وشعار جديد"
  ],
  [
+  "Sijil Solo (espace gratuit d’une personne seule)",
+  "Sijil Solo (free space for a single person)",
+  "Sijil Solo (مساحة مجانية لشخص منفرد)"
+ ],
+ [
   "Sijil Solo : récupérer mon espace personnel",
   "Sijil Solo: retrieve my personal space",
   "Sijil Solo: استرجاع مساحتي الشخصية"
@@ -8445,6 +8485,11 @@
   "رخصتها منتهية (للاطلاع فقط)"
  ],
  [
+  "actifs ces 30 jours",
+  "active in the last 30 days",
+  "نشطة خلال 30 يومًا"
+ ],
+ [
   "admin",
   "admin",
   "مسؤول"
@@ -8898,6 +8943,11 @@
   "ou choisir des fichiers",
   "or choose files",
   "أو اختر ملفات"
+ ],
+ [
+  "ouvert par config.php",
+  "opened by config.php",
+  "مفتوح عبر config.php"
  ],
  [
   "par ",

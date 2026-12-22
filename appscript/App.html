@@ -373,6 +373,27 @@ function SoloTransfertCard() {
   if (S.soloCarteVue !== S.user.id) call('soloTransfertEtat').then(function (r) { if (r && r.disponible) { box.hidden = false; etape1(); } else S.soloCarteVue = S.user.id; }).catch(function () { /* silencieux */ });
   return box;
 }
+// Éditeur : ouverture de Sijil Solo (espace gratuit d'une personne seule). Contrôles préalables, interrupteur, chiffres ; fermer ne supprime rien.
+function SoloReglageCard(onChange) {
+  var box = h('section', { class: 'card compact' }, h('h2', null, 'Sijil Solo (espace gratuit d’une personne seule)'), loading());
+  function dessiner(r) {
+    var m = msgBox(); var ico = { ok: '✓', alerte: '⚠', ko: '✗' }; var col = { ok: 'var(--pos,#2e9e4f)', alerte: '#b45309', ko: 'var(--neg,#c0392b)' };
+    var b = h('button', { type: 'button', class: r.ouvert ? 'danger' : 'primary' }, r.ouvert ? 'Fermer Sijil Solo' : 'Ouvrir Sijil Solo');
+    b.onclick = function () {
+      var txt = r.ouvert ? 'Fermer Sijil Solo ? Les sessions solo s’arrêtent ; les comptes et leurs données restent.' : 'Ouvrir Sijil Solo ? Toute personne dont l’adresse n’est dans aucune entreprise pourra créer un espace gratuit par lien envoyé par e-mail.';
+      if (!window.confirm(tr(txt))) return;
+      act(b, m, function () { return call('soloReglageSave', !r.ouvert); }).then(function (x) { if (x) { if (S.info) S.info.solo = x.ouvert; dessiner(x); if (onChange) onChange(x); } });
+    };
+    var kids = [h('h2', null, 'Sijil Solo (espace gratuit d’une personne seule)'),
+      h('p', null, h('b', { style: 'color:' + (r.ouvert ? col.ok : col.alerte) }, r.ouvert ? '● ' + tr('Ouvert') : '○ ' + tr('Fermé')), r.par_config ? h('small', { class: 'muted' }, ' · ' + tr('ouvert par config.php')) : null),
+      h('ul', { class: 'solo-liste' }, r.controles.map(function (c) { return h('li', null, h('b', { style: 'color:' + col[c.etat] }, ico[c.etat]), ' ' + c.texte); }))];
+    if (r.chiffres) kids.push(h('p', { class: 'muted' }, tr('Comptes') + ' : ' + r.chiffres.comptes + ' / ' + r.chiffres.plafond + ' · ' + tr('actifs ces 30 jours') + ' : ' + r.chiffres.actifs_30_jours));
+    kids.push(h('p', { class: 'muted' }, tr('Lien de la démonstration (à envoyer après inscription)') + ' : ', h('a', { href: r.demo, target: '_blank', rel: 'noopener' }, r.demo)), m, b);
+    box.replaceChildren.apply(box, kids);
+  }
+  call('soloReglage').then(dessiner).catch(function (e) { box.replaceChildren(h('h2', null, 'Sijil Solo (espace gratuit d’une personne seule)'), h('p', { class: 'msg err' }, e.message)); });
+  return box;
+}
 // Éditeur : un compte solo devient une entreprise payante (l'adresse du compte en est l'administrateur ; il récupère son historique par le transfert ci-dessus).
 function SoloConvertCard(onDone) {
   var m = msgBox(); var res = h('div'); var email = h('input', { type: 'email', required: true, placeholder: 'adresse du compte solo' }), code = h('input', { required: true, placeholder: 'ex. HORIZON', style: 'text-transform:uppercase;width:140px' }), nom = h('input', { required: true, placeholder: 'Société' });
@@ -2280,7 +2301,7 @@ function ClientsPage() {
         }).catch(function () {});
       }).catch(function (e) { cardSmtp.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
     }
-    wrap.replaceChildren(licencesCard(data), demoCard(), form, res, S.info && S.info.solo ? SoloConvertCard(function (node) { lastRes = node; load(); }) : null, h('section', { class: 'card' }, h('h2', null, 'Abonnés (' + data.clients.length + ')'),
+    wrap.replaceChildren(licencesCard(data), demoCard(), form, res, SoloReglageCard(function () { lastRes = null; load(); }), S.info && S.info.solo ? SoloConvertCard(function (node) { lastRes = node; load(); }) : null, h('section', { class: 'card' }, h('h2', null, 'Abonnés (' + data.clients.length + ')'),
       h('p', { class: 'muted' }, "Suspendre ou laisser expirer la licence bloque aussitôt la connexion et les sessions ouvertes de cet abonné, sans toucher aux autres. Le lien d'invitation fonctionne aussi en QR code."),
       h('div', { class: 'gridwrap' }, h('table', { class: 'table' }, h('thead', null, h('tr', null, ['Code', 'Société', 'Statut', 'Fin de licence', 'Vitrine', 'Adresse /exec dédiée (facultatif)', 'Actions'].map(function (t) { return h('th', null, t); }))), h('tbody', null, rows)))), cardContact, cardSmtp);
   }

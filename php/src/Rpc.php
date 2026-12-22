@@ -28,6 +28,8 @@ final class Rpc {
             }],
             // Sijil Solo : où est enregistrée cette adresse ? (entreprise active, conflit, entreprises inactives, ou solo) ; limité par IP.
             'emailResoudre' => ['pub' => true, 'fn' => fn($u, $a) => EmailEspaces::appelPublic($a[0] ?? '')],
+            'soloReglage' => ['roles' => ['admin'], 'fn' => fn($u) => SoloAcces::reglage($u)],
+            'soloReglageSave' => ['roles' => ['admin'], 'fn' => fn($u, $a) => SoloAcces::definir($u, $a[0] ?? false)],
             'soloLien' => ['pub' => true, 'fn' => fn($u, $a) => SoloAcces::demander($a[0] ?? '')],
             'soloDemo' => ['pub' => true, 'fn' => fn() => SoloAcces::demo()],
             'soloVerifier' => ['pub' => true, 'fn' => fn($u, $a) => SoloAcces::verifier($a[0] ?? '')],
