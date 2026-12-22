@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.78.0",
+   "date": "2026-12-22",
+   "fr": [
+    "Préparation de Sijil Solo : les écrans de l'espace personnel (calendrier, congés, événements) sont en place."
+   ],
+   "en": [
+    "Getting ready for Sijil Solo: the personal space screens (calendar, leave, events) are in place."
+   ],
+   "ar": [
+    "تمهيد لـ Sijil Solo: شاشات المساحة الشخصية (التقويم والإجازات والأحداث) جاهزة."
+   ]
+  },
+  {
    "version": "3.77.0",
    "date": "2026-12-22",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "انطلاقًا من الطلب، تُفتح الشهادة أو وثيقة العمل أو سند العطلة مملوءة مسبقًا بالتواريخ المعروفة."
-   ]
-  },
-  {
-   "version": "3.71.0",
-   "date": "2026-12-12",
-   "fr": [
-    "Le tableau de bord signale en rouge ce qui manque par rapport au contrat (personnel et matériel)."
-   ],
-   "en": [
-    "The dashboard flags in red what is missing compared with the contract (personnel and equipment)."
-   ],
-   "ar": [
-    "تُظهر لوحة القيادة باللون الأحمر ما ينقص مقارنة بالعقد (الأعوان والعتاد)."
    ]
   }
  ]

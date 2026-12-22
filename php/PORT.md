@@ -92,3 +92,7 @@ Nouvelles colonnes `contrat_debut` et `contrat_fin` dans la table `agents` (pré
 - L'adresse est revérifiée toutes les 24 h : si une entreprise l'a ajoutée, le compte passe `rattache` (rien n'est fusionné) et la session s'arrête. `solo_actif` retiré de `config.php` = toutes les sessions solo s'arrêtent.
 - `soloVerifier` ouvre maintenant la session : `{ email, token, user }`.
 - Test : `php tests/solo_espace.php` (43 vérifications, dont la matrice complète des appels dans les deux sens). Vide la base de test : rejouer `parity.sh` ensuite.
+
+## 3.78.0 — Sijil Solo, étape 4 (écrans)
+- `appscript/App.html` : `renderSolo` (en-tête `header.top` « Sijil Solo », 3 pages : calendrier du mois avec compteur, congés et événements, mon compte), `SoloRotationForm` (modèles 4/4, 14/14, 15/15, 28/28, 7/7 ; première connexion), et `soloConfirmation` : le lien `?solo=…` ouvre la session (`sessionStorage` : `tk` + `solo=1` ; `bootInfo2` appelle alors `soloMoi` au lieu de `me`). `Style.html` : classes `.solo-*`.
+- Toujours fermé par défaut (`solo_actif`). Pas de session mémorisée « resume » pour le solo : la session dure 30 jours côté serveur.

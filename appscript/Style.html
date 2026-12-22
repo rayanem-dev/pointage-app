@@ -220,4 +220,27 @@ select.langsel { width: auto; padding: 3px 6px; font-size: .8rem; }
 .fait b { font-size: 1.7rem; font-weight: 600; min-width: 2.2ch; line-height: 1; } .fait span { display: grid; font-size: .88rem; } .fait.f-alerte b { color: var(--neg); } .fait.f-ok b { color: var(--pos); } .fait.f-abs b { color: var(--c-ABS); }
 .tb-area { width: 100%; height: auto; display: block; } .tb-area text { font-size: 9.5px; fill: var(--muted); } .tb-area text.now { fill: var(--ink); font-weight: 700; }
 .tb-bar { height: 10px; border-radius: 5px; }
+
+/* Sijil Solo */
+.solo-hero { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; border-inline-start: 6px solid var(--c-T); }
+.solo-hero.is-R { border-inline-start-color: var(--c-R); }
+.solo-hero-n { font-size: 3.6rem; font-weight: 800; line-height: 1; min-width: 84px; text-align: center; color: var(--c-T); }
+.solo-hero.is-R .solo-hero-n { color: var(--c-R); }
+.solo-hero-t { font-size: 1.15rem; font-weight: 700; margin-bottom: 2px; }
+.solo-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.solo-nav button { min-width: 40px; font-size: 1.3rem; line-height: 1; }
+.solo-grille { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.solo-dow { text-align: center; font-size: .72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; padding: 2px 0; }
+.solo-jour { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 52px; padding: 4px 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: inherit; font: inherit; cursor: pointer; }
+.solo-jour b { font-size: .95rem; } .solo-jour small { font-size: .7rem; font-weight: 700; opacity: .85; }
+.solo-jour.st-T { background: var(--c-T_prevu); border-color: var(--c-T); } .solo-jour.st-R { background: var(--c-R_prevu); border-color: var(--c-R); }
+.solo-jour.conge { outline: 2px dashed var(--accent); outline-offset: -3px; }
+.solo-jour.auj { box-shadow: 0 0 0 2px var(--accent); }
+.solo-jour.ferie b { color: var(--c-ABS); }
+.solo-pts { position: absolute; top: 1px; inset-inline-end: 3px; font-size: .6rem; line-height: 1; color: var(--accent); }
+.solo-legende { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin: 10px 0 0; font-size: .82rem; }
+.solo-legende .lg { display: inline-block; min-width: 20px; text-align: center; border-radius: 4px; padding: 0 4px; color: #fff; font-weight: 700; }
+.solo-liste { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
+.solo-liste li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+@media (max-width: 480px) { .solo-jour { min-height: 46px; } .solo-hero-n { font-size: 2.8rem; min-width: 64px; } }
 </style>

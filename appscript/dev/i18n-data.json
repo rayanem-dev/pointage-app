@@ -1045,6 +1045,11 @@
   "تحديث البيانات والعون المُخمَّن"
  ],
  [
+  "Actuellement",
+  "Currently",
+  "حاليًا"
+ ],
+ [
   "Admin",
   "Admin",
   "مسؤول"
@@ -1088,6 +1093,11 @@
   "Adresse dédiée : https://script.google.com/macros/s/…/exec",
   "Dedicated address: https://script.google.com/macros/s/…/exec",
   "العنوان المخصّص: https://script.google.com/macros/s/…/exec"
+ ],
+ [
+  "Adresse e-mail",
+  "E-mail address",
+  "البريد الإلكتروني"
  ],
  [
   "Adresse e-mail 1",
@@ -1225,6 +1235,11 @@
   "إضافة"
  ],
  [
+  "Ajouter",
+  "Add",
+  "إضافة"
+ ],
+ [
   "Ajouter au dossier",
   "Add to the file",
   "إضافة إلى الملف"
@@ -1250,9 +1265,24 @@
   "تحليل المستندات"
  ],
  [
+  "Anniversaire",
+  "Birthday",
+  "عيد ميلاد"
+ ],
+ [
   "Anniversaire de la Révolution",
   "Revolution Day",
   "ذكرى اندلاع الثورة"
+ ],
+ [
+  "Anniversaire, Aïd…",
+  "Birthday, Eid…",
+  "عيد ميلاد، عيد…"
+ ],
+ [
+  "Anniversaires, fêtes, rendez-vous : le calendrier indique si vous serez au travail ou à la maison ce jour-là.",
+  "Birthdays, holidays, appointments: the calendar shows whether you will be at work or at home that day.",
+  "أعياد الميلاد والأعياد والمواعيد: يوضّح التقويم إن كنت في العمل أو في البيت ذلك اليوم."
  ],
  [
   "Annuler",
@@ -1515,6 +1545,11 @@
   "لا حساب لهذا العنوان: احفظ الصفحة أولًا (يُنشأ الحساب عند الحفظ)"
  ],
  [
+  "Aucun congé enregistré.",
+  "No leave recorded.",
+  "لا توجد إجازات مسجّلة."
+ ],
+ [
   "Aucun contrat : déposez le bordereau des prix dans la page Contrats.",
   "No contract: upload the price schedule on the Contracts page.",
   "لا يوجد عقد: ارفع جدول الأسعار في صفحة العقود."
@@ -1618,6 +1653,11 @@
   "Aucun texte lu dans le document (service de lecture occupé ou scan trop pâle) : cliquez sur « Relire », ou renseignez le type et l'agent.",
   "No text read from the document (reading service busy or scan too faint): click “Re-read”, or fill in the type and the employee.",
   "لم يُقرأ أي نص في الوثيقة (خدمة القراءة مشغولة أو المسح باهت): انقر «إعادة القراءة» أو حدّد النوع والعون."
+ ],
+ [
+  "Aucun événement enregistré.",
+  "No events recorded.",
+  "لا توجد أحداث مسجّلة."
  ],
  [
   "Aucun événement pour le moment.",
@@ -1798,6 +1838,11 @@
   "Base de l'attachement",
   "Basis of the statement",
   "أساس الكشف"
+ ],
+ [
+  "Bienvenue sur Sijil Solo",
+  "Welcome to Sijil Solo",
+  "مرحبًا بك في Sijil Solo"
  ],
  [
   "Bonjour ",
@@ -2038,6 +2083,11 @@
   "Chaque accès support est noté dans le journal des connexions.",
   "Every support access is recorded in the connections log.",
   "كل دخول دعم يُسجَّل في سجل الاتصالات."
+ ],
+ [
+  "Chaque année",
+  "Every year",
+  "كل سنة"
  ],
  [
   "Chaque jour à l’heure choisie, recopie le pointage de la veille pour chaque agent. Un jour déjà pointé n’est jamais remplacé : une correction à la main l’emporte.",
@@ -2415,9 +2465,19 @@
   "تأكيد كلمة المرور"
  ],
  [
+  "Congé",
+  "Leave",
+  "إجازة"
+ ],
+ [
   "Congé demandé",
   "Leave requested",
   "العطلة المطلوبة"
+ ],
+ [
+  "Congés et événements",
+  "Leave and events",
+  "الإجازات والأحداث"
  ],
  [
   "Connectez-vous à votre espace",
@@ -2968,6 +3028,11 @@
   "Depuis le (par défaut : date de recrutement)",
   "Since (default: hiring date)",
   "منذ (افتراضيًا: تاريخ التوظيف)"
+ ],
+ [
+  "Depuis le (premier jour de la période en cours)",
+  "Since (first day of the current period)",
+  "منذ (أول يوم من الفترة الحالية)"
  ],
  [
   "Depuis le début",
@@ -3605,6 +3670,11 @@
   "البريد الإلكتروني لمسؤول التسجيل (خانتان)"
  ],
  [
+  "Efface définitivement votre rotation, vos congés et vos événements. Tapez SUPPRIMER pour confirmer.",
+  "Permanently erases your rotation, leave and events. Type SUPPRIMER to confirm.",
+  "يمحو مناوبتك وإجازاتك وأحداثك نهائيًا. اكتب SUPPRIMER للتأكيد."
+ ],
+ [
   "Effacer",
   "Clear",
   "مسح"
@@ -3723,6 +3793,11 @@
   "En-tête du document : renseignez l’adresse et le n° d’employeur dans Setup → Prestataire.",
   "Document header: enter the address and employer no. in Setup → Provider.",
   "ترويسة المستند: أدخل العنوان ورقم المستخدِم في الإعداد ← المزوّد."
+ ],
+ [
+  "Encore",
+  "Still",
+  "بقي"
  ],
  [
   "Enregistre une copie de chaque fichier sous son nouveau nom (archive .zip)",
@@ -4280,6 +4355,11 @@
   "فيفري"
  ],
  [
+  "Fête",
+  "Holiday",
+  "عيد"
+ ],
+ [
   "Fête de l'indépendance",
   "Independence Day",
   "عيد الاستقلال"
@@ -4460,6 +4540,11 @@
   "أدخل رقم العقد."
  ],
  [
+  "Intitulé",
+  "Title",
+  "العنوان"
+ ],
+ [
   "Jamais connecté",
   "Never connected",
   "لم يتصل أبدًا"
@@ -4473,6 +4558,26 @@
   "Janvier",
   "January",
   "جانفي"
+ ],
+ [
+  "Je suis au travail",
+  "I am at work",
+  "أنا في العمل"
+ ],
+ [
+  "Je suis à la maison",
+  "I am at home",
+  "أنا في البيت"
+ ],
+ [
+  "Je suis à la maison (repos)",
+  "I am at home (rest)",
+  "أنا في البيت (راحة)"
+ ],
+ [
+  "Jour",
+  "Day",
+  "اليوم"
  ],
  [
   "Jour férié",
@@ -4505,9 +4610,19 @@
   "أيام الحضور"
  ],
  [
+  "Jours de repos",
+  "Rest days",
+  "أيام الراحة"
+ ],
+ [
   "Jours de repos (CR)",
   "Rest days (CR)",
   "أيام الراحة (CR)"
+ ],
+ [
+  "Jours de travail",
+  "Work days",
+  "أيام العمل"
  ],
  [
   "Jours du mois",
@@ -5120,6 +5235,11 @@
   "رخصتي"
  ],
  [
+  "Ma rotation",
+  "My rotation",
+  "مناوبتي"
+ ],
+ [
   "Madame",
   "Mrs",
   "السيدة"
@@ -5133,6 +5253,11 @@
   "Maintenance",
   "Maintenance",
   "الصيانة"
+ ],
+ [
+  "Maison",
+  "Home",
+  "البيت"
  ],
  [
   "Manquante",
@@ -5175,6 +5300,11 @@
   "المولد النبوي الشريف"
  ],
  [
+  "Mes congés",
+  "My leave",
+  "إجازاتي"
+ ],
+ [
   "Mes demandes",
   "My requests",
   "طلباتي"
@@ -5188,6 +5318,11 @@
   "Mes remarques (",
   "My remarks (",
   "ملاحظاتي ("
+ ],
+ [
+  "Mes événements",
+  "My events",
+  "أحداثي"
  ],
  [
   "Message",
@@ -5290,6 +5425,11 @@
   "وحدة الفوترة: رقم الفاتورة وتاريخها، وفاتورة PDF / Excel مولّدة من الكشف المعتمد (معطّلة: يتوقف «سجل» عند الكشف)"
  ],
  [
+  "Modèles de rotation",
+  "Rotation presets",
+  "نماذج المناوبة"
+ ],
+ [
   "Moi-même",
   "Myself",
   "أنا بنفسي"
@@ -5338,6 +5478,16 @@
   "Mois suivant",
   "Next month",
   "الشهر التالي"
+ ],
+ [
+  "Mon calendrier",
+  "My calendar",
+  "تقويمي"
+ ],
+ [
+  "Mon compte",
+  "My account",
+  "حسابي"
  ],
  [
   "Mon contact (affiché à mes abonnés)",
@@ -6405,6 +6555,11 @@
   "كميات أُدخلت يدويًا"
  ],
  [
+  "Quelques informations suffisent pour afficher votre rotation, vos jours de repos et vos congés. Tout reste privé.",
+  "A few details are enough to show your rotation, rest days and leave. Everything stays private.",
+  "بضع معلومات تكفي لعرض مناوبتك وأيام راحتك وإجازاتك. كل شيء يبقى خاصًا."
+ ],
+ [
   "Qui a ajouté, consulté ou supprimé une pièce (les 300 derniers événements). Les consultations par l’agent lui-même ne sont pas inscrites.",
   "Who added, viewed or deleted a paper (last 300 events). The agent’s own views are not recorded.",
   "من أضاف وثيقة أو اطّلع عليها أو حذفها (آخر 300 حدث). لا تُسجَّل اطلاعات العون على ملفه."
@@ -7215,6 +7370,11 @@
   "Sijil: اسم جديد وشعار جديد"
  ],
  [
+  "Sijil Solo est gratuit et personnel : personne d’autre, pas même une entreprise, ne voit votre rotation, vos congés ni vos événements.",
+  "Sijil Solo is free and personal: nobody else, not even a company, can see your rotation, leave or events.",
+  "Sijil Solo مجاني وشخصي: لا يرى أحد غيرك، ولا حتى مؤسسة، مناوبتك أو إجازاتك أو أحداثك."
+ ],
+ [
   "Site : ",
   "Site: ",
   "الموقع: "
@@ -7358,6 +7518,11 @@
   "Supprimer l’abonné « ",
   "Delete the subscriber « ",
   "حذف المشترك « "
+ ],
+ [
+  "Supprimer mon compte",
+  "Delete my account",
+  "حذف حسابي"
  ],
  [
   "Supprimer « ",
@@ -7580,6 +7745,11 @@
   "أُرسل إلى الإدارة ("
  ],
  [
+  "Travail",
+  "Work",
+  "عمل"
+ ],
+ [
   "Trois langues et mode sombre",
   "Three languages and dark mode",
   "ثلاث لغات والوضع الداكن"
@@ -7703,6 +7873,11 @@
   "Télécharger la sauvegarde complète",
   "Download the full backup",
   "تنزيل النسخة الاحتياطية الكاملة"
+ ],
+ [
+  "Télécharger mes données",
+  "Download my data",
+  "تنزيل بياناتي"
  ],
  [
   "Téléphone",
@@ -8030,6 +8205,11 @@
   "تنتهي رخصتك بعد"
  ],
  [
+  "Votre prénom (facultatif)",
+  "Your first name (optional)",
+  "اسمك الأول (اختياري)"
+ ],
+ [
   "Votre remarque (visible par le prestataire)",
   "Your remark (visible to the provider)",
   "ملاحظتك (يراها المؤدّي)"
@@ -8038,6 +8218,11 @@
   "Votre remarque sur ce pointage (visible par votre responsable d’équipe)",
   "Your remark on this record (visible to your team manager)",
   "ملاحظتك على هذا التسجيل (يراها مسؤول فريقك)"
+ ],
+ [
+  "Votre rotation commence le",
+  "Your rotation starts on",
+  "تبدأ مناوبتك في"
  ],
  [
   "Votre réponse :",
@@ -8220,6 +8405,16 @@
   "تلقائية كل ليلة"
  ],
  [
+  "avant mon départ",
+  "before I leave",
+  "قبل مغادرتي"
+ ],
+ [
+  "avant mon retour à la maison",
+  "before I come home",
+  "قبل عودتي إلى البيت"
+ ],
+ [
   "bloquée depuis",
   "blocked for",
   "محجوبة منذ"
@@ -8228,6 +8423,11 @@
   "brouillon, indicatif",
   "draft, indicative",
   "مسودة، إرشادي"
+ ],
+ [
+  "chaque année",
+  "every year",
+  "كل سنة"
  ],
  [
   "chef",
@@ -8445,6 +8645,11 @@
   "نهاية الرخصة"
  ],
  [
+  "gratuit et personnel",
+  "free and personal",
+  "مجاني وشخصي"
+ ],
+ [
   "généré automatiquement si vide",
   "generated automatically if empty",
   "يُنشأ تلقائيًا إن كان فارغًا"
@@ -8473,6 +8678,21 @@
   "j",
   "d",
   "ي"
+ ],
+ [
+  "je serai au travail",
+  "I will be at work",
+  "سأكون في العمل"
+ ],
+ [
+  "je serai en congé",
+  "I will be on leave",
+  "سأكون في إجازة"
+ ],
+ [
+  "je serai à la maison",
+  "I will be at home",
+  "سأكون في البيت"
  ],
  [
   "jour",
@@ -8693,6 +8913,11 @@
   "site",
   "site",
   "الموقع"
+ ],
+ [
+  "sur",
+  "of",
+  "من"
  ],
  [
   "tables",
@@ -9098,6 +9323,11 @@
   "✓ Dossier complet",
   "✓ File complete",
   "✓ الملف مكتمل"
+ ],
+ [
+  "✓ Enregistré",
+  "✓ Saved",
+  "✓ تم الحفظ"
  ],
  [
   "✓ Envoyé à la vérification",

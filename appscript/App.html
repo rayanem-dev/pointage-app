@@ -71,7 +71,7 @@ function logoutNow() {
   var rm = ''; try { rm = localStorage.getItem('pt-rm') || ''; localStorage.removeItem('pt-rm'); } catch (e) { /* ignore */ }
   Promise.all([call('logout').catch(function () {}), rm ? call('forget', rm).catch(function () {}) : null]).then(sessionEnd);
 }
-function sessionEnd() { S.token = null; S.user = null; S.path = null; S.owner = false; setBack(null); try { sessionStorage.removeItem('tk'); sessionStorage.removeItem('cl'); } catch (e) { /* ignore */ } boot(); } // boot relit l'état (annuaire, code entreprise)
+function sessionEnd() { S.token = null; S.user = null; S.path = null; S.owner = false; setBack(null); try { sessionStorage.removeItem('tk'); sessionStorage.removeItem('cl'); sessionStorage.removeItem('solo'); } catch (e) { /* ignore */ } boot(); } // boot relit l'état (annuaire, code entreprise)
 // Seuls les PDF et images courantes gardent leur type : tout autre fichier (HTML, SVG…) est traité comme un simple téléchargement, jamais exécuté.
 function safeMime(r) { var m = String((r && r.mime) || '').toLowerCase(); return /^(application\/pdf|image\/(png|jpeg|gif|webp|bmp))$/.test(m) ? m : 'application/octet-stream'; }
 function saveFile(r) {
@@ -244,13 +244,13 @@ function resoudreEmail(email, code, titre, trouve, zone, info) {
   }
   email.addEventListener('change', verifier); email.addEventListener('blur', verifier);
 }
-// Lien de confirmation reçu par e-mail (?solo=…) : l'adresse est confirmée une seule fois ; l'espace Sijil Solo lui-même arrive à l'étape suivante.
+// Lien de confirmation reçu par e-mail (?solo=…) : l'adresse est confirmée une seule fois, puis l'espace Sijil Solo s'ouvre.
 function soloConfirmation(info) {
   var t = ''; try { t = new URLSearchParams(location.search).get('solo') || ''; } catch (e) { t = ''; }
   if (!t || !info.solo) return null;
   try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* ignore */ }
   var zone = h('p', { class: 'msg' }, tr('Vérification du lien…'));
-  call('soloVerifier', t).then(function (r) { zone.className = 'msg ok'; zone.textContent = '✓ ' + tr('Adresse confirmée') + ' : ' + r.email; })
+  call('soloVerifier', t).then(function (r) { S.token = r.token; try { sessionStorage.setItem('tk', r.token); sessionStorage.setItem('solo', '1'); } catch (e) { /* ignore */ } S.path = null; boot(); })
     .catch(function (e) { zone.className = 'msg err'; zone.textContent = e.message; });
   return zone;
 }
@@ -420,9 +420,124 @@ function copyrightNodes(texte) {
   if (i < 0) return [texte];
   return [texte.slice(0, i), h('a', { href: MARQUE_URL, target: '_blank', rel: 'noopener', title: 'Portfolio JawlaDev' }, MARQUE), texte.slice(i + MARQUE.length)];
 }
+// ---------- Sijil Solo : espace d'une personne seule (rotation, congés, événements ; aucune équipe, aucun pointage signé) ----------
+var SOLO_PRESETS = ['4/4', '14/14', '15/15', '28/28', '7/7'];
+function soloLangTag() { return (LANG === 'ar' ? 'ar-u-nu-latn' : LANG === 'en' ? 'en' : 'fr'); }
+function soloJoursSemaine() { var out = []; for (var i = 0; i < 7; i++) out.push(new Date(Date.UTC(2024, 0, 1 + i)).toLocaleDateString(soloLangTag(), { weekday: 'short', timeZone: 'UTC' })); return out; } // lundi en premier
+function soloMois(k) { return new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, 1)).toLocaleDateString(soloLangTag(), { month: 'long', year: 'numeric', timeZone: 'UTC' }); }
+function soloAujourdhui() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function soloPresence(p) { return p === 'travail' ? tr('je serai au travail') : p === 'maison' ? tr('je serai à la maison') : p === 'conge' ? tr('je serai en congé') : ''; }
+function soloRafraichir(u) { S.user = Object.assign({}, S.user, u); render(); }
+
+// Réglage de la rotation (première fois, ou depuis « Mon compte »)
+function SoloRotationForm(u, onDone) {
+  var box = msgBox(); var rot = (u.rotation || '4/4').split('/');
+  var jt = h('input', { type: 'number', min: 1, max: 120, value: rot[0] || 4, required: true }); var jr = h('input', { type: 'number', min: 1, max: 120, value: rot[1] || 4, required: true });
+  var st = h('select', null, h('option', { value: 'T' }, tr('Je suis au travail')), h('option', { value: 'R' }, tr('Je suis à la maison (repos)'))); st.value = u.statut || 'T';
+  var depuis = h('input', { type: 'date', value: u.depuis || soloAujourdhui(), required: true });
+  var nom = h('input', { value: u.nom || '', maxlength: 80, autocomplete: 'given-name' });
+  var presets = h('div', { class: 'sendbar', role: 'group', 'aria-label': tr('Modèles de rotation') }, SOLO_PRESETS.map(function (p) { return h('button', { type: 'button', onclick: function () { var x = p.split('/'); jt.value = x[0]; jr.value = x[1]; } }, p.replace('/', ' / ')); }));
+  var btn = h('button', { class: 'primary' }, u.configure ? 'Enregistrer' : 'Commencer');
+  return h('form', { class: 'card', onsubmit: function (ev) {
+    ev.preventDefault();
+    act(btn, box, function () { return call('soloRotationSave', { rotation: jt.value + '/' + jr.value, statut: st.value, depuis: depuis.value, nom: nom.value, langue: LANG }); }).then(function (r) { if (r) { box.show('✓ Enregistré', true); if (onDone) onDone(r); } });
+  } }, h('h2', null, u.configure ? 'Ma rotation' : 'Bienvenue sur Sijil Solo'),
+    h('p', { class: 'muted' }, u.configure ? '' : 'Quelques informations suffisent pour afficher votre rotation, vos jours de repos et vos congés. Tout reste privé.'),
+    field('Votre prénom (facultatif)', nom), h('p', { class: 'muted', style: 'margin:6px 0 0' }, tr('Ma rotation')), presets,
+    h('div', { class: 'row' }, field('Jours de travail', jt), field('Jours de repos', jr)),
+    h('div', { class: 'row' }, field('Actuellement', st), field('Depuis le (premier jour de la période en cours)', depuis)), box, btn);
+}
+
+// Page principale : compteur + calendrier du mois
+function SoloCalendrierPage() {
+  var u = S.user; var wrap = h('div', { style: 'display:grid;gap:16px' });
+  if (!u.configure) { wrap.appendChild(SoloRotationForm(u, function (r) { soloRafraichir(r); })); return wrap; }
+  var mois = S.soloMois || soloAujourdhui().slice(0, 7); var zone = h('div', { style: 'display:grid;gap:16px' }, loading());
+  function aller(n) { var d = new Date(Date.UTC(+mois.slice(0, 4), +mois.slice(5, 7) - 1 + n, 1)); S.soloMois = d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2); render(); }
+  call('soloCalendrier', mois).then(function (d) {
+    var c = d.compteur, nodes = [];
+    if (c && !c.avant) {
+      var travail = c.statut === 'T';
+      nodes.push(h('section', { class: 'card solo-hero ' + (travail ? 'is-T' : 'is-R') },
+        h('div', { class: 'solo-hero-n', 'aria-hidden': 'true' }, String(c.restants)),
+        h('div', null, h('div', { class: 'solo-hero-t' }, travail ? tr('Je suis au travail') : tr('Je suis à la maison')),
+          h('div', null, tr('Encore') + ' ' + plural(c.restants, 'jour') + ' ' + tr(travail ? 'avant mon retour à la maison' : 'avant mon départ') + ' — ' + frDate(c.prochain.date)),
+          h('small', { class: 'muted' }, tr('Jour') + ' ' + c.jour + ' ' + tr('sur') + ' ' + c.total + ' · ' + tr('Rotation') + ' ' + d.rotation.replace('/', ' / ')))));
+    } else if (c && c.avant) nodes.push(h('section', { class: 'card' }, h('p', null, tr('Votre rotation commence le') + ' ' + frDate(c.debut) + '.')));
+    var sem = soloJoursSemaine(); var premier = new Date(Date.UTC(+mois.slice(0, 4), +mois.slice(5, 7) - 1, 1)).getUTCDay(); var decal = (premier + 6) % 7; var cells = [];
+    sem.forEach(function (n) { cells.push(h('div', { class: 'solo-dow' }, n)); });
+    for (var i = 0; i < decal; i++) cells.push(h('div', { class: 'solo-vide' }));
+    var auj = soloAujourdhui();
+    d.jours.forEach(function (j) {
+      var cls = 'solo-jour' + (j.statut ? ' st-' + j.statut : '') + (j.conge ? ' conge' : '') + (j.date === auj ? ' auj' : '') + (j.ferie.length ? ' ferie' : '');
+      var tip = [j.ferie.join(', '), j.conge ? tr('Congé') : ''].concat(j.evenements.map(function (e) { return e.libelle + ' — ' + soloPresence(e.presence); })).filter(Boolean).join('\n');
+      var cell = h('button', { type: 'button', class: cls, title: tip, onclick: function () { S.soloJour = j.date; S.path = '/agenda'; render(); } },
+        h('b', null, String(+j.date.slice(8))), j.statut ? h('small', null, j.conge ? '✈' : j.statut) : null,
+        j.ferie.length || j.evenements.length ? h('span', { class: 'solo-pts', 'aria-hidden': 'true' }, (j.ferie.length ? '★' : '') + (j.evenements.length ? '●' : '')) : null);
+      cells.push(cell);
+    });
+    nodes.push(h('section', { class: 'card' },
+      h('div', { class: 'solo-nav' }, h('button', { type: 'button', 'aria-label': tr('Mois précédent'), onclick: function () { aller(-1); } }, LANG === 'ar' ? '›' : '‹'), h('h2', { style: 'margin:0;text-transform:capitalize' }, soloMois(mois)), h('button', { type: 'button', 'aria-label': tr('Mois suivant'), onclick: function () { aller(1); } }, LANG === 'ar' ? '‹' : '›')),
+      h('div', { class: 'solo-grille' }, cells),
+      h('p', { class: 'solo-legende muted' }, h('span', { class: 'lg st-T' }, 'T'), ' ', tr('Travail'), ' · ', h('span', { class: 'lg st-R' }, 'R'), ' ', tr('Maison'), ' · ✈ ', tr('Congé'), ' · ★ ', tr('Jour férié'), ' · ● ', tr('Événement'))));
+    var evs = []; d.jours.forEach(function (j) { j.evenements.forEach(function (e) { evs.push(h('li', null, h('b', null, frDate(j.date)), ' — ', e.libelle, ' ', h('small', { class: 'muted' }, '(' + soloPresence(e.presence) + ')'))); }); j.ferie.forEach(function (f) { evs.push(h('li', null, h('b', null, frDate(j.date)), ' — ★ ', f)); }); });
+    if (evs.length) nodes.push(h('section', { class: 'card' }, h('h3', null, 'Ce mois-ci'), h('ul', { class: 'solo-liste' }, evs)));
+    zone.replaceChildren.apply(zone, nodes);
+  }).catch(function (e) { zone.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
+  wrap.appendChild(zone); return wrap;
+}
+
+// Congés et événements personnels
+function SoloAgendaPage() {
+  var wrap = h('div', { style: 'display:grid;gap:16px' }, loading());
+  function charger() {
+    call('soloAgenda').then(function (a) {
+      var boxC = msgBox(), boxE = msgBox();
+      var cDu = h('input', { type: 'date', required: true }), cAu = h('input', { type: 'date', required: true }), cLib = h('input', { maxlength: 80, placeholder: tr('Congé') });
+      var bC = h('button', { class: 'primary' }, 'Ajouter');
+      var fC = h('form', { class: 'row', onsubmit: function (ev) { ev.preventDefault(); act(bC, boxC, function () { return call('soloCongeSave', { du: cDu.value, au: cAu.value, libelle: cLib.value }); }).then(function (r) { if (r) charger(); }); } }, field('Du', cDu), field('Au', cAu), field('Intitulé', cLib, 'grow2'), bC);
+      var eJ = h('input', { type: 'date', required: true, value: S.soloJour || soloAujourdhui() }); S.soloJour = null; var eLib = h('input', { maxlength: 80, required: true, placeholder: tr('Anniversaire, Aïd…') });
+      var eType = h('select', null, [['anniversaire', 'Anniversaire'], ['fete', 'Fête'], ['autre', 'Autre']].map(function (o) { return h('option', { value: o[0] }, tr(o[1])); })); var eAn = h('input', { type: 'checkbox' });
+      var bE = h('button', { class: 'primary' }, 'Ajouter');
+      var fE = h('form', { class: 'row', onsubmit: function (ev) { ev.preventDefault(); act(bE, boxE, function () { return call('soloEvenementSave', { jour: eJ.value, libelle: eLib.value, type: eType.value, annuel: eAn.checked ? '1' : '0' }); }).then(function (r) { if (r) charger(); }); } }, field('Date', eJ), field('Intitulé', eLib, 'grow2'), field('Type', eType), h('label', { class: 'inline' }, eAn, ' ' + tr('Chaque année')), bE);
+      function ligne(txt, delName, id) { var m = msgBox(); var b = h('button', { type: 'button', class: 'danger', title: tr('Supprimer') }, '✕'); b.onclick = function () { act(b, m, function () { return call(delName, id); }).then(function (r) { if (r) charger(); }); }; return h('li', null, txt, ' ', b, m); }
+      wrap.replaceChildren(
+        h('section', { class: 'card' }, h('h2', null, 'Mes congés'), fC, boxC, a.conges.length ? h('ul', { class: 'solo-liste' }, a.conges.map(function (c) { return ligne([h('b', null, frDate(c.du) + ' → ' + frDate(c.au)), c.libelle ? ' — ' + c.libelle : ''], 'soloCongeDelete', c.id); })) : h('p', { class: 'muted' }, 'Aucun congé enregistré.')),
+        h('section', { class: 'card' }, h('h2', null, 'Mes événements'), h('p', { class: 'muted' }, 'Anniversaires, fêtes, rendez-vous : le calendrier indique si vous serez au travail ou à la maison ce jour-là.'), fE, boxE,
+          a.evenements.length ? h('ul', { class: 'solo-liste' }, a.evenements.map(function (e) { return ligne([h('b', null, frDate(e.jour)), ' — ' + e.libelle, e.annuel === '1' ? ' (' + tr('chaque année') + ')' : ''], 'soloEvenementDelete', e.id); })) : h('p', { class: 'muted' }, 'Aucun événement enregistré.')));
+    }).catch(function (e) { wrap.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
+  }
+  charger(); return wrap;
+}
+
+// Mon compte : rotation, export, suppression
+function SoloComptePage() {
+  var u = S.user; var boxX = msgBox(), boxS = msgBox();
+  var bx = h('button', { type: 'button' }, 'Télécharger mes données');
+  bx.onclick = function () { act(bx, boxX, function () { return call('soloExport'); }).then(function (d) { if (!d) return; var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' })); a.download = 'sijil-solo.json'; document.body.appendChild(a); a.click(); a.remove(); }); };
+  var conf = h('input', { placeholder: 'SUPPRIMER', autocomplete: 'off' }); var bs = h('button', { type: 'button', class: 'danger' }, 'Supprimer mon compte');
+  bs.onclick = function () { act(bs, boxS, function () { return call('soloSupprimer', conf.value); }).then(function (r) { if (r) sessionEnd(); }); };
+  return h('div', { style: 'display:grid;gap:16px' }, SoloRotationForm(u, function (r) { soloRafraichir(r); }),
+    h('section', { class: 'card' }, h('h2', null, 'Mon compte'), h('p', null, tr('Adresse e-mail') + ' : ', h('b', null, u.email)),
+      h('p', { class: 'muted' }, 'Sijil Solo est gratuit et personnel : personne d’autre, pas même une entreprise, ne voit votre rotation, vos congés ni vos événements.'), bx, boxX),
+    h('section', { class: 'card' }, h('h2', null, 'Supprimer mon compte'), h('p', { class: 'muted' }, 'Efface définitivement votre rotation, vos congés et vos événements. Tapez SUPPRIMER pour confirmer.'), field('Confirmation', conf), boxS, bs));
+}
+var SOLO_NAV = [['#/', 'Mon calendrier'], ['#/agenda', 'Congés et événements'], ['#/compte', 'Mon compte']];
+var SOLO_ROUTES = { '/': SoloCalendrierPage, '/agenda': SoloAgendaPage, '/compte': SoloComptePage };
+function renderSolo(root) {
+  var path = S.path || (location.hash.replace(/^#/, '') || '/'); if (!SOLO_ROUTES[path]) path = '/'; S.path = path;
+  var bar = h('header', { class: 'top' },
+    h('span', { class: 'brandwrap' }, h('img', { src: LOGO, alt: '', width: 28, height: 28, class: 'logo' }), h('strong', { class: 'brand' }, 'Sijil Solo')),
+    h('nav', null, SOLO_NAV.map(function (l) { return h('a', { href: l[0], 'data-path': l[0].slice(1), class: l[0] === '#' + path ? 'on' : '', onclick: navClick(l[0].slice(1)) }, l[1]); })),
+    h('span', { class: 'who' }, S.user.nom || S.user.email, h('button', { class: 'link', onclick: logoutNow }, 'Déconnexion')));
+  var main = h('main', null, SOLO_ROUTES[path]());
+  root.replaceChildren(bar, main, h('footer', { class: 'muted', style: 'text-align:center;padding:14px;font-size:.8rem' }, 'Sijil Solo · ' + tr('gratuit et personnel')));
+  navHeight(); window.scrollTo(0, 0);
+}
 function render() {
   var root = $app();
   if (!S.user) { root.replaceChildren(S.charte ? h('div', { class: 'login', style: 'max-width:760px' }, CharteBlock(function () { S.charte = false; render(); })) : loginView()); return; }
+  if (S.user.role === 'solo') { renderSolo(root); return; }
   var role = S.user.role;
   // Compte de l'éditeur : son espace normal + onglets « Clients » et « Prospects ». Espace d'un client : l'application seule.
   var MOVED = { '/contrats': 'contrat', '/agents': 'agents', '/connexions': 'connexions' }; // pour qui a accès aux Paramètres : contrat, agents et connexions s'y trouvent
@@ -529,10 +644,12 @@ function bootInfo() {
 function bootInfo2() {
   // Informations de l'application et profil de l'utilisateur demandés en parallèle (deux appels au serveur en même temps au lieu de l'un après l'autre).
   var infoP = call('appInfo', S.code).catch(function () { return call('appInfo', ''); }).catch(function () { return {}; });
-  var meP = S.token ? call('me').catch(function () { return null; }) : Promise.resolve(null);
+  var solo = false; try { solo = sessionStorage.getItem('solo') === '1'; } catch (e) { solo = false; } // session Sijil Solo : son propre profil, jamais « me »
+  var meP = S.token ? (solo ? call('soloMoi').then(function (u) { return { user: u }; }) : call('me')).catch(function () { return null; }) : Promise.resolve(null);
   Promise.all([infoP, meP]).then(function (r) {
     S.info = r[0];
     var me = r[1];
+    if (me && me.user && me.user.role === 'solo') { S.user = me.user; S.espace = ''; S.canSetup = false; S.owner = false; S.params = {}; S.demo = null; S.licence = null; render(); return; }
     if (me) { S.user = me.user; S.espace = me.espace; S.canSetup = me.canSetup; S.owner = me.owner; S.params = me.params; S.rotations = me.rotations || ['28/28']; S.demo = me.demo || null; S.licence = me.licence || null; applyColors(); }
     render();
   });

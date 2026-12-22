@@ -1,4 +1,15 @@
 {
+ "3.78.0": {
+  "fr": [
+   "Préparation de Sijil Solo : les écrans de l'espace personnel (calendrier, congés, événements) sont en place."
+  ],
+  "en": [
+   "Getting ready for Sijil Solo: the personal space screens (calendar, leave, events) are in place."
+  ],
+  "ar": [
+   "تمهيد لـ Sijil Solo: شاشات المساحة الشخصية (التقويم والإجازات والأحداث) جاهزة."
+  ]
+ },
  "3.77.0": {
   "fr": [
    "Préparation de Sijil Solo : un espace personnel séparé des entreprises (rotation, congés, événements) se met en place."
