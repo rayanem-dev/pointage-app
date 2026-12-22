@@ -1,4 +1,15 @@
 {
+ "3.75.0": {
+  "fr": [
+   "Préparation de Sijil Solo : l'adresse e-mail saisie à la connexion est reconnue pour vous orienter vers la bonne entreprise."
+  ],
+  "en": [
+   "Getting ready for Sijil Solo: the e-mail address entered at sign-in is recognised to take you to the right company."
+  ],
+  "ar": [
+   "تمهيد لـ Sijil Solo: يتم التعرّف على البريد الإلكتروني المُدخَل عند الدخول لتوجيهك إلى المؤسسة الصحيحة."
+  ]
+ },
  "3.74.6": {
   "fr": [
    "La pastille « Installer » se place d'elle-même dans un coin libre, sans recouvrir le menu ni les boutons de langue et de thème."

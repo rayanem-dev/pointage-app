@@ -26,6 +26,8 @@ final class Rpc {
                 Tenants::use($a[0] ?? ''); $p = Params::get();
                 return $base + ['installed' => Setup::hasAdmin(), 'prestataire' => $p['prestataire_nom'], 'code' => Tenants::code()];
             }],
+            // Sijil Solo : où est enregistrée cette adresse ? (entreprise active, conflit, entreprises inactives, ou solo) ; limité par IP.
+            'emailResoudre' => ['pub' => true, 'fn' => fn($u, $a) => EmailEspaces::appelPublic($a[0] ?? '')],
             'entrepriseDetecter' => ['pub' => true, 'fn' => fn($u, $a) => Tenants::multi() ? Tenants::detecter($a[0] ?? '') : null],
             'charte' => ['pub' => true, 'fn' => function () { $c = $GLOBALS['SIJIL_GEN']['charte']; return ['editeur' => CFG()['EDITEUR'], 'copyright' => CFG()['COPYRIGHT'], 'maj' => $c['maj'], 'sections' => $c['sections']]; }],
             'changelog' => ['pub' => true, 'fn' => fn() => ['version' => CFG()['VERSION'], 'copyright' => CFG()['COPYRIGHT'], 'versions' => Changelog::view(false)]],
@@ -90,6 +92,7 @@ final class Rpc {
                 if ($u['role'] !== 'admin') $all = array_values(array_filter($all, fn($x) => Agents::suit($u, $x) && $x['role'] === 'agent' && $x['origine'] === ''));
                 return array_map([Agents::class, 'publicAgent'], Agents::alpha($all));
             }],
+            'emailControle' => ['roles' => ['admin'], 'fn' => fn($u, $a) => EmailEspaces::controle($a[0] ?? '', Store::prefix() === '' ? 'ADMIN' : Tenants::code())],
             'agentCreate' => ['roles' => $S, 'write' => true, 'fn' => fn($u, $a) => Agents::create($u, $a[0] ?? [])],
             'agentsUpdateMany' => ['roles' => $S, 'write' => true, 'fn' => fn($u, $a) => Agents::updateMany($u, $a[0] ?? [], $a[1] ?? [])],
             'agentDelete' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => Agents::supprimer($u, $a[0] ?? '', $a[1] ?? '')],

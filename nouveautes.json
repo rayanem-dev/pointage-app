@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.75.0",
+   "date": "2026-12-22",
+   "fr": [
+    "Préparation de Sijil Solo : l'adresse e-mail saisie à la connexion est reconnue pour vous orienter vers la bonne entreprise."
+   ],
+   "en": [
+    "Getting ready for Sijil Solo: the e-mail address entered at sign-in is recognised to take you to the right company."
+   ],
+   "ar": [
+    "تمهيد لـ Sijil Solo: يتم التعرّف على البريد الإلكتروني المُدخَل عند الدخول لتوجيهك إلى المؤسسة الصحيحة."
+   ]
+  },
+  {
    "version": "3.74.6",
    "date": "2026-12-22",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "شاشة الدخول تتبع وضع النهار / الليل بشكل أفضل."
-   ]
-  },
-  {
-   "version": "3.68.0",
-   "date": "2026-12-11",
-   "fr": [
-    "Vos données sont sauvegardées chaque nuit, de façon chiffrée, et leur restauration est mieux protégée."
-   ],
-   "en": [
-    "Your data is backed up every night, encrypted, and restoring it is better protected."
-   ],
-   "ar": [
-    "تُحفظ بياناتك كل ليلة بشكل مشفّر، واستعادتها أكثر حماية."
    ]
   }
  ]

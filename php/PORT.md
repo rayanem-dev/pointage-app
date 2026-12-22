@@ -72,3 +72,10 @@ Nouvelles colonnes `contrat_debut` et `contrat_fin` dans la table `agents` (pré
 
 ## v3.68.0 : sauvegardes selon la règle commune JawlaDev
 `php/src/Sauvegardes.php` (docs/SAUVEGARDES-MULTISITES.md du dépôt de la console) : fichiers chiffrés AES-256-GCM dans `data/sauvegardes/<ESPACE>/`, manifeste, rotation 7 + 12 mois, restauration refusée hors de l'espace d'origine, journal. Routes signées dans `JawlaAdmin.php` (`sauvegardes`, `sauvegarde`, `sauvegardes/<id>/fichier`, `restauration`) et téléchargement par jeton à usage unique (`public/jawla-admin.php`). Anciennes sauvegardes (`data/backups/B*.json`) toujours listées et restaurables. Tests : `php tests/sauvegardes.php` (vide la base de test).
+
+## 3.75.0 — Sijil Solo, étape 1 (reconnaissance de l'adresse e-mail)
+- `php/src/EmailEspaces.php` : cherche une adresse dans la table des agents de chaque entreprise de l'annuaire (et l'espace éditeur, code `ADMIN`), à la demande : aucune table d'index, donc jamais périmé (restauration, import). Démonstration, agents désactivés et matériel ignorés.
+- Résultat : `entreprise` (une seule active), `conflit` (plusieurs actives), `inactive` (suspendues, échues ou bloquées : jamais de repli sur le solo), `solo` (nulle part).
+- RPC `emailResoudre` (public, 30 appels/min par IP, 1200/h au total, 150 ms minimum) et `emailControle` (administrateur : l'adresse est-elle dans une autre entreprise active ?).
+- Test : `php tests/emailespaces.php` (vide la base de test : rejouer `parity.sh` ensuite).
+- Aucune colonne ni table nouvelle.
