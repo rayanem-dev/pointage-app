@@ -1,4 +1,15 @@
 {
+ "3.75.2": {
+  "fr": [
+   "Les demandes d'essai passent par un seul point d'entrée, la fiche de Sijil sur la vitrine."
+  ],
+  "en": [
+   "Trial requests now go through a single entry point, the Sijil page on the showcase site."
+  ],
+  "ar": [
+   "تمرّ طلبات التجربة عبر نقطة دخول واحدة هي صفحة Sijil على الموقع التعريفي."
+  ]
+ },
  "3.75.1": {
   "fr": [
    "Sous la connexion, un petit lien « Essayer gratuitement » remplace le formulaire de demande d'essai."

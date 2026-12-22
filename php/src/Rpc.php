@@ -32,7 +32,6 @@ final class Rpc {
             'charte' => ['pub' => true, 'fn' => function () { $c = $GLOBALS['SIJIL_GEN']['charte']; return ['editeur' => CFG()['EDITEUR'], 'copyright' => CFG()['COPYRIGHT'], 'maj' => $c['maj'], 'sections' => $c['sections']]; }],
             'changelog' => ['pub' => true, 'fn' => fn() => ['version' => CFG()['VERSION'], 'copyright' => CFG()['COPYRIGHT'], 'versions' => Changelog::view(false)]],
             'changelogMoi' => ['roles' => ['agent', 'chef', 'admin', 'client'], 'fn' => fn($u) => ['version' => CFG()['VERSION'], 'copyright' => CFG()['COPYRIGHT'], 'versions' => Changelog::view(($u['role'] === 'admin' || $u['role'] === 'chef') ? 'staff' : 'tous')]],
-            'prospectSubmit' => ['pub' => true, 'write' => true, 'fn' => fn($u, $a) => Prospects::soumettre($a[0] ?? [])],
             'login' => ['pub' => true, 'fn' => fn($u, $a) => Auth::login($a[0] ?? '', $a[1] ?? '', $a[2] ?? '', $a[3] ?? false)],
             'resume' => ['pub' => true, 'fn' => fn($u, $a) => Auth::resume($a[0] ?? '')],
             'forget' => ['pub' => true, 'fn' => fn($u, $a) => Auth::forget($a[0] ?? '')],

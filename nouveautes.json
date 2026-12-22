@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.75.2",
+   "date": "2026-12-22",
+   "fr": [
+    "Les demandes d'essai passent par un seul point d'entrée, la fiche de Sijil sur la vitrine."
+   ],
+   "en": [
+    "Trial requests now go through a single entry point, the Sijil page on the showcase site."
+   ],
+   "ar": [
+    "تمرّ طلبات التجربة عبر نقطة دخول واحدة هي صفحة Sijil على الموقع التعريفي."
+   ]
+  },
+  {
    "version": "3.75.1",
    "date": "2026-12-22",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "الحسابات (المسيّرون والمسؤولون والزبائن) في تبويب مستقل عن الأعوان."
-   ]
-  },
-  {
-   "version": "3.69.0",
-   "date": "2026-12-11",
-   "fr": [
-    "Attestation de travail : les dates sont préremplies (recrutement et aujourd'hui)."
-   ],
-   "en": [
-    "Work attestation: dates are prefilled (hiring date and today)."
-   ],
-   "ar": [
-    "شهادة العمل: التواريخ معبّأة مسبقًا (التوظيف واليوم)."
    ]
   }
  ]

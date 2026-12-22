@@ -73,15 +73,17 @@ Store::withPrefixe('', fn() => Props::set('DEMO_LAST', '2000-01-01'));
 $heure = (new DateTime('now', new DateTimeZone('Africa/Algiers')))->format('H:i');
 $t = Demo::tick(); verif($heure >= '03:00' ? ($t !== null && $t['ok']) : $t === null, 'tâche planifiée : remise à zéro ' . ($heure >= '03:00' ? 'effectuée après 3 h' : 'attendue avant 3 h') . " ($heure)");
 
+function soumis(array $a) { Tenants::useSans(); try { return ['ok' => true, 'data' => Store::withPrefixe('', fn() => Prospects::soumettre($a))]; } catch (SijilError $e) { return ['ok' => false, 'error' => $e->getMessage()]; } }
+verif(!appel(null, 'prospectSubmit', [['societe' => 'SPAM', 'email' => 'spam@x.fr']])['ok'], 'plus aucun dépôt public de demande d\'essai (la vitrine JawlaDev les reçoit)');
 // 8. demandes d'essai : formulaire public → console de l'éditeur → client
-$p = appel(null, 'prospectSubmit', [['societe' => 'TRANSPORTS ZEDIRA', 'nom' => 'M. Zedira', 'email' => 'Contact@Zedira.dz', 'tel' => '0550 00 00 00', 'message' => "15 agents, 2 sites\nrotations 28/28"]]);
+$p = soumis(['societe' => 'TRANSPORTS ZEDIRA', 'nom' => 'M. Zedira', 'email' => 'Contact@Zedira.dz', 'tel' => '0550 00 00 00', 'message' => "15 agents, 2 sites\nrotations 28/28"]);
 verif($p['ok'], 'demande d\'essai déposée sans connexion' . ($p['ok'] ? '' : ' : ' . $p['error']));
 verif(count(array_filter(Mail::$sent, fn($m) => ($m['to'] ?? '') === 'contact@jawladev.com' && strpos($m['subject'], 'ZEDIRA') !== false)) === 1, 'l\'éditeur est prévenu par e-mail');
-appel(null, 'prospectSubmit', [['societe' => 'TRANSPORTS ZEDIRA', 'email' => 'contact@zedira.dz', 'message' => 'Précision : 20 agents']]);
+soumis(['societe' => 'TRANSPORTS ZEDIRA', 'email' => 'contact@zedira.dz', 'message' => 'Précision : 20 agents']);
 $lp = donnees(appel($te, 'prospects'), 'prospects'); verif(count($lp) === 1 && $lp[0]['email'] === 'contact@zedira.dz' && $lp[0]['message'] === 'Précision : 20 agents', 'même e-mail : la demande est mise à jour, pas dupliquée');
-verif(appel(null, 'prospectSubmit', [['societe' => 'ROBOT', 'email' => 'bot@x.fr', 'site' => 'http://spam']])['ok'] && count(donnees(appel($te, 'prospects'), 'prospects')) === 1, 'champ piège rempli : rien n\'est enregistré');
-verif(refuse(appel(null, 'prospectSubmit', [['societe' => 'X', 'email' => 'a@b.fr']]), '/société/'), 'nom de société trop court refusé');
-verif(refuse(appel(null, 'prospectSubmit', [['societe' => 'ZEDIRA 2', 'email' => 'pas-un-email']]), '/e-mail/i'), 'e-mail invalide refusé');
+verif(soumis(['societe' => 'ROBOT', 'email' => 'bot@x.fr', 'site' => 'http://spam'])['ok'] && count(donnees(appel($te, 'prospects'), 'prospects')) === 1, 'champ piège rempli : rien n\'est enregistré');
+verif(refuse(soumis(['societe' => 'X', 'email' => 'a@b.fr']), '/société/'), 'nom de société trop court refusé');
+verif(refuse(soumis(['societe' => 'ZEDIRA 2', 'email' => 'pas-un-email']), '/e-mail/i'), 'e-mail invalide refusé');
 $u = donnees(appel($te, 'prospectUpdate', [$lp[0]['id'], ['statut' => 'contacté', 'note' => 'Rappelé le 21/11']]), 'prospectUpdate'); verif($u['statut'] === 'contacté' && $u['note'] === 'Rappelé le 21/11', 'statut et note modifiés');
 verif(refuse(appel($te, 'prospectUpdate', [$lp[0]['id'], ['statut' => 'nimporte']]), '/Statut invalide/'), 'statut invalide refusé');
 $cv = donnees(appel($te, 'prospectConvertir', [$lp[0]['id'], ['code' => 'ZEDIRA', 'jours' => 30, 'envoyer' => true]]), 'prospectConvertir');
