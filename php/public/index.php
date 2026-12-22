@@ -36,7 +36,7 @@ $pied = is_file(__DIR__ . '/pied.js') ? '<script>' . str_replace('</script', '<\
 $installer = '<script src="boutoninstaller.js"></script><script>' . <<<'JS'
 (function () {
   function l() { var v = document.documentElement.lang; try { v = localStorage.getItem('pt-lang') || v; } catch (e) { /* ignore */ } return /^(ar|en)/.test(v || '') ? v.slice(0, 2) : 'fr'; }
-  BoutonInstaller.monter({ nom: 'Sijil', icone: 'icon-192.png', langue: l(), serviceWorker: 'sw.js', evite: ['header.top', '.bdp-prefs', '.demobar'] });
+  BoutonInstaller.monter({ nom: 'Sijil', icone: 'icon-192.png', langue: l(), serviceWorker: 'sw.js', evite: ['header.top', '.bdp-prefs', '.demobar', '.naim-racine'] });
   try { new MutationObserver(function () { BoutonInstaller.maj({ langue: l() }); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch (e) { /* ignore */ }
 })();
 JS
@@ -62,5 +62,7 @@ $theme = '<link rel="stylesheet" href="themedynamique.css"><script src="themedyn
 })();
 JS
  . '</script>';
-$html = str_replace('</body>', '' . $installer . $theme . '<script src="lien-essai.js"></script><script src="invitation.js"></script><script src="basdepage.js"></script>' . $pied . '</body>', $html);
+// Assistant Naïm de JawlaDev (brique naim de rayanem-dev/lib, copiée telle quelle) : chargé après basdepage ; il répond avec les textes de naim-kb.json, rien n'est conservé
+$naim = '<style>.login{padding-bottom:84px}body>footer,#app>footer,footer.muted{padding-bottom:78px!important}</style><script src="naim.js"></script><script>if (window.Naim) Naim.monter({ app: \'sijil\' });</script>';
+$html = str_replace('</body>', '' . $installer . $theme . '<script src="lien-essai.js"></script><script src="invitation.js"></script><script src="basdepage.js"></script>' . $pied . $naim . '</body>', $html);
 echo $html;

@@ -1,4 +1,15 @@
 {
+ "3.83.0": {
+  "fr": [
+   "Naïm, l'assistant automatique, répond à vos questions sur Sijil avec les textes de l'aide (bouton rond en bas à gauche)."
+  ],
+  "en": [
+   "Naïm, the automatic assistant, answers your questions about Sijil with the help texts (round button at the bottom left)."
+  ],
+  "ar": [
+   "يجيب نعيم، المساعد الآلي، عن أسئلتك حول Sijil بنصوص المساعدة (الزر الدائري أسفل اليسار)."
+  ]
+ },
  "3.82.0": {
   "fr": [
    "L'aide s'ouvre directement sur l'entrée voulue grâce à un lien, par exemple depuis l'assistant Naïm."

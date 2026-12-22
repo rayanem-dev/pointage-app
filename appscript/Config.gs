@@ -4,7 +4,7 @@ var CFG = {
   CODE_EDITEUR: 'ADMIN', // code réservé : connexion à la console de l'éditeur (gestion des clients)
   APP_SHELL_URL: 'https://sijil.jawladev.com/', // page d'accueil installable (liens d'invitation ?c=CODE)
   COPYRIGHT: '© 2026 JawlaDev — Tous droits réservés', MARQUE: 'JawlaDev', MARQUE_URL: 'https://jawladev.com/', // propriétaire du logiciel : à modifier ici, affiché sur toutes les pages
-  VERSION: '3.82.0',
+  VERSION: '3.83.0',
   TABLES: {
     Params: ['cle', 'valeur'],
     Agents: ['id', 'nom', 'fonction', 'affectation', 'contrat', 'email', 'role', 'chef_id', 'actif', 'acces_setup', 'password_hash', 'salt', 'date_entree', 'type', 'rotation', 'acces_exports', 'portee', 'origine', 'acces_rh', 'contrat_debut', 'contrat_fin'],

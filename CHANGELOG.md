@@ -2,6 +2,10 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.83.0 — 2026-12-23 — Assistant Naïm
+
+- Un bouton rond en bas à gauche ouvre Naïm, l'assistant automatique de JawlaDev : posez une question sur l'utilisation de Sijil, il répond avec les textes de l'aide (français, anglais, arabe). N'y écrivez pas de données personnelles.
+
 ## 3.82.0 — 2026-12-22 — Aide : liens directs
 
 - L'aide s'ouvre directement sur l'entrée demandée par un lien (sijil.jawladev.com/#/aide/…), par exemple depuis l'assistant Naïm de JawlaDev.

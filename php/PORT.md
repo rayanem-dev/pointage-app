@@ -120,3 +120,8 @@ Nouvelles colonnes `contrat_debut` et `contrat_fin` dans la table `agents` (pré
 - À relancer à chaque version (après `gen-version.js`) : `node dev/gen-naim.js` ; le workflow de déploiement refuse un `naim-kb.json` dont la version n'est pas celle de `version.json`. Test : `dev/naim.test.js` (format, limites, mêmes identifiants dans les trois langues, rien d'interne : éditeur, console, e-mails, téléphones, GitHub, jetons, prix).
 - `.htaccess` : `naim-kb.json` reste lisible, `application/json; charset=utf-8`, `no-cache`, CORS `https://naim.jawladev.com`.
 - Liens profonds : `https://sijil.jawladev.com/#/aide/<section>.<n>` (aide ouverte et défilée sur l'entrée ; après connexion si besoin). Le bouton Naïm lui-même n'est PAS installé (brique `lib/naim` non fusionnée ; la CSP actuelle autorise déjà `connect-src https:`).
+
+## 3.83.0 — bouton Naïm (assistant de JawlaDev)
+- `php/public/naim.js` : brique `lib/naim` 1.3.0 (bouton rond, icône seule) copiée telle quelle ; chargée par `index.php` après `basdepage.js` et montée par `Naim.monter({ app: 'sijil' })` (bas à gauche ; le bas à droite est pris par la langue et le thème). Il répond avec `naim-kb.json` (aide publiée, aucune IA) ; rien n'est conservé.
+- La pastille « Installer » évite aussi `.naim-racine` ; un petit style ajoute une marge basse à l'écran de connexion et au pied de page pour que le bouton ne cache pas les liens du bas. La CSP (`connect-src https:`) autorise déjà `https://naim.jawladev.com`.
+- Pour mettre la brique à jour : recopier `lib/naim/naim.js` (ne pas modifier son design).
