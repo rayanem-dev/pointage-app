@@ -164,6 +164,7 @@ final class Auth {
     public static function userFromToken($token): array {
         if (!$token) throw httpErr('Session expirée', 'SESSION');
         $v = Cache::get(self::skey((string)$token));
+        if ($v !== null && strpos($v, 'SOLO|') === 0) throw httpErr('Accès refusé', 'FORBIDDEN'); // session Sijil Solo : jamais une session d'entreprise
         $i = $v !== null ? strpos($v, '|') : false;
         $id = $v === null ? '' : ($i === false ? $v : substr($v, $i + 1));
         $code = $v === null || $i === false ? '' : substr($v, 0, $i);

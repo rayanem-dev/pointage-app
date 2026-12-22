@@ -4,7 +4,7 @@
  * est envoyé à l'adresse, et seule la personne qui lit cette boîte peut le suivre. Fermé tant que config.php n'a pas `solo_actif => true` (l'espace solo arrive à l'étape 3).
  *  - demander($email) : réponse TOUJOURS identique (« envoyé »), que l'adresse soit libre ou non ; le lien n'est envoyé que si l'adresse n'appartient à aucune entreprise ;
  *    limites : 3 par heure et par adresse, 10 par heure et par adresse IP, 200 par heure au total.
- *  - verifier($token) : consomme le lien (usage unique), revérifie que l'adresse est toujours libre, rend l'adresse confirmée.
+ *  - verifier($token) : consomme le lien (usage unique), revérifie que l'adresse est toujours libre, ouvre (ou crée) le compte solo et sa session : { email, token, user }.
  */
 final class SoloAcces {
     const TTL = 900;
@@ -40,6 +40,6 @@ final class SoloAcces {
         $j = $v ? json_decode($v, true) : null;
         if (!is_array($j) || empty($j['e'])) throw httpErr('Lien invalide ou expiré', 'LIEN');
         if (EmailEspaces::calculer($j['e'])['etat'] !== 'solo') throw httpErr('Cette adresse est maintenant enregistrée dans une entreprise : connectez-vous chez elle', 'LIEN');
-        return ['email' => $j['e']];
+        return ['email' => $j['e']] + SoloEspace::ouvrirSession($j['e']);
     }
 }

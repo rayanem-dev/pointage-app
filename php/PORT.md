@@ -85,3 +85,10 @@ Nouvelles colonnes `contrat_debut` et `contrat_fin` dans la table `agents` (pré
 - `php/src/SoloAcces.php` : `soloLien` (lien de confirmation à usage unique, 15 min ; réponse identique que l'adresse soit libre ou non ; 3 / h par adresse, 10 / h par IP, 200 / h au total) et `soloVerifier` (consomme le lien, revérifie que l'adresse est libre). Aucune session n'est ouverte : l'espace solo arrive à l'étape 3.
 - **Fermé par défaut** : `'solo_actif' => true` dans `config.php` pour l'ouvrir (voir `config.sample.php`). `appInfo.solo` l'annonce à l'écran de connexion.
 - Test : `php tests/solo_acces.php` (vide la base de test : rejouer `parity.sh` ensuite). Aucune table ni colonne nouvelle (jetons dans la table `cache`).
+
+## 3.77.0 — Sijil Solo, étape 3 (espace solo : données, rôle, appels isolés)
+- `php/src/SoloEspace.php` : tables communes `solos`, `solo_evenements`, `solo_conges` (créées au premier usage ; **hors sauvegardes d'entreprise**, sauvegarde dédiée à l'étape 5), rotation (jours T/R, début de la période en cours), calendrier d'un mois (statut prévu, jours fériés, congés, événements personnels avec « au travail » / « à la maison » / « en congé » déduit de la rotation), compteur de jours restants, export, suppression sur demande (SUPPRIMER). Limites : 200 événements, 100 congés de 120 jours, 5 000 comptes (`solo_max`).
+- Session propre : jeton → `SOLO|<id>` dans `cache` (30 jours). `Rpc::call` n'accepte une session solo que pour les appels marqués `'solo' => true` (rôle `solo`), refuse tout jeton d'entreprise sur ces appels, et `Auth::userFromToken` refuse un jeton solo. Un nouvel appel d'entreprise est donc fermé au solo par défaut, sans rien à ajouter.
+- L'adresse est revérifiée toutes les 24 h : si une entreprise l'a ajoutée, le compte passe `rattache` (rien n'est fusionné) et la session s'arrête. `solo_actif` retiré de `config.php` = toutes les sessions solo s'arrêtent.
+- `soloVerifier` ouvre maintenant la session : `{ email, token, user }`.
+- Test : `php tests/solo_espace.php` (43 vérifications, dont la matrice complète des appels dans les deux sens). Vide la base de test : rejouer `parity.sh` ensuite.

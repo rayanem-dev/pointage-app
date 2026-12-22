@@ -1,0 +1,198 @@
+<?php
+/**
+ * Sijil Solo, étape 3 : l'espace d'une personne seule (rotation, congés, événements personnels), dans la même base mais SANS aucun lien avec les entreprises.
+ *
+ * Isolation :
+ *  - session propre : le jeton désigne « SOLO|<id> » dans la table cache ; le répartiteur (Rpc::call) n'accepte une session solo que pour les appels marqués `'solo' => true`
+ *    (jamais pour un appel d'entreprise, même sans contrôle de rôle), et refuse tout jeton d'entreprise sur un appel solo (rôle « solo » exigé) ;
+ *  - chaque requête est limitée à l'identifiant du compte solo de la session : aucune donnée d'un autre compte, aucune table d'entreprise n'est lue ;
+ *  - l'adresse est revérifiée toutes les 24 h : si une entreprise l'a ajoutée entre-temps, le compte passe « rattaché » et la session s'arrête (le transfert viendra plus tard).
+ * Tables communes (créées au premier usage, hors sauvegardes d'entreprise) : solos, solo_evenements, solo_conges.
+ */
+final class SoloEspace {
+    const SESSION_SECONDS = 2592000;   // 30 jours
+    const MAX_EVENEMENTS = 200; const MAX_CONGES = 100; const MAX_JOURS_CONGE = 120;
+    private static bool $pret = false;
+
+    public static function schema(): void {
+        if (self::$pret) return;
+        $pdo = Store::pdo();
+        $pdo->exec('CREATE TABLE IF NOT EXISTS `solos` (
+            `id` CHAR(16) NOT NULL PRIMARY KEY, `email` VARCHAR(120) NOT NULL, `nom` VARCHAR(80) NOT NULL DEFAULT "", `rotation` VARCHAR(9) NOT NULL DEFAULT "",
+            `depuis` DATE NULL, `statut` CHAR(1) NOT NULL DEFAULT "T", `langue` CHAR(2) NOT NULL DEFAULT "fr", `etat` VARCHAR(10) NOT NULL DEFAULT "actif",
+            `cree_le` DATETIME NOT NULL, `derniere_connexion` DATETIME NOT NULL, `verifie_le` DATETIME NOT NULL, UNIQUE KEY `u_email` (`email`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+        $pdo->exec('CREATE TABLE IF NOT EXISTS `solo_evenements` (
+            `id` CHAR(16) NOT NULL PRIMARY KEY, `solo_id` CHAR(16) NOT NULL, `jour` DATE NOT NULL, `libelle` VARCHAR(80) NOT NULL, `type` VARCHAR(12) NOT NULL DEFAULT "autre", `annuel` CHAR(1) NOT NULL DEFAULT "0",
+            KEY `k_solo` (`solo_id`, `jour`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+        $pdo->exec('CREATE TABLE IF NOT EXISTS `solo_conges` (
+            `id` CHAR(16) NOT NULL PRIMARY KEY, `solo_id` CHAR(16) NOT NULL, `du` DATE NOT NULL, `au` DATE NOT NULL, `libelle` VARCHAR(80) NOT NULL DEFAULT "",
+            KEY `k_solo` (`solo_id`, `du`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+        self::$pret = true;
+    }
+    private static function maintenant(): string { return gmdate('Y-m-d H:i:s'); }
+    private static function cleSession(string $token): string { return 'S_' . hash('sha256', $token); }
+
+    // ----- sessions -----
+    /** Session solo désignée par ce jeton (ou null si ce n'est pas une session solo). Lève « Session expirée » si le compte n'existe plus ou n'est plus libre. */
+    public static function depuisJeton($token): ?array {
+        if (!$token) return null;
+        $v = Cache::get(self::cleSession((string)$token));
+        if ($v === null || strpos($v, 'SOLO|') !== 0) return null;
+        if (!SoloAcces::actif()) throw httpErr('Session expirée', 'SESSION'); // interrupteur général : solo_actif retiré = toutes les sessions solo s'arrêtent
+        self::schema();
+        $s = self::ligne(substr($v, 5));
+        if (!$s || $s['etat'] !== 'actif') throw httpErr('Session expirée', 'SESSION');
+        if (strtotime($s['verifie_le'] . ' UTC') < time() - 86400) {   // l'adresse est-elle toujours libre ?
+            if (EmailEspaces::calculer($s['email'])['etat'] !== 'solo') {
+                Store::pdo()->prepare('UPDATE `solos` SET etat = ? WHERE id = ?')->execute(['rattache', $s['id']]);
+                throw httpErr('Session expirée', 'SESSION');
+            }
+            Store::pdo()->prepare('UPDATE `solos` SET verifie_le = ? WHERE id = ?')->execute([self::maintenant(), $s['id']]);
+        }
+        return self::utilisateur($s);
+    }
+    /** Ouvre (ou crée) le compte solo d'une adresse confirmée et renvoie { token, user }. */
+    public static function ouvrirSession(string $email): array {
+        self::schema();
+        $email = mb_strtolower(trim($email)); $pdo = Store::pdo();
+        $st = $pdo->prepare('SELECT * FROM `solos` WHERE email = ?'); $st->execute([$email]); $s = $st->fetch();
+        if ($s && $s['etat'] !== 'actif') throw httpErr("Cette adresse est maintenant enregistrée dans une entreprise : connectez-vous chez elle", 'LIEN');
+        if (!$s) {
+            if ((int)$pdo->query('SELECT COUNT(*) FROM `solos`')->fetchColumn() >= (int)conf('solo_max', 5000)) throw httpErr("Sijil Solo est complet pour le moment : réessayez plus tard");
+            $id = bin2hex(random_bytes(8)); $now = self::maintenant();
+            $pdo->prepare('INSERT INTO `solos` (id, email, nom, cree_le, derniere_connexion, verifie_le) VALUES (?,?,?,?,?,?)')->execute([$id, $email, '', $now, $now, $now]);
+            $s = self::ligne($id);
+        } else $pdo->prepare('UPDATE `solos` SET derniere_connexion = ?, verifie_le = ? WHERE id = ?')->execute([self::maintenant(), self::maintenant(), $s['id']]);
+        $token = bin2hex(random_bytes(32));
+        Cache::put(self::cleSession($token), 'SOLO|' . $s['id'], self::SESSION_SECONDS);
+        return ['token' => $token, 'user' => self::utilisateur($s)];
+    }
+    public static function deconnecter($token): void { if ($token) Cache::remove(self::cleSession((string)$token)); }
+
+    private static function ligne(string $id): ?array { $st = Store::pdo()->prepare('SELECT * FROM `solos` WHERE id = ?'); $st->execute([$id]); $r = $st->fetch(); return $r ?: null; }
+    private static function utilisateur(array $s): array {
+        return ['id' => $s['id'], 'role' => 'solo', 'email' => $s['email'], 'nom' => $s['nom'], 'langue' => $s['langue'], 'rotation' => $s['rotation'], 'depuis' => $s['depuis'] ?? '', 'statut' => $s['statut'], 'configure' => $s['rotation'] !== '' && !empty($s['depuis'])];
+    }
+
+    // ----- profil et rotation -----
+    public static function moi(array $u): array { return $u; }
+    private static function nettoyer($v, int $n): string { return mb_substr(trim((string)preg_replace('/[\x00-\x1f]+/u', ' ', (string)($v ?? ''))), 0, $n); }
+    public static function rotationEnregistrer(array $u, $d): array {
+        $d = is_array($d) ? $d : []; $pdo = Store::pdo(); $set = []; $val = [];
+        if (array_key_exists('rotation', $d) || array_key_exists('statut', $d) || array_key_exists('depuis', $d)) {
+            $rot = (string)($d['rotation'] ?? ''); $statut = (string)($d['statut'] ?? ''); $depuis = (string)($d['depuis'] ?? '');
+            if (!preg_match('/^(\d{1,3})\/(\d{1,3})$/', $rot, $m) || (int)$m[1] < 1 || (int)$m[2] < 1 || (int)$m[1] > 120 || (int)$m[2] > 120) throw httpErr('Rotation : jours de travail et de repos de 1 à 120 (ex. 4/4, 14/14, 28/28)');
+            if ($statut !== 'T' && $statut !== 'R') throw httpErr('Indiquez si vous êtes au travail ou en repos');
+            if (!Dates::isDate($depuis) || $depuis < '2000-01-01' || $depuis > Dates::addDays(Dates::today(), 366)) throw httpErr('Date de début de la période en cours invalide');
+            $set[] = 'rotation = ?'; $val[] = (int)$m[1] . '/' . (int)$m[2]; $set[] = 'depuis = ?'; $val[] = $depuis; $set[] = 'statut = ?'; $val[] = $statut;
+        }
+        if (array_key_exists('nom', $d)) { $set[] = 'nom = ?'; $val[] = self::nettoyer($d['nom'], 80); }
+        if (array_key_exists('langue', $d)) { if (!in_array($d['langue'], ['fr', 'en', 'ar'], true)) throw httpErr('Langue inconnue'); $set[] = 'langue = ?'; $val[] = $d['langue']; }
+        if ($set) { $val[] = $u['id']; $pdo->prepare('UPDATE `solos` SET ' . implode(', ', $set) . ' WHERE id = ?')->execute($val); }
+        return self::utilisateur(self::ligne($u['id']));
+    }
+
+    // ----- calendrier -----
+    /** Statut prévu (T travail, R repos) à une date, d'après la période en cours à `depuis`. */
+    public static function statutLe(array $u, string $date): string {
+        [$jt, $jr] = array_map('intval', explode('/', $u['rotation'])); $c = $jt + $jr;
+        $pos = ((Dates::diffDays($u['depuis'], $date) % $c) + $c) % $c;
+        return $u['statut'] === 'T' ? ($pos < $jt ? 'T' : 'R') : ($pos < $jr ? 'R' : 'T');
+    }
+    /** Situation du jour : { statut, jour, total, restants, prochain: { statut, date } } (jours restants jour même compris). */
+    public static function compteur(array $u, string $aujourdhui): ?array {
+        if (!$u['configure']) return null;
+        if ($aujourdhui < $u['depuis']) return ['avant' => true, 'debut' => $u['depuis']];
+        [$jt, $jr] = array_map('intval', explode('/', $u['rotation'])); $c = $jt + $jr;
+        $pos = ((Dates::diffDays($u['depuis'], $aujourdhui) % $c) + $c) % $c;
+        $t = $u['statut'] === 'T';
+        $enT = $t ? $pos < $jt : $pos >= $jr;
+        if ($t) { $jour = $pos < $jt ? $pos + 1 : $pos - $jt + 1; $total = $pos < $jt ? $jt : $jr; $reste = $pos < $jt ? $jt - $pos : $c - $pos; }
+        else { $jour = $pos < $jr ? $pos + 1 : $pos - $jr + 1; $total = $pos < $jr ? $jr : $jt; $reste = $pos < $jr ? $jr - $pos : $c - $pos; }
+        $st = $enT ? 'T' : 'R';
+        return ['statut' => $st, 'jour' => $jour, 'total' => $total, 'restants' => $reste, 'prochain' => ['statut' => $st === 'T' ? 'R' : 'T', 'date' => Dates::addDays($aujourdhui, $reste)]];
+    }
+    public static function calendrier(array $u, $mois): array {
+        if (!Dates::isMonthKey($mois)) throw httpErr('Mois invalide');
+        $debut = $mois . '-01'; $fin = Dates::monthEnd($mois); $pdo = Store::pdo();
+        $feries = []; foreach (Holidays::between($debut, $fin, '') as $h) $feries[$h['date']][] = $h['nom'];
+        $ev = $pdo->prepare('SELECT id, DATE_FORMAT(jour, "%Y-%m-%d") AS jour, libelle, type, annuel FROM `solo_evenements` WHERE solo_id = ? AND ((annuel = "0" AND jour BETWEEN ? AND ?) OR (annuel = "1" AND MONTH(jour) = ?))');
+        $ev->execute([$u['id'], $debut, $fin, (int)substr($mois, 5, 2)]);
+        $evs = []; foreach ($ev->fetchAll() as $e) { $j = $e['annuel'] === '1' ? $mois . '-' . substr($e['jour'], 8, 2) : $e['jour']; if ($j < $debut || $j > $fin) continue; $evs[$j][] = ['id' => $e['id'], 'libelle' => $e['libelle'], 'type' => $e['type'], 'annuel' => $e['annuel'] === '1']; }
+        $cg = $pdo->prepare('SELECT id, DATE_FORMAT(du, "%Y-%m-%d") AS du, DATE_FORMAT(au, "%Y-%m-%d") AS au, libelle FROM `solo_conges` WHERE solo_id = ? AND du <= ? AND au >= ?');
+        $cg->execute([$u['id'], $fin, $debut]); $conges = $cg->fetchAll();
+        $jours = []; $n = Dates::daysInMonth((int)substr($mois, 0, 4), (int)substr($mois, 5, 2));
+        for ($i = 1; $i <= $n; $i++) {
+            $d = $mois . '-' . Dates::pad($i); $st = $u['configure'] ? self::statutLe($u, $d) : '';
+            $conge = false; foreach ($conges as $c) if ($d >= $c['du'] && $d <= $c['au']) $conge = true;
+            $e = $evs[$d] ?? [];
+            foreach ($e as &$x) $x['presence'] = $conge ? 'conge' : ($st === 'T' ? 'travail' : ($st === 'R' ? 'maison' : ''));
+            unset($x);
+            $jours[] = ['date' => $d, 'statut' => $st, 'conge' => $conge, 'ferie' => $feries[$d] ?? [], 'evenements' => $e];
+        }
+        return ['mois' => $mois, 'jours' => $jours, 'compteur' => self::compteur($u, Dates::today()), 'rotation' => $u['rotation'], 'depuis' => $u['depuis'], 'statut' => $u['statut']];
+    }
+
+    // ----- événements et congés -----
+    private static function possede(string $table, string $id, string $soloId): bool { $st = Store::pdo()->prepare('SELECT 1 FROM `' . $table . '` WHERE id = ? AND solo_id = ?'); $st->execute([$id, $soloId]); return (bool)$st->fetchColumn(); }
+    private static function compter(string $table, string $soloId): int { $st = Store::pdo()->prepare('SELECT COUNT(*) FROM `' . $table . '` WHERE solo_id = ?'); $st->execute([$soloId]); return (int)$st->fetchColumn(); }
+    public static function agenda(array $u): array {
+        $pdo = Store::pdo();
+        $e = $pdo->prepare('SELECT id, DATE_FORMAT(jour, "%Y-%m-%d") AS jour, libelle, type, annuel FROM `solo_evenements` WHERE solo_id = ? ORDER BY jour'); $e->execute([$u['id']]);
+        $c = $pdo->prepare('SELECT id, DATE_FORMAT(du, "%Y-%m-%d") AS du, DATE_FORMAT(au, "%Y-%m-%d") AS au, libelle FROM `solo_conges` WHERE solo_id = ? ORDER BY du'); $c->execute([$u['id']]);
+        return ['evenements' => $e->fetchAll(), 'conges' => $c->fetchAll()];
+    }
+    public static function evenementEnregistrer(array $u, $d): array {
+        $d = is_array($d) ? $d : []; $pdo = Store::pdo();
+        $jour = (string)($d['jour'] ?? ''); $lib = self::nettoyer($d['libelle'] ?? '', 80); $type = (string)($d['type'] ?? 'autre');
+        if (!Dates::isDate($jour) || $jour < '1900-01-01' || $jour > '2100-12-31') throw httpErr('Date invalide');
+        if (mb_strlen($lib) < 1) throw httpErr('Indiquez un intitulé');
+        if (!in_array($type, ['anniversaire', 'fete', 'autre'], true)) $type = 'autre';
+        $annuel = !empty($d['annuel']) && $d['annuel'] !== '0' ? '1' : '0';
+        $id = (string)($d['id'] ?? '');
+        if ($id !== '') {
+            if (!self::possede('solo_evenements', $id, $u['id'])) throw httpErr('Événement introuvable');
+            $pdo->prepare('UPDATE `solo_evenements` SET jour = ?, libelle = ?, type = ?, annuel = ? WHERE id = ? AND solo_id = ?')->execute([$jour, $lib, $type, $annuel, $id, $u['id']]);
+        } else {
+            if (self::compter('solo_evenements', $u['id']) >= self::MAX_EVENEMENTS) throw httpErr('Limite atteinte : ' . self::MAX_EVENEMENTS . ' événements au plus');
+            $id = bin2hex(random_bytes(8));
+            $pdo->prepare('INSERT INTO `solo_evenements` (id, solo_id, jour, libelle, type, annuel) VALUES (?,?,?,?,?,?)')->execute([$id, $u['id'], $jour, $lib, $type, $annuel]);
+        }
+        return ['id' => $id, 'jour' => $jour, 'libelle' => $lib, 'type' => $type, 'annuel' => $annuel === '1'];
+    }
+    public static function evenementSupprimer(array $u, $id): bool { Store::pdo()->prepare('DELETE FROM `solo_evenements` WHERE id = ? AND solo_id = ?')->execute([(string)$id, $u['id']]); return true; }
+    public static function congeEnregistrer(array $u, $d): array {
+        $d = is_array($d) ? $d : []; $pdo = Store::pdo();
+        $du = (string)($d['du'] ?? ''); $au = (string)($d['au'] ?? ''); $lib = self::nettoyer($d['libelle'] ?? '', 80);
+        if (!Dates::isDate($du) || !Dates::isDate($au) || $du < '2000-01-01' || $au > '2100-12-31') throw httpErr('Dates invalides');
+        if ($au < $du) throw httpErr('La fin du congé précède son début');
+        if (Dates::diffDays($du, $au) + 1 > self::MAX_JOURS_CONGE) throw httpErr('Un congé dure ' . self::MAX_JOURS_CONGE . ' jours au plus');
+        $id = (string)($d['id'] ?? '');
+        if ($id !== '') {
+            if (!self::possede('solo_conges', $id, $u['id'])) throw httpErr('Congé introuvable');
+            $pdo->prepare('UPDATE `solo_conges` SET du = ?, au = ?, libelle = ? WHERE id = ? AND solo_id = ?')->execute([$du, $au, $lib, $id, $u['id']]);
+        } else {
+            if (self::compter('solo_conges', $u['id']) >= self::MAX_CONGES) throw httpErr('Limite atteinte : ' . self::MAX_CONGES . ' congés au plus');
+            $id = bin2hex(random_bytes(8));
+            $pdo->prepare('INSERT INTO `solo_conges` (id, solo_id, du, au, libelle) VALUES (?,?,?,?,?)')->execute([$id, $u['id'], $du, $au, $lib]);
+        }
+        return ['id' => $id, 'du' => $du, 'au' => $au, 'libelle' => $lib];
+    }
+    public static function congeSupprimer(array $u, $id): bool { Store::pdo()->prepare('DELETE FROM `solo_conges` WHERE id = ? AND solo_id = ?')->execute([(string)$id, $u['id']]); return true; }
+
+    // ----- export et suppression -----
+    public static function exporter(array $u): array {
+        return ['application' => 'sijil-solo', 'date' => gmdate('Y-m-d\TH:i:s\Z'), 'profil' => ['email' => $u['email'], 'nom' => $u['nom'], 'rotation' => $u['rotation'], 'depuis' => $u['depuis'], 'statut' => $u['statut'], 'langue' => $u['langue']]] + self::agenda($u);
+    }
+    /** Suppression définitive du compte et de toutes ses données, sur demande de la personne (elle retape « SUPPRIMER »). */
+    public static function supprimer(array $u, $confirme): array {
+        if (trim((string)$confirme) !== 'SUPPRIMER') throw httpErr('Confirmation incorrecte : tapez SUPPRIMER');
+        $pdo = Store::pdo();
+        foreach (['solo_evenements', 'solo_conges'] as $t) $pdo->prepare('DELETE FROM `' . $t . '` WHERE solo_id = ?')->execute([$u['id']]);
+        $pdo->prepare('DELETE FROM `solos` WHERE id = ?')->execute([$u['id']]);
+        return ['supprime' => true];
+    }
+}

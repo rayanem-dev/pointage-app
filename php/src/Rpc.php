@@ -30,6 +30,17 @@ final class Rpc {
             'emailResoudre' => ['pub' => true, 'fn' => fn($u, $a) => EmailEspaces::appelPublic($a[0] ?? '')],
             'soloLien' => ['pub' => true, 'write' => true, 'fn' => fn($u, $a) => SoloAcces::demander($a[0] ?? '')],
             'soloVerifier' => ['pub' => true, 'write' => true, 'fn' => fn($u, $a) => SoloAcces::verifier($a[0] ?? '')],
+            // ----- Sijil Solo : espace d'une personne seule (rôle « solo », session propre ; aucun appel d'entreprise ne lui est ouvert) -----
+            'soloMoi' => ['roles' => ['solo'], 'solo' => true, 'fn' => fn($u) => SoloEspace::moi($u)],
+            'soloRotationSave' => ['roles' => ['solo'], 'solo' => true, 'write' => true, 'fn' => fn($u, $a) => SoloEspace::rotationEnregistrer($u, $a[0] ?? [])],
+            'soloCalendrier' => ['roles' => ['solo'], 'solo' => true, 'fn' => fn($u, $a) => SoloEspace::calendrier($u, $a[0] ?? '')],
+            'soloAgenda' => ['roles' => ['solo'], 'solo' => true, 'fn' => fn($u) => SoloEspace::agenda($u)],
+            'soloEvenementSave' => ['roles' => ['solo'], 'solo' => true, 'write' => true, 'fn' => fn($u, $a) => SoloEspace::evenementEnregistrer($u, $a[0] ?? [])],
+            'soloEvenementDelete' => ['roles' => ['solo'], 'solo' => true, 'write' => true, 'fn' => fn($u, $a) => SoloEspace::evenementSupprimer($u, $a[0] ?? '')],
+            'soloCongeSave' => ['roles' => ['solo'], 'solo' => true, 'write' => true, 'fn' => fn($u, $a) => SoloEspace::congeEnregistrer($u, $a[0] ?? [])],
+            'soloCongeDelete' => ['roles' => ['solo'], 'solo' => true, 'write' => true, 'fn' => fn($u, $a) => SoloEspace::congeSupprimer($u, $a[0] ?? '')],
+            'soloExport' => ['roles' => ['solo'], 'solo' => true, 'fn' => fn($u) => SoloEspace::exporter($u)],
+            'soloSupprimer' => ['roles' => ['solo'], 'solo' => true, 'write' => true, 'fn' => fn($u, $a) => SoloEspace::supprimer($u, $a[0] ?? '')],
             'entrepriseDetecter' => ['pub' => true, 'fn' => fn($u, $a) => Tenants::multi() ? Tenants::detecter($a[0] ?? '') : null],
             'charte' => ['pub' => true, 'fn' => function () { $c = $GLOBALS['SIJIL_GEN']['charte']; return ['editeur' => CFG()['EDITEUR'], 'copyright' => CFG()['COPYRIGHT'], 'maj' => $c['maj'], 'sections' => $c['sections']]; }],
             'changelog' => ['pub' => true, 'fn' => fn() => ['version' => CFG()['VERSION'], 'copyright' => CFG()['COPYRIGHT'], 'versions' => Changelog::view(false)]],
@@ -40,7 +51,7 @@ final class Rpc {
             'passwordForgot' => ['pub' => true, 'fn' => fn($u, $a) => Auth::forgot($a[0] ?? '', $a[1] ?? '')],
             'passwordReset' => ['pub' => true, 'write' => true, 'fn' => fn($u, $a) => Auth::resetPassword($a[0] ?? '', $a[1] ?? '', $a[2] ?? '', $a[3] ?? '')],
             // ----- tout utilisateur connecté -----
-            'logout' => ['fn' => function ($u, $a, $token) { Auth::logout($token); return true; }],
+            'logout' => ['solo' => true, 'fn' => function ($u, $a, $token) { Auth::logout($token); SoloEspace::deconnecter($token); return true; }],
             'me' => ['fn' => fn($u) => ['owner' => Tenants::isOwner($u), 'code' => Tenants::code(), 'espace' => Sauvegarde::espace(), 'user' => Agents::publicAgent($u), 'canSetup' => Auth::canSetup($u), 'params' => Params::pub(Params::get()), 'rotations' => CFG()['ROTATIONS'], 'demo' => Demo::info($u), 'licence' => Tenants::licence()]],
             'remarqueAdd' => ['roles' => ['client', 'agent'], 'write' => true, 'fn' => fn($u, $a) => Remarques::add($u, $a[0] ?? [])],
             'remarqueTraiter' => ['roles' => $S, 'write' => true, 'fn' => fn($u, $a) => Remarques::traiter($u, $a[0] ?? '', $a[1] ?? [])],
@@ -262,7 +273,13 @@ final class Rpc {
             $h = self::handlers()[$name] ?? null;
             if (!$h) throw httpErr('Fonction inconnue : ' . $name);
             Tenants::useSans(); // chaque appel repart de l'espace principal ; la session désigne ensuite la société
-            $user = !empty($h['pub']) ? null : Auth::userFromToken($token);
+            $user = null;
+            if (empty($h['pub'])) {
+                // Session solo (Sijil Solo) : n'ouvre QUE les appels marqués `solo`, jamais un appel d'entreprise, même sans contrôle de rôle.
+                $solo = SoloEspace::depuisJeton($token);
+                if ($solo !== null) { if (empty($h['solo'])) throw httpErr('Accès refusé', 'FORBIDDEN'); $user = $solo; }
+                else $user = Auth::userFromToken($token);
+            }
             if ($user && Demo::isDemo() && Demo::blocked($name)) throw httpErr('Désactivé dans la démonstration', 'DEMO');
             if ($user && !empty($h['write']) && Tenants::lectureSeule() && !in_array($name, self::LECTURE_OK, true)) { $li = Tenants::licence(); throw httpErr('Licence expirée le ' . implode('/', array_reverse(explode('-', $li['fin']))) . ' : consultation seule (blocage dans ' . $li['blocage_dans'] . ' jour(s)). Contactez l\'éditeur pour renouveler.', 'LECTURE_SEULE'); }
             if (!empty($h['roles']) && !in_array($user['role'], $h['roles'], true)) throw httpErr('Accès refusé', 'FORBIDDEN');

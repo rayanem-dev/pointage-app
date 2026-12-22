@@ -1,4 +1,15 @@
 {
+ "3.77.0": {
+  "fr": [
+   "Préparation de Sijil Solo : un espace personnel séparé des entreprises (rotation, congés, événements) se met en place."
+  ],
+  "en": [
+   "Getting ready for Sijil Solo: a personal space, separate from companies (rotation, leave, events), is being set up."
+  ],
+  "ar": [
+   "تمهيد لـ Sijil Solo: مساحة شخصية منفصلة عن المؤسسات (المناوبة، الإجازات، الأحداث) قيد الإعداد."
+  ]
+ },
  "3.76.0": {
   "fr": [
    "Connexion : l'adresse e-mail saisie permet de reconnaître l'entreprise et d'afficher un message clair en cas de problème."
