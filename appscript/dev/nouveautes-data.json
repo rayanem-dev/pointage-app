@@ -1,4 +1,15 @@
 {
+ "3.74.6": {
+  "fr": [
+   "La pastille « Installer » se place d'elle-même dans un coin libre, sans recouvrir le menu ni les boutons de langue et de thème."
+  ],
+  "en": [
+   "The “Install” pill now finds a free corner by itself, never covering the menu or the language and theme buttons."
+  ],
+  "ar": [
+   "يختار زر «تثبيت» زاوية فارغة بنفسه دون أن يغطي القائمة أو زرّي اللغة والمظهر."
+  ]
+ },
  "3.74.5": {
   "fr": [
    "Le décor de saison affiche une ligne de vœux une fois connecté ; la pastille « Installer » passe en bas à gauche."

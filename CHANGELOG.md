@@ -2,6 +2,10 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.74.6 — 2026-12-22 — Pastille « Installer » mieux placée
+
+- La pastille « Installer » se place d'elle-même dans un coin libre, sans jamais recouvrir le menu ni les boutons de langue et de thème, en français comme en arabe.
+
 ## 3.74.5 — 2026-12-20 — Décor de saison plus présent, pastille déplacée
 
 - Le décor de saison montre aussi, une fois connecté, une ligne de vœux et un voile de neige ou d'étoiles très léger.
