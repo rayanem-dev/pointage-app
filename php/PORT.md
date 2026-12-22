@@ -79,3 +79,9 @@ Nouvelles colonnes `contrat_debut` et `contrat_fin` dans la table `agents` (pré
 - RPC `emailResoudre` (public, 30 appels/min par IP, 1200/h au total, 150 ms minimum) et `emailControle` (administrateur : l'adresse est-elle dans une autre entreprise active ?).
 - Test : `php tests/emailespaces.php` (vide la base de test : rejouer `parity.sh` ensuite).
 - Aucune colonne ni table nouvelle.
+
+## 3.76.0 — Sijil Solo, étape 2 (adresse e-mail à la connexion, lien de confirmation)
+- Écran de connexion : l'e-mail est en premier ; à la saisie, `emailResoudre` complète le code de l'entreprise, ou affiche « E-mail déjà enregistré chez … » (plusieurs entreprises actives), ou un message (entreprise suspendue / échue / bloquée), ou propose le solo.
+- `php/src/SoloAcces.php` : `soloLien` (lien de confirmation à usage unique, 15 min ; réponse identique que l'adresse soit libre ou non ; 3 / h par adresse, 10 / h par IP, 200 / h au total) et `soloVerifier` (consomme le lien, revérifie que l'adresse est libre). Aucune session n'est ouverte : l'espace solo arrive à l'étape 3.
+- **Fermé par défaut** : `'solo_actif' => true` dans `config.php` pour l'ouvrir (voir `config.sample.php`). `appInfo.solo` l'annonce à l'écran de connexion.
+- Test : `php tests/solo_acces.php` (vide la base de test : rejouer `parity.sh` ensuite). Aucune table ni colonne nouvelle (jetons dans la table `cache`).

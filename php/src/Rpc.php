@@ -21,13 +21,15 @@ final class Rpc {
             // ----- public -----
             // Avec plusieurs sociétés : sans code, aucune information sur une société ; avec un code, le nom de la société pour l'écran de connexion.
             'appInfo' => ['pub' => true, 'fn' => function ($u, $a) {
-                $multi = Tenants::multi(); $base = ['multi' => $multi, 'version' => CFG()['VERSION'], 'copyright' => CFG()['COPYRIGHT'], 'shell' => Mail::shell(), 'demo' => $multi && Demo::available()];
+                $multi = Tenants::multi(); $base = ['multi' => $multi, 'version' => CFG()['VERSION'], 'copyright' => CFG()['COPYRIGHT'], 'shell' => Mail::shell(), 'demo' => $multi && Demo::available(), 'solo' => $multi && SoloAcces::actif()];
                 if ($multi && empty($a[0])) return $base + ['installed' => true, 'prestataire' => ''];
                 Tenants::use($a[0] ?? ''); $p = Params::get();
                 return $base + ['installed' => Setup::hasAdmin(), 'prestataire' => $p['prestataire_nom'], 'code' => Tenants::code()];
             }],
             // Sijil Solo : où est enregistrée cette adresse ? (entreprise active, conflit, entreprises inactives, ou solo) ; limité par IP.
             'emailResoudre' => ['pub' => true, 'fn' => fn($u, $a) => EmailEspaces::appelPublic($a[0] ?? '')],
+            'soloLien' => ['pub' => true, 'write' => true, 'fn' => fn($u, $a) => SoloAcces::demander($a[0] ?? '')],
+            'soloVerifier' => ['pub' => true, 'write' => true, 'fn' => fn($u, $a) => SoloAcces::verifier($a[0] ?? '')],
             'entrepriseDetecter' => ['pub' => true, 'fn' => fn($u, $a) => Tenants::multi() ? Tenants::detecter($a[0] ?? '') : null],
             'charte' => ['pub' => true, 'fn' => function () { $c = $GLOBALS['SIJIL_GEN']['charte']; return ['editeur' => CFG()['EDITEUR'], 'copyright' => CFG()['COPYRIGHT'], 'maj' => $c['maj'], 'sections' => $c['sections']]; }],
             'changelog' => ['pub' => true, 'fn' => fn() => ['version' => CFG()['VERSION'], 'copyright' => CFG()['COPYRIGHT'], 'versions' => Changelog::view(false)]],

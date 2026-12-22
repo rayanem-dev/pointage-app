@@ -1,4 +1,15 @@
 {
+ "3.76.0": {
+  "fr": [
+   "Connexion : l'adresse e-mail saisie permet de reconnaître l'entreprise et d'afficher un message clair en cas de problème."
+  ],
+  "en": [
+   "Sign-in: the e-mail address you type identifies your company and shows a clear message if there is a problem."
+  ],
+  "ar": [
+   "تسجيل الدخول: البريد الإلكتروني المُدخَل يحدّد المؤسسة ويعرض رسالة واضحة عند وجود مشكلة."
+  ]
+ },
  "3.75.2": {
   "fr": [
    "Les demandes d'essai passent par un seul point d'entrée, la fiche de Sijil sur la vitrine."

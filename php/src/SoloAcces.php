@@ -1,0 +1,45 @@
+<?php
+/**
+ * Sijil Solo, étape 2 : confirmation de l'adresse e-mail par un lien. Le solo n'est jamais ouvert par simple saisie de l'adresse : un lien à usage unique (15 minutes)
+ * est envoyé à l'adresse, et seule la personne qui lit cette boîte peut le suivre. Fermé tant que config.php n'a pas `solo_actif => true` (l'espace solo arrive à l'étape 3).
+ *  - demander($email) : réponse TOUJOURS identique (« envoyé »), que l'adresse soit libre ou non ; le lien n'est envoyé que si l'adresse n'appartient à aucune entreprise ;
+ *    limites : 3 par heure et par adresse, 10 par heure et par adresse IP, 200 par heure au total.
+ *  - verifier($token) : consomme le lien (usage unique), revérifie que l'adresse est toujours libre, rend l'adresse confirmée.
+ */
+final class SoloAcces {
+    const TTL = 900;
+    public static function actif(): bool { return (bool)conf('solo_actif', false); }
+    private static function cle(string $token): string { return 'SLT_' . hash('sha256', $token); }
+    public static function demander($email): array {
+        if (!self::actif()) throw httpErr("Sijil Solo n'est pas encore ouvert");
+        $email = mb_strtolower(trim((string)$email));
+        if (!Format::validEmail($email) || mb_strlen($email) > 120) throw httpErr('Adresse e-mail invalide');
+        $ip = md5((string)($_SERVER['REMOTE_ADDR'] ?? 'local'));
+        if (!Format::allow('SL_IP_' . $ip, 10, 3600) || !Format::allow('SL_ALL', 200, 3600)) throw httpErr('Trop de demandes en ce moment, réessayez plus tard');
+        if (!Format::allow('SL_' . hash('sha256', $email), 3, 3600)) throw httpErr('Trop de demandes pour cette adresse, réessayez dans une heure');
+        $t0 = microtime(true);
+        if (EmailEspaces::calculer($email)['etat'] === 'solo') {
+            $token = bin2hex(random_bytes(24));
+            Cache::put(self::cle($token), json_encode(['e' => $email]), self::TTL);
+            $lien = rtrim(Mail::shell(), '/') . '/?solo=' . $token;
+            try {
+                Mail::send(['to' => $email, 'subject' => 'Sijil Solo — confirmez votre adresse / Confirm your address / أكّد بريدك', 'cta' => ['label' => 'Confirmer mon adresse', 'url' => $lien],
+                    'body' => "Bonjour,\n\nPour ouvrir votre espace Sijil Solo (gratuit), confirmez votre adresse e-mail avec ce lien (valable 15 minutes, à usage unique) :\n$lien\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez ce message : rien ne sera créé.\n\n---\nHello,\n\nTo open your free Sijil Solo space, confirm your e-mail address with this link (valid for 15 minutes, single use):\n$lien\n\nIf you did not ask for this, ignore this message: nothing will be created.\n\n---\nمرحبًا،\n\nلفتح مساحتك المجانية في Sijil Solo، أكّد بريدك الإلكتروني عبر هذا الرابط (صالح 15 دقيقة، لمرة واحدة):\n$lien\n\nإذا لم تطلب ذلك فتجاهل هذه الرسالة."]);
+            } catch (Throwable $e) { error_log('Lien Solo non envoyé : ' . $e->getMessage()); }
+        }
+        $reste = 0.25 - (microtime(true) - $t0); if ($reste > 0) usleep((int)($reste * 1e6)); // même durée, adresse libre ou non
+        return ['envoye' => true];
+    }
+    /** Adresse confirmée par le lien. Le lien ne sert qu'une fois, même si la vérification échoue. */
+    public static function verifier($token): array {
+        if (!self::actif()) throw httpErr("Sijil Solo n'est pas encore ouvert");
+        $token = (string)$token;
+        if (!Format::allow('SLV_' . md5((string)($_SERVER['REMOTE_ADDR'] ?? 'local')), 20, 3600)) throw httpErr('Trop de tentatives, réessayez plus tard');
+        if (!preg_match('/^[a-f0-9]{48}$/', $token)) throw httpErr('Lien invalide ou expiré', 'LIEN');
+        $v = Cache::get(self::cle($token)); Cache::remove(self::cle($token));
+        $j = $v ? json_decode($v, true) : null;
+        if (!is_array($j) || empty($j['e'])) throw httpErr('Lien invalide ou expiré', 'LIEN');
+        if (EmailEspaces::calculer($j['e'])['etat'] !== 'solo') throw httpErr('Cette adresse est maintenant enregistrée dans une entreprise : connectez-vous chez elle', 'LIEN');
+        return ['email' => $j['e']];
+    }
+}

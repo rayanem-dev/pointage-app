@@ -2,6 +2,10 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.76.0 — 2026-12-22 — Connexion : l'adresse e-mail oriente vers la bonne entreprise
+
+- Écran de connexion : dès que l'adresse e-mail est saisie, l'entreprise correspondante est reconnue et son code est complété ; si l'adresse est enregistrée chez plusieurs entreprises, ou seulement chez une entreprise suspendue ou échue, un message clair l'indique.
+
 ## 3.75.1 — 2026-12-22 — Essai gratuit : un seul parcours
 
 - Sous la connexion, le formulaire de demande d'essai est remplacé par un petit lien « Pas encore client ? Essayer gratuitement » : le visiteur s'enregistre sur la fiche de Sijil, puis reçoit le lien de la démonstration.

@@ -17,6 +17,7 @@ return [
     // 'jawla_admin_key' => '',
     // Clé de chiffrement des sauvegardes (32 caractères aléatoires au moins, jamais dans un dépôt). Facultatif : sans elle, Sijil en génère une dans data/sauvegardes/.cle ; sans cette clé, les sauvegardes ne se relisent pas : la conserver avec elles.
     // 'backup_key' => '',
+    // 'solo_actif' => false,   // Sijil Solo (espace gratuit d'une personne seule, confirmé par lien e-mail) : à passer à true quand l'espace solo est livré
     'debug' => false,                                  // true : affiche le détail des erreurs internes
     'cron_key' => 'changez-moi',                       // clé pour lancer cron.php depuis une URL (si votre hébergeur ne permet que cela)
 ];

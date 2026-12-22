@@ -1080,6 +1080,11 @@
   "عنوان /exec مخصّص (اختياري)"
  ],
  [
+  "Adresse confirmée",
+  "Address confirmed",
+  "تم تأكيد العنوان"
+ ],
+ [
   "Adresse dédiée : https://script.google.com/macros/s/…/exec",
   "Dedicated address: https://script.google.com/macros/s/…/exec",
   "العنوان المخصّص: https://script.google.com/macros/s/…/exec"
@@ -3538,6 +3543,11 @@
   "E-mail du contact client invalide",
   "Invalid client contact e-mail",
   "البريد الإلكتروني لجهة اتصال الزبون غير صالح"
+ ],
+ [
+  "E-mail déjà enregistré chez",
+  "E-mail already registered with",
+  "البريد الإلكتروني مسجَّل لدى"
  ],
  [
   "E-mail d’accès",
@@ -6420,6 +6430,11 @@
   "مرتبط بفريقك."
  ],
  [
+  "Recevoir mon lien de confirmation",
+  "Send me my confirmation link",
+  "إرسال رابط التأكيد"
+ ],
+ [
   "Rechargez la grille pour voir le résultat.",
   "Reload the grid to see the result.",
   "أعد تحميل الجدول لرؤية النتيجة."
@@ -7173,6 +7188,11 @@
   "Si l'e-mail de notification ne peut pas partir (adresse absente ou invalide, limite d'envoi de Google), la raison est indiquée au moment de l'envoi ; le document est bien dans l'espace de l'agent.",
   "If the notification e-mail cannot be sent (missing or invalid address, Google sending limit), the reason is shown at sending time; the document is in the agent's space.",
   "إذا تعذّر إرسال بريد الإشعار (عنوان مفقود أو غير صالح، حد الإرسال لدى Google) يُذكر السبب عند الإرسال؛ والمستند موجود في مساحة العون."
+ ],
+ [
+  "Si l’adresse est valide, un lien de confirmation vient d’être envoyé. Il est valable 15 minutes.",
+  "If the address is valid, a confirmation link has just been sent. It is valid for 15 minutes.",
+  "إذا كان العنوان صحيحًا فقد أُرسل رابط تأكيد، وهو صالح 15 دقيقة."
  ],
  [
   "Si une liste vous semble périmée ou incohérente, « Actualiser les données » force la relecture des données. Rechargez aussi la page (Ctrl+F5) pour récupérer la dernière version de l’application.",
@@ -7995,6 +8015,11 @@
   "تعليقك أو سؤالك أو مشكلة صادفتها…"
  ],
  [
+  "Votre entreprise",
+  "Your company",
+  "شركتكم"
+ ],
+ [
   "Votre licence se termine aujourd’hui",
   "Your license ends today",
   "تنتهي رخصتك اليوم"
@@ -8115,6 +8140,11 @@
   "مركبة موضوعة تحت التصرف (VH)"
  ],
  [
+  "Vérification du lien…",
+  "Checking the link…",
+  "جارٍ التحقق من الرابط…"
+ ],
+ [
   "Vérification…",
   "Checking…",
   "جارٍ التحقق…"
@@ -8133,6 +8163,16 @@
   "Zone vide ? Cliquez sur « Ouvrir dans un onglet ».",
   "Blank area? Click \"Open in a tab\".",
   "المنطقة فارغة؟ انقر «فتح في علامة تبويب»."
+ ],
+ [
+  "a une licence expirée",
+  "has an expired licence",
+  "رخصتها منتهية"
+ ],
+ [
+  "a une licence échue (consultation seule)",
+  "has an expired licence (read-only)",
+  "رخصتها منتهية (للاطلاع فقط)"
  ],
  [
   "admin",
@@ -8163,6 +8203,11 @@
   "au",
   "to",
   "إلى"
+ ],
+ [
+  "aucune entreprise ne connaît cette adresse. Utilisez Sijil gratuitement pour suivre votre propre rotation.",
+  "no company knows this address. Use Sijil for free to follow your own rotation.",
+  "لا توجد مؤسسة بهذا العنوان. استعمل Sijil مجانًا لمتابعة مناوبتك الشخصية."
  ],
  [
   "aussi écrit : ",
@@ -8228,6 +8273,11 @@
   "consultation seule, blocage dans",
   "read-only, blocked in",
   "اطلاع فقط، الحجب بعد"
+ ],
+ [
+  "contactez-la.",
+  "please contact them.",
+  "يُرجى التواصل معها."
  ],
  [
   "contrat",
@@ -8353,6 +8403,11 @@
   "espace éditeur",
   "publisher space",
   "فضاء الناشر"
+ ],
+ [
+  "est suspendue",
+  "is suspended",
+  "موقوفة"
  ],
  [
   "et",
