@@ -11,7 +11,7 @@ AddType application/manifest+json .webmanifest
   Require all denied
 </FilesMatch>
 # les fichiers .json restent fermés, sauf version.json (lu par la vitrine jawladev.com), manifest.json (installation sur l'écran d'accueil), nouveautes.json (notes de version publiques, lues par la vitrine) et naim-kb.json (textes d'aide lus par l'assistant Naïm de JawlaDev)
-<FilesMatch "^(?!(version|manifest|nouveautes|naim-kb)\.json$).+\.json$">
+<FilesMatch "^(?!(version|manifest|nouveautes|naim-kb|assetlinks)\.json$).+\.json$">
   Require all denied
 </FilesMatch>
 <Files "_boot.php">

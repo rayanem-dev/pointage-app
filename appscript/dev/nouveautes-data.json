@@ -1,4 +1,15 @@
 {
+ "3.92.0": {
+  "fr": [
+   "L'application Android de Sijil est en préparation : la même application, en plein écran sur votre téléphone."
+  ],
+  "en": [
+   "The Sijil Android app is being prepared: the same app, full screen on your phone."
+  ],
+  "ar": [
+   "تطبيق Sijil لنظام Android قيد الإعداد: نفس التطبيق بملء الشاشة على هاتفك."
+  ]
+ },
  "3.91.0": {
   "fr": [
    "Sijil Solo : vues 3 et 6 mois en frise, Ramadan et jours fériés en évidence, modification de votre pointage, simulation, et impression en PDF ou Word."

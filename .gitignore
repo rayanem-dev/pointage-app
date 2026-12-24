@@ -6,3 +6,14 @@ appscript/.clasp.json
 appscript/.deployment-id
 __pycache__/
 *.pyc
+
+# Android : jamais de clé ni de paquet signé dans le dépôt
+*.keystore
+*.jks
+android/app/
+android/build/
+android/.gradle/
+android/*.apk
+android/*.aab
+android/local.properties
+android/empreinte.txt

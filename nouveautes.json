@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.92.0",
+   "date": "2026-12-24",
+   "fr": [
+    "L'application Android de Sijil est en préparation : la même application, en plein écran sur votre téléphone."
+   ],
+   "en": [
+    "The Sijil Android app is being prepared: the same app, full screen on your phone."
+   ],
+   "ar": [
+    "تطبيق Sijil لنظام Android قيد الإعداد: نفس التطبيق بملء الشاشة على هاتفك."
+   ]
+  },
+  {
    "version": "3.91.0",
    "date": "2026-12-24",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "تمهيد لـ Sijil Solo: صيانة تلقائية للحسابات غير النشطة ونسخة احتياطية مخصصة."
-   ]
-  },
-  {
-   "version": "3.78.0",
-   "date": "2026-12-22",
-   "fr": [
-    "Préparation de Sijil Solo : les écrans de l'espace personnel (calendrier, congés, événements) sont en place."
-   ],
-   "en": [
-    "Getting ready for Sijil Solo: the personal space screens (calendar, leave, events) are in place."
-   ],
-   "ar": [
-    "تمهيد لـ Sijil Solo: شاشات المساحة الشخصية (التقويم والإجازات والأحداث) جاهزة."
    ]
   }
  ]

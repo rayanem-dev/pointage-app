@@ -2,6 +2,10 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.92.0 — 2026-12-24 — Préparation de l'application Android
+
+- L'application Android de Sijil (Sijil et Sijil Solo dans le même paquet) est en préparation : elle ouvrira la même application en plein écran sur le téléphone.
+
 ## 3.91.0 — 2026-12-24 — Sijil Solo : frise 3 et 6 mois, Ramadan, simulation, impression
 
 - Sijil Solo : les vues 3 et 6 mois reprennent la frise de Sijil (un jour par colonne, défilement sur téléphone, démarrage sur aujourd'hui).

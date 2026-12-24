@@ -1,0 +1,66 @@
+# Construction de l'application Android de Sijil (TWA, Bubblewrap). Lancement manuel : Actions → « Construire Sijil Android ».
+# Secrets facultatifs du dépôt (du propriétaire) : ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_PASSWORD, ANDROID_KEY_ALIAS.
+# Sans eux : clé de TEST jetable (créée ici, détruite à la fin) — le paquet obtenu ne peut PAS être publié. Rien n'est envoyé au Play Store par ce workflow.
+name: Construire Sijil Android
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: "Code de version (entier qui augmente à chaque envoi au Play Store)"
+        default: "1"
+      version_name:
+        description: "Nom de version affiché"
+        default: "1.0.0"
+permissions:
+  contents: read
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: android-actions/setup-android@v3
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Bubblewrap
+        run: npm install -g @bubblewrap/cli@1.22.2
+      - name: Clé de signature
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KP: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KA: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -n "$KS" ] && [ -n "$KSP" ]; then
+            echo "$KS" | base64 -d > sijil-android.keystore
+            echo "BUBBLEWRAP_KEYSTORE_PASSWORD=$KSP" >> "$GITHUB_ENV"; echo "BUBBLEWRAP_KEY_PASSWORD=${KP:-$KSP}" >> "$GITHUB_ENV"
+            [ -n "$KA" ] && sed -i "s/\"alias\": \"sijil\"/\"alias\": \"$KA\"/" twa-manifest.json
+            echo "Clé du propriétaire utilisée."
+          else
+            P=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 20)
+            keytool -genkeypair -noprompt -keystore sijil-android.keystore -alias sijil -keyalg RSA -keysize 2048 -validity 30 -storepass "$P" -keypass "$P" -dname "CN=Sijil TEST, O=JawlaDev"
+            echo "BUBBLEWRAP_KEYSTORE_PASSWORD=$P" >> "$GITHUB_ENV"; echo "BUBBLEWRAP_KEY_PASSWORD=$P" >> "$GITHUB_ENV"
+            echo "::warning::Clé de TEST jetable : paquet non publiable."
+          fi
+      - name: Réglages Bubblewrap et versions
+        run: |
+          mkdir -p ~/.bubblewrap
+          echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
+          sed -i "s/\"appVersionCode\": [0-9]*/\"appVersionCode\": ${{ inputs.version_code }}/; s/\"appVersion\": \"[^\"]*\"/\"appVersion\": \"${{ inputs.version_name }}\"/; s/\"appVersionName\": \"[^\"]*\"/\"appVersionName\": \"${{ inputs.version_name }}\"/" twa-manifest.json
+      - name: Générer le projet et construire
+        run: |
+          yes "" | bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json || true
+          bubblewrap build --skipPwaValidation --manifest=./twa-manifest.json
+          keytool -list -v -keystore sijil-android.keystore -alias "$(grep -o '"alias": "[^"]*"' twa-manifest.json | cut -d'"' -f4)" -storepass "$BUBBLEWRAP_KEYSTORE_PASSWORD" | grep "SHA256:" | sed 's/^ *//' | tee empreinte.txt
+      - name: Résultats (aucune clé dedans)
+        uses: actions/upload-artifact@v4
+        with:
+          name: sijil-android
+          path: |
+            android/app-release-bundle.aab
+            android/app-release-signed.apk
+            android/empreinte.txt

@@ -157,3 +157,9 @@ Nouvelles colonnes `contrat_debut` et `contrat_fin` dans la table `agents` (pré
 - Table `solo_jours` (jour modifié : T, R, ABS ; supprimée quand identique au prévu ; incluse dans la sauvegarde SOLO, une sauvegarde plus ancienne reste restaurable) ; route `soloJourSave` (écriture, démonstration refusée). Colonnes `solos.entreprise` et `solos.departement` (facultatives, imprimées).
 - Interface : frise 3 / 6 mois (`soloFrise`, mêmes classes que la grille de l'entreprise), simulation à l'écran seulement (`S.soloSimMap`), impression par iframe (PDF du navigateur) et Word (HTML `.doc`, sans en-tête d'entreprise). ATTENTION : ne jamais écrire `</body>` ni `</head>` en clair dans `App.html` (index.php les remplace pour injecter les briques).
 - `Auto::opportuniste()` (appelée par `me` et `soloMoi`) : sans cron.php (`hasTrigger` faux), au plus une exécution de `Auto::run` par demi-heure, qui ne pose pas `CRON_LAST`. Test : `php tests/solo_jours.php` (29).
+
+### 3.92 — Application Android (TWA)
+- `android/` : `twa-manifest.json` (Bubblewrap, `com.jawladev.sijil`, minSdk 24, aucune clé), `README.md` (ce que fait le propriétaire : compte Play, clé de signature gardée chez lui, empreinte SHA-256 publique). Un seul paquet pour Sijil et Sijil Solo (même origine).
+- `.github/workflows/android.yml` (manuel) : secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD`, `ANDROID_KEY_ALIAS` ; sans eux, clé de TEST jetable (paquet non publiable). Produit `.aab`, `.apk`, `empreinte.txt` en artefact. Rien n'est envoyé au Play Store.
+- `php/public/.well-known/assetlinks.json` (liste d'empreintes vide jusqu'à ce que le propriétaire donne la sienne) + exception `.htaccess` pour `assetlinks.json`.
+- Essayé en local : projet généré par `bubblewrap update` sans erreur ; la compilation Gradle a échoué ici (Maven Central répond 429 depuis le proxy du bac à sable) : à faire par le workflow.
