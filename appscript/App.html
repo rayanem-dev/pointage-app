@@ -588,7 +588,7 @@ function soloMenu(ev, j, simulation, choisir) {
   setTimeout(function () { document.addEventListener('click', function f(e2) { if (!m.contains(e2.target)) { m.remove(); document.removeEventListener('click', f); } }); }, 0);
 }
 // Grille d'un mois (calendrier)
-function soloGrille(mois, jours, onClic) {
+function soloGrille(mois, jours, onClic, compact) {
   var sem = soloJoursSemaine(); var premier = new Date(Date.UTC(+mois.slice(0, 4), +mois.slice(5, 7) - 1, 1)).getUTCDay(); var decal = (premier + 6) % 7; var cells = []; var auj = soloAujourdhui();
   sem.forEach(function (n) { cells.push(h('div', { class: 'solo-dow' }, n)); });
   for (var i = 0; i < decal; i++) cells.push(h('div', { class: 'solo-vide' }));
@@ -599,7 +599,7 @@ function soloGrille(mois, jours, onClic) {
       h('b', null, String(+j.date.slice(8))), j.statut ? h('small', null, j.conge ? '✈' : j.statut) : null,
       j.ferie.length || j.evenements.length ? h('span', { class: 'solo-pts', 'aria-hidden': 'true' }, (j.ferie.length ? (j.ferie_type === 'religieuse' ? '☪' : '★') : '') + (j.evenements.length ? '●' : '')) : null));
   });
-  return h('div', { class: 'solo-grille' }, cells);
+  return h('div', { class: 'solo-grille' + (compact ? ' compact' : '') }, cells);
 }
 // Vue frise (3 ou 6 mois) : une ligne, une colonne par jour, comme le pointage de l'entreprise ; adaptée au téléphone (défilement horizontal, démarre sur aujourd'hui)
 function soloFrise(cles, tous, vue, onClic, tot) {
@@ -753,7 +753,8 @@ function SoloCalendrierPage() {
     var nav = h('div', { class: 'solo-nav' }, h('button', { type: 'button', 'aria-label': tr('Mois précédent'), onclick: function () { aller(-vue); } }, LANG === 'ar' ? '›' : '‹'),
       h('h2', { style: 'margin:0;text-transform:capitalize;text-align:center' }, vue === 1 ? soloMois(mois) : soloMois(cles[0]) + ' → ' + soloMois(cles[vue - 1])),
       h('button', { type: 'button', 'aria-label': tr('Mois suivant'), onclick: function () { aller(vue); } }, LANG === 'ar' ? '‹' : '›'));
-    var corps = vue === 1 ? soloGrille(mois, tous, clic) : soloFrise(cles, tous, vue, clic, tot);
+    // 1 mois : calendrier ; 3 mois : frise ; 6 mois : six petits calendriers côte à côte (tout tient dans la largeur, sans défilement horizontal)
+    var corps = vue === 1 ? soloGrille(mois, tous, clic) : vue === 3 ? soloFrise(cles, tous, vue, clic, tot) : h('div', { class: 'solo-multi' }, cles.map(function (k) { return h('div', { class: 'solo-mini' }, h('h3', { style: 'margin:0 0 4px;text-transform:capitalize;font-size:.95rem' }, soloMois(k)), soloGrille(k, tous.filter(function (j) { return j.date.slice(0, 7) === k; }), clic, true)); }));
     var ramJ = tous.filter(function (j) { return j.ramadan; });
     nodes.push(h('section', { class: 'card' }, nav, ramJ.length ? h('p', { class: 'ramadan-bandeau' }, '☪ ' + tr('Ramadan') + ' : ' + frDate(ramJ[0].date) + ' → ' + frDate(ramJ[ramJ.length - 1].date)) : null, corps,
       h('p', { class: 'solo-legende muted' }, h('span', { class: 'lg st-T' }, 'T'), ' ', tr('Travail'), ' · ', h('span', { class: 'lg st-R' }, 'R'), ' ', tr('Maison'), ' · ', h('span', { class: 'lg st-ABS' }, 'ABS'), ' ', tr('Absence'), ' · ✈ ', tr('Congé'), ' · ', h('span', { class: 'ferchip fer-n' }, '★ ' + tr('Férié national')), ' ', h('span', { class: 'ferchip fer-r' }, '☪ ' + tr('Férié religieux')), ' ', h('span', { class: 'ferchip ramadan-chip' }, tr('Ramadan')), ' · ● ', tr('Événement'), ' · ', tr('contour pointillé = pointage modifié')),

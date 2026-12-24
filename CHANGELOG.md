@@ -2,6 +2,10 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.93.1 — 2026-12-24 — Sijil Solo : vue 6 mois sans défilement
+
+- Sijil Solo : la vue 6 mois affiche six petits calendriers côte à côte (deux colonnes sur téléphone, trois sur écran large), sans défilement horizontal.
+
 ## 3.93.0 — 2026-12-24 — Sijil Solo : vrai fichier Word
 
 - Sijil Solo : le bouton « Word (.docx) » produit un vrai document Word (calendriers colorés, jours fériés, Ramadan, totaux), sans en-tête d'entreprise.

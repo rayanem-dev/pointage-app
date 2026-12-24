@@ -1,4 +1,15 @@
 {
+ "3.93.1": {
+  "fr": [
+   "Sijil Solo : la vue 6 mois montre six petits calendriers côte à côte, sans défilement sur le côté."
+  ],
+  "en": [
+   "Sijil Solo: the 6-month view shows six small calendars side by side, with no sideways scrolling."
+  ],
+  "ar": [
+   "Sijil Solo: عرض 6 أشهر يعرض ستة تقاويم صغيرة جنبًا إلى جنب دون تمرير جانبي."
+  ]
+ },
  "3.93.0": {
   "fr": [
    "Sijil Solo : le bouton Word crée maintenant un vrai document Word (.docx), avec calendriers en couleurs, jours fériés et Ramadan."

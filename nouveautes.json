@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.93.1",
+   "date": "2026-12-24",
+   "fr": [
+    "Sijil Solo : la vue 6 mois montre six petits calendriers côte à côte, sans défilement sur le côté."
+   ],
+   "en": [
+    "Sijil Solo: the 6-month view shows six small calendars side by side, with no sideways scrolling."
+   ],
+   "ar": [
+    "Sijil Solo: عرض 6 أشهر يعرض ستة تقاويم صغيرة جنبًا إلى جنب دون تمرير جانبي."
+   ]
+  },
+  {
    "version": "3.93.0",
    "date": "2026-12-24",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "تمهيد لـ Sijil Solo: نسخة تجريبية للقراءة فقط من المساحة الشخصية جاهزة."
-   ]
-  },
-  {
-   "version": "3.80.0",
-   "date": "2026-12-22",
-   "fr": [
-    "Une personne qui utilisait Sijil Solo et rejoint votre entreprise peut récupérer sa rotation en toute confidentialité."
-   ],
-   "en": [
-    "Someone who used Sijil Solo and joins your company can retrieve their rotation, in full confidentiality."
-   ],
-   "ar": [
-    "يمكن لمن كان يستعمل Sijil Solo وانضمّ إلى مؤسستكم استرجاع مناوبته بسرّية تامة."
    ]
   }
  ]
