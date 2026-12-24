@@ -855,6 +855,11 @@
   "سنة"
  ],
  [
+  "1 mois",
+  "1 month",
+  "شهر واحد"
+ ],
+ [
   "1. Fiche de pointage ",
   "1. Attendance sheet ",
   "1. ورقة الحضور "
@@ -4740,6 +4745,11 @@
   "الأيام"
  ],
  [
+  "Jours de congé",
+  "Leave days",
+  "أيام العطلة"
+ ],
+ [
   "Jours de présence",
   "Days present",
   "أيام الحضور"
@@ -4775,6 +4785,11 @@
   "أيام العمل (T)"
  ],
  [
+  "Jours fériés",
+  "Public holidays",
+  "الأعياد الرسمية"
+ ],
+ [
   "Jours fériés : ",
   "Public holidays: ",
   "الأعياد الرسمية: "
@@ -4793,6 +4808,11 @@
   "Jours restants dans cette période",
   "Days left in this period",
   "الأيام المتبقية في هذه الفترة"
+ ],
+ [
+  "Jours à la maison",
+  "Days at home",
+  "أيام في البيت"
  ],
  [
   "Juillet",
@@ -6580,6 +6600,11 @@
   "التغيير القادم: "
  ],
  [
+  "Prochain congé",
+  "Next leave",
+  "العطلة القادمة"
+ ],
+ [
   "Profil",
   "Profile",
   "الملف"
@@ -6693,6 +6718,11 @@
   "Période : indiquez un mois et une année (ex. mars 2026 ou 03/2026)",
   "Period: enter a month and a year (e.g. March 2026 or 03/2026)",
   "الفترة: أدخل شهرًا وسنة (مثال مارس 2026 أو 03/2026)"
+ ],
+ [
+  "Période affichée",
+  "Period shown",
+  "الفترة المعروضة"
  ],
  [
   "Période d'essai",
@@ -7290,6 +7320,11 @@
   "توزيع الأفراد"
  ],
  [
+  "Répartition par mois",
+  "Breakdown by month",
+  "التوزيع حسب الشهر"
+ ],
+ [
   "Répondre",
   "Reply",
   "رد"
@@ -7798,6 +7833,11 @@
   "Sur l'accueil de l'agent : le solde (T − CR) que l'agent aura le jour de son départ en congé, ou de sa reprise.",
   "On the agent's home page: the balance (T − CR) the agent will have on the day they leave on leave, or return.",
   "في الصفحة الرئيسية للعون: الرصيد (T − CR) الذي سيكون لديه يوم مغادرته في إجازة أو عودته."
+ ],
+ [
+  "Sur la période",
+  "Over the period",
+  "خلال الفترة"
  ],
  [
   "Suspendre ou laisser expirer la licence bloque aussitôt la connexion et les sessions ouvertes de ce client, sans toucher aux autres. Le lien d'invitation fonctionne aussi en QR code.",
@@ -8703,6 +8743,11 @@
   "au",
   "to",
   "إلى"
+ ],
+ [
+  "au travail",
+  "at work",
+  "في العمل"
  ],
  [
   "aucune entreprise ne connaît cette adresse. Utilisez Sijil gratuitement pour suivre votre propre rotation.",

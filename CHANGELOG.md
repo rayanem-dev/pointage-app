@@ -2,6 +2,12 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.88.0 — 2026-12-24 — Sijil Solo : vue 3 et 6 mois, jauges
+
+- Sijil Solo : choisissez d'afficher 1, 3 ou 6 mois de calendrier d'un coup, avec la rotation, les congés, les fériés et les événements.
+- Une jauge en anneau montre l'avancement de la période en cours, une seconde la part de jours au travail ; des tuiles comptent les jours de travail, de maison, de congé et fériés sur la période affichée.
+- Un graphique en barres compare les mois (travail, maison, congé) quand 3 ou 6 mois sont affichés ; le prochain congé et le prochain événement sont rappelés.
+
 ## 3.87.0 — 2026-12-24 — Mon profil
 
 - Chaque personne a une pastille en haut de l'écran (sa photo, sinon son initiale) qui ouvre « Mon profil » : photo, nom, date de naissance et reliquat de départ.

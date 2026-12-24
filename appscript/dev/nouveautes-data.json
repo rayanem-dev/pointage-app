@@ -1,4 +1,15 @@
 {
+ "3.88.0": {
+  "fr": [
+   "Sijil Solo affiche maintenant 1, 3 ou 6 mois d'un coup, avec des jauges, des statistiques et un graphique pour mieux voir vos jours de travail, de maison et de congé."
+  ],
+  "en": [
+   "Sijil Solo now shows 1, 3 or 6 months at once, with gauges, statistics and a chart to better see your work, home and leave days."
+  ],
+  "ar": [
+   "يعرض Sijil Solo الآن شهرًا أو 3 أو 6 أشهر دفعة واحدة، مع مؤشرات وإحصاءات ورسم بياني لرؤية أيام العمل والبيت والعطلة بوضوح."
+  ]
+ },
  "3.87.0": {
   "fr": [
    "Une pastille avec votre photo en haut de l'écran ouvre « Mon profil » : vous y voyez vos informations et pouvez demander une correction à votre responsable."

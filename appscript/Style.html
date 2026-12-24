@@ -242,6 +242,13 @@ select.langsel { width: auto; padding: 3px 6px; font-size: .8rem; }
 .solo-legende .lg { display: inline-block; min-width: 20px; text-align: center; border-radius: 4px; padding: 0 4px; color: #fff; font-weight: 700; }
 .solo-liste { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
 .solo-liste li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.solo-barre { height: 10px; border-radius: 6px; background: var(--track, #e5e7eb); overflow: hidden; margin: 8px 0 6px; } .solo-barre i { display: block; height: 100%; border-radius: 6px; }
+.solo-vues { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; } .solo-vues button { min-width: 84px; }
+.solo-stats { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.solo-tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; flex: 1; min-width: 240px; }
+.solo-tuile { display: flex; flex-direction: column; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); } .solo-tuile b { font-size: 1.5rem; line-height: 1.1; }
+.solo-multi { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+.solo-grille.compact { gap: 2px; } .solo-grille.compact .solo-jour { min-height: 38px; padding: 2px 1px; } .solo-grille.compact .solo-jour b { font-size: .8rem; } .solo-grille.compact .solo-jour small { font-size: .6rem; } .solo-grille.compact .solo-pts { font-size: .5rem; }
 @media (max-width: 480px) { .solo-jour { min-height: 46px; } .solo-hero-n { font-size: 2.8rem; min-width: 64px; } }
 .helpflash { animation: helpflash 2s ease-out 1; } @keyframes helpflash { from { background: var(--accent-soft, rgba(22,89,141,.18)); } to { background: transparent; } }
 </style>

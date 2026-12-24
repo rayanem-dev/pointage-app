@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.88.0",
+   "date": "2026-12-24",
+   "fr": [
+    "Sijil Solo affiche maintenant 1, 3 ou 6 mois d'un coup, avec des jauges, des statistiques et un graphique pour mieux voir vos jours de travail, de maison et de congé."
+   ],
+   "en": [
+    "Sijil Solo now shows 1, 3 or 6 months at once, with gauges, statistics and a chart to better see your work, home and leave days."
+   ],
+   "ar": [
+    "يعرض Sijil Solo الآن شهرًا أو 3 أو 6 أشهر دفعة واحدة، مع مؤشرات وإحصاءات ورسم بياني لرؤية أيام العمل والبيت والعطلة بوضوح."
+   ]
+  },
+  {
    "version": "3.87.0",
    "date": "2026-12-24",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "تحت شاشة الدخول، رابط صغير «جرّبوه مجانًا» يحلّ محل نموذج طلب التجربة."
-   ]
-  },
-  {
-   "version": "3.75.0",
-   "date": "2026-12-22",
-   "fr": [
-    "Préparation de Sijil Solo : l'adresse e-mail saisie à la connexion est reconnue pour vous orienter vers la bonne entreprise."
-   ],
-   "en": [
-    "Getting ready for Sijil Solo: the e-mail address entered at sign-in is recognised to take you to the right company."
-   ],
-   "ar": [
-    "تمهيد لـ Sijil Solo: يتم التعرّف على البريد الإلكتروني المُدخَل عند الدخول لتوجيهك إلى المؤسسة الصحيحة."
    ]
   }
  ]

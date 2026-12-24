@@ -548,40 +548,81 @@ function SoloRotationForm(u, onDone) {
     h('div', { class: 'row' }, field('Actuellement', st), field('Depuis le (premier jour de la période en cours)', depuis), field('Jours restants dans cette période', reliquat, '', tr('Si vous le renseignez, la date de début est calculée pour vous : aujourd’hui compris.'))), box, btn);
 }
 
-// Page principale : compteur + calendrier du mois
+// Jauge en anneau (SVG) : pct de 0 à 100, texte au centre
+function soloAnneau(pct, centre, sous, couleur, taille) {
+  var R = 42, circ = 2 * Math.PI * R, t = taille || 120; var d = document.createElement('div'); d.style.cssText = 'position:relative;width:' + t + 'px;height:' + t + 'px;flex:none';
+  d.innerHTML = '<svg viewBox="0 0 100 100" width="' + t + '" height="' + t + '" aria-hidden="true"><circle cx="50" cy="50" r="' + R + '" fill="none" stroke="var(--track,#e5e7eb)" stroke-width="9"/><circle cx="50" cy="50" r="' + R + '" fill="none" stroke="' + couleur + '" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + (circ * Math.max(0, Math.min(100, pct)) / 100).toFixed(1) + ' ' + circ.toFixed(1) + '" transform="rotate(-90 50 50)"/></svg>';
+  var c = h('div', { style: 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;text-align:center' }, h('b', { style: 'font-size:' + Math.round(t * 0.26) + 'px' }, centre), sous ? h('small', { class: 'muted', style: 'font-size:.7rem' }, sous) : null);
+  d.appendChild(c); return d;
+}
+// Une tuile de chiffre
+function soloTuile(valeur, libelle, couleur) { return h('div', { class: 'solo-tuile', style: 'border-inline-start:4px solid ' + couleur }, h('b', null, String(valeur)), h('small', { class: 'muted' }, libelle)); }
+// Barres empilées par mois : travail / repos / congé
+function soloBarres(parMois) {
+  var max = 1; parMois.forEach(function (m) { max = Math.max(max, m.T + m.R + m.C); });
+  var svgH = 120, W = Math.max(280, parMois.length * 64), bw = Math.min(36, Math.floor(W / parMois.length) - 14), out = '';
+  parMois.forEach(function (m, i) {
+    var x = i * (W / parMois.length) + (W / parMois.length - bw) / 2, y = svgH, tot = m.T + m.R + m.C;
+    [['T', 'var(--c-T)', m.T, 'Travail'], ['R', 'var(--c-R)', m.R, 'Maison'], ['C', 'var(--accent)', m.C, 'Congé']].forEach(function (q) { if (!q[2]) return; var hh = q[2] / max * (svgH - 8); y -= hh; out += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw + '" height="' + hh.toFixed(1) + '" rx="3" fill="' + q[1] + '"><title>' + tr(q[3]) + ' : ' + q[2] + '</title></rect>'; });
+    out += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (svgH + 14) + '" text-anchor="middle" font-size="11" fill="currentColor">' + m.nom + '</text><text x="' + (x + bw / 2).toFixed(1) + '" y="' + (y - 3).toFixed(1) + '" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">' + tot + '</text>';
+  });
+  var d = document.createElement('div'); d.style.cssText = 'overflow-x:auto'; d.innerHTML = '<svg viewBox="0 -10 ' + W + ' ' + (svgH + 28) + '" width="100%" style="max-width:' + W + 'px;min-width:260px" role="img" aria-label="' + tr('Répartition par mois') + '">' + out + '</svg>'; return d;
+}
+// Grille d'un mois (affichage compact quand plusieurs mois sont montrés)
+function soloGrille(mois, jours, compact) {
+  var sem = soloJoursSemaine(); var premier = new Date(Date.UTC(+mois.slice(0, 4), +mois.slice(5, 7) - 1, 1)).getUTCDay(); var decal = (premier + 6) % 7; var cells = []; var auj = soloAujourdhui();
+  sem.forEach(function (n) { cells.push(h('div', { class: 'solo-dow' }, n)); });
+  for (var i = 0; i < decal; i++) cells.push(h('div', { class: 'solo-vide' }));
+  jours.forEach(function (j) {
+    var cls = 'solo-jour' + (j.statut ? ' st-' + j.statut : '') + (j.conge ? ' conge' : '') + (j.date === auj ? ' auj' : '') + (j.ferie.length ? ' ferie' : '');
+    var tip = [j.ferie.join(', '), j.conge ? tr('Congé') : ''].concat(j.evenements.map(function (e) { return (e.auto ? tr(e.libelle) : e.libelle) + ' — ' + soloPresence(e.presence); })).filter(Boolean).join('\n');
+    cells.push(h('button', { type: 'button', class: cls, title: tip, onclick: function () { S.soloJour = j.date; S.path = '/agenda'; render(); } },
+      h('b', null, String(+j.date.slice(8))), j.statut ? h('small', null, j.conge ? '✈' : j.statut) : null,
+      j.ferie.length || j.evenements.length ? h('span', { class: 'solo-pts', 'aria-hidden': 'true' }, (j.ferie.length ? '★' : '') + (j.evenements.length ? '●' : '')) : null));
+  });
+  return h('div', { class: 'solo-grille' + (compact ? ' compact' : '') }, cells);
+}
+
+// Page principale : jauges, vue 1 / 3 / 6 mois, statistiques, calendrier
 function SoloCalendrierPage() {
   var u = S.user; var wrap = h('div', { style: 'display:grid;gap:16px' });
   if (!u.configure) { wrap.appendChild(SoloRotationForm(u, function (r) { soloRafraichir(r); })); return wrap; }
-  var mois = S.soloMois || soloAujourdhui().slice(0, 7); var zone = h('div', { style: 'display:grid;gap:16px' }, loading());
-  function aller(n) { var d = new Date(Date.UTC(+mois.slice(0, 4), +mois.slice(5, 7) - 1 + n, 1)); S.soloMois = d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2); render(); }
-  call('soloCalendrier', mois).then(function (d) {
-    var c = d.compteur, nodes = [];
+  var vue = S.soloVue || 0; if (!vue) { try { vue = +localStorage.getItem('soloVue') || 1; } catch (e) { vue = 1; } if ([1, 3, 6].indexOf(vue) < 0) vue = 1; } var mois = S.soloMois || soloAujourdhui().slice(0, 7); var zone = h('div', { style: 'display:grid;gap:16px' }, loading());
+  function decaler(k, n) { var d = new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1 + n, 1)); return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2); }
+  function aller(n) { S.soloMois = decaler(mois, n); render(); }
+  var cles = []; for (var i = 0; i < vue; i++) cles.push(decaler(mois, i));
+  Promise.all(cles.map(function (k) { return call('soloCalendrier', k); })).then(function (res) {
+    var d = res[0], c = d.compteur, nodes = [], auj = soloAujourdhui();
     if (c && !c.avant) {
-      var travail = c.statut === 'T';
+      var travail = c.statut === 'T'; var coul = travail ? 'var(--c-T)' : 'var(--c-R)'; var pct = c.total ? Math.round(c.jour / c.total * 100) : 0;
       nodes.push(h('section', { class: 'card solo-hero ' + (travail ? 'is-T' : 'is-R') },
-        h('div', { class: 'solo-hero-n', 'aria-hidden': 'true' }, String(c.restants)),
-        h('div', null, h('div', { class: 'solo-hero-t' }, travail ? tr('Je suis au travail') : tr('Je suis à la maison')),
+        soloAnneau(pct, String(c.restants), plural(c.restants, 'jour').replace(/^\d+\s*/, ''), coul, 124),
+        h('div', { style: 'flex:1;min-width:200px' }, h('div', { class: 'solo-hero-t' }, travail ? tr('Je suis au travail') : tr('Je suis à la maison')),
           h('div', null, tr('Encore') + ' ' + plural(c.restants, 'jour') + ' ' + tr(travail ? 'avant mon retour à la maison' : 'avant mon départ') + ' — ' + frDate(c.prochain.date)),
-          h('small', { class: 'muted' }, tr('Jour') + ' ' + c.jour + ' ' + tr('sur') + ' ' + c.total + ' · ' + tr('Rotation') + ' ' + d.rotation.replace('/', ' / ')))));
+          h('div', { class: 'solo-barre', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': c.total, 'aria-valuenow': c.jour }, h('i', { style: 'width:' + pct + '%;background:' + coul })),
+          h('small', { class: 'muted' }, tr('Jour') + ' ' + c.jour + ' ' + tr('sur') + ' ' + c.total + ' · ' + pct + ' % · ' + tr('Rotation') + ' ' + d.rotation.replace('/', ' / ')))));
     } else if (c && c.avant) nodes.push(h('section', { class: 'card' }, h('p', null, tr('Votre rotation commence le') + ' ' + frDate(c.debut) + '.')));
-    var sem = soloJoursSemaine(); var premier = new Date(Date.UTC(+mois.slice(0, 4), +mois.slice(5, 7) - 1, 1)).getUTCDay(); var decal = (premier + 6) % 7; var cells = [];
-    sem.forEach(function (n) { cells.push(h('div', { class: 'solo-dow' }, n)); });
-    for (var i = 0; i < decal; i++) cells.push(h('div', { class: 'solo-vide' }));
-    var auj = soloAujourdhui();
-    d.jours.forEach(function (j) {
-      var cls = 'solo-jour' + (j.statut ? ' st-' + j.statut : '') + (j.conge ? ' conge' : '') + (j.date === auj ? ' auj' : '') + (j.ferie.length ? ' ferie' : '');
-      var tip = [j.ferie.join(', '), j.conge ? tr('Congé') : ''].concat(j.evenements.map(function (e) { return (e.auto ? tr(e.libelle) : e.libelle) + ' — ' + soloPresence(e.presence); })).filter(Boolean).join('\n');
-      var cell = h('button', { type: 'button', class: cls, title: tip, onclick: function () { S.soloJour = j.date; S.path = '/agenda'; render(); } },
-        h('b', null, String(+j.date.slice(8))), j.statut ? h('small', null, j.conge ? '✈' : j.statut) : null,
-        j.ferie.length || j.evenements.length ? h('span', { class: 'solo-pts', 'aria-hidden': 'true' }, (j.ferie.length ? '★' : '') + (j.evenements.length ? '●' : '')) : null);
-      cells.push(cell);
+    // statistiques de la période affichée
+    var parMois = [], tot = { T: 0, R: 0, C: 0, F: 0 }, prochainConge = '', prochainEv = null, jTrav = 0;
+    res.forEach(function (r, i) {
+      var m = { nom: soloMois(cles[i]).split(' ')[0].slice(0, 4), T: 0, R: 0, C: 0 };
+      r.jours.forEach(function (j) { if (j.conge) { m.C++; if (!prochainConge && j.date >= auj) prochainConge = j.date; } else if (j.statut === 'T') m.T++; else if (j.statut === 'R') m.R++; if (j.ferie.length) tot.F++; j.evenements.forEach(function (e) { if (!prochainEv && j.date >= auj) prochainEv = { date: j.date, lib: e.auto ? tr(e.libelle) : e.libelle }; }); });
+      parMois.push(m); tot.T += m.T; tot.R += m.R; tot.C += m.C;
     });
-    nodes.push(h('section', { class: 'card' },
-      h('div', { class: 'solo-nav' }, h('button', { type: 'button', 'aria-label': tr('Mois précédent'), onclick: function () { aller(-1); } }, LANG === 'ar' ? '›' : '‹'), h('h2', { style: 'margin:0;text-transform:capitalize' }, soloMois(mois)), h('button', { type: 'button', 'aria-label': tr('Mois suivant'), onclick: function () { aller(1); } }, LANG === 'ar' ? '‹' : '›')),
-      h('div', { class: 'solo-grille' }, cells),
+    var jt = tot.T + tot.R + tot.C, pTrav = jt ? Math.round(tot.T / jt * 100) : 0;
+    nodes.push(h('section', { class: 'card' }, h('div', { class: 'solo-vues', role: 'group', 'aria-label': tr('Période affichée') }, [1, 3, 6].map(function (n) { return h('button', { type: 'button', class: n === vue ? 'primary' : '', 'aria-pressed': n === vue ? 'true' : 'false', onclick: function () { S.soloVue = n; try { localStorage.setItem('soloVue', String(n)); } catch (e) { /* ignore */ } render(); } }, n === 1 ? tr('1 mois') : n + ' ' + tr('mois')); })),
+      h('div', { class: 'solo-stats' }, soloAnneau(pTrav, pTrav + ' %', tr('au travail'), 'var(--c-T)', 96),
+        h('div', { class: 'solo-tuiles' }, soloTuile(tot.T, tr('Jours de travail'), 'var(--c-T)'), soloTuile(tot.R, tr('Jours à la maison'), 'var(--c-R)'), soloTuile(tot.C, tr('Jours de congé'), 'var(--accent)'), soloTuile(tot.F, tr('Jours fériés'), 'var(--c-ABS)'))),
+      vue > 1 ? soloBarres(parMois) : null,
+      (prochainConge || prochainEv) ? h('p', { class: 'muted', style: 'margin:10px 0 0' }, prochainConge ? '✈ ' + tr('Prochain congé') + ' : ' + frDate(prochainConge) + '   ' : '', prochainEv ? '● ' + prochainEv.lib + ' : ' + frDate(prochainEv.date) : '') : null));
+    var nav = h('div', { class: 'solo-nav' }, h('button', { type: 'button', 'aria-label': tr('Mois précédent'), onclick: function () { aller(-vue); } }, LANG === 'ar' ? '›' : '‹'),
+      h('h2', { style: 'margin:0;text-transform:capitalize;text-align:center' }, vue === 1 ? soloMois(mois) : soloMois(cles[0]) + ' → ' + soloMois(cles[vue - 1])),
+      h('button', { type: 'button', 'aria-label': tr('Mois suivant'), onclick: function () { aller(vue); } }, LANG === 'ar' ? '‹' : '›'));
+    var blocs = res.map(function (r, i) { return h('div', null, vue > 1 ? h('h3', { style: 'margin:6px 0;text-transform:capitalize' }, soloMois(cles[i])) : null, soloGrille(cles[i], r.jours, vue > 1)); });
+    nodes.push(h('section', { class: 'card' }, nav, h('div', { class: vue > 1 ? 'solo-multi' : '' }, blocs),
       h('p', { class: 'solo-legende muted' }, h('span', { class: 'lg st-T' }, 'T'), ' ', tr('Travail'), ' · ', h('span', { class: 'lg st-R' }, 'R'), ' ', tr('Maison'), ' · ✈ ', tr('Congé'), ' · ★ ', tr('Jour férié'), ' · ● ', tr('Événement'))));
-    var evs = []; d.jours.forEach(function (j) { j.evenements.forEach(function (e) { evs.push(h('li', null, h('b', null, frDate(j.date)), ' — ', (e.auto ? tr(e.libelle) : e.libelle), ' ', h('small', { class: 'muted' }, '(' + soloPresence(e.presence) + ')'))); }); j.ferie.forEach(function (f) { evs.push(h('li', null, h('b', null, frDate(j.date)), ' — ★ ', f)); }); });
-    if (evs.length) nodes.push(h('section', { class: 'card' }, h('h3', null, 'Ce mois-ci'), h('ul', { class: 'solo-liste' }, evs)));
+    var evs = []; res.forEach(function (r) { r.jours.forEach(function (j) { j.evenements.forEach(function (e) { evs.push(h('li', null, h('b', null, frDate(j.date)), ' — ', (e.auto ? tr(e.libelle) : e.libelle), ' ', h('small', { class: 'muted' }, '(' + soloPresence(e.presence) + ')'))); }); j.ferie.forEach(function (f) { evs.push(h('li', null, h('b', null, frDate(j.date)), ' — ★ ', f)); }); }); });
+    if (evs.length) nodes.push(h('section', { class: 'card' }, h('h3', null, vue === 1 ? 'Ce mois-ci' : 'Sur la période'), h('ul', { class: 'solo-liste' }, evs)));
     zone.replaceChildren.apply(zone, nodes);
   }).catch(function (e) { zone.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
   wrap.appendChild(zone); return wrap;
