@@ -1,4 +1,15 @@
 {
+ "3.93.0": {
+  "fr": [
+   "Sijil Solo : le bouton Word crée maintenant un vrai document Word (.docx), avec calendriers en couleurs, jours fériés et Ramadan."
+  ],
+  "en": [
+   "Sijil Solo: the Word button now creates a real Word document (.docx), with colour calendars, public holidays and Ramadan."
+  ],
+  "ar": [
+   "Sijil Solo: زر Word ينشئ الآن مستند Word حقيقيًا (.docx) بتقاويم ملوّنة والأعياد الرسمية ورمضان."
+  ]
+ },
  "3.92.0": {
   "fr": [
    "L'application Android de Sijil est en préparation : la même application, en plein écran sur votre téléphone."

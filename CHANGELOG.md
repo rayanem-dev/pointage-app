@@ -2,6 +2,10 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.93.0 — 2026-12-24 — Sijil Solo : vrai fichier Word
+
+- Sijil Solo : le bouton « Word (.docx) » produit un vrai document Word (calendriers colorés, jours fériés, Ramadan, totaux), sans en-tête d'entreprise.
+
 ## 3.92.0 — 2026-12-24 — Préparation de l'application Android
 
 - L'application Android de Sijil (Sijil et Sijil Solo dans le même paquet) est en préparation : elle ouvrira la même application en plein écran sur le téléphone.

@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.93.0",
+   "date": "2026-12-24",
+   "fr": [
+    "Sijil Solo : le bouton Word crée maintenant un vrai document Word (.docx), avec calendriers en couleurs, jours fériés et Ramadan."
+   ],
+   "en": [
+    "Sijil Solo: the Word button now creates a real Word document (.docx), with colour calendars, public holidays and Ramadan."
+   ],
+   "ar": [
+    "Sijil Solo: زر Word ينشئ الآن مستند Word حقيقيًا (.docx) بتقاويم ملوّنة والأعياد الرسمية ورمضان."
+   ]
+  },
+  {
    "version": "3.92.0",
    "date": "2026-12-24",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "يمكن لمن كان يستعمل Sijil Solo وانضمّ إلى مؤسستكم استرجاع مناوبته بسرّية تامة."
-   ]
-  },
-  {
-   "version": "3.79.0",
-   "date": "2026-12-22",
-   "fr": [
-    "Préparation de Sijil Solo : entretien automatique des comptes inactifs et sauvegarde dédiée."
-   ],
-   "en": [
-    "Getting ready for Sijil Solo: automatic upkeep of inactive accounts and a dedicated backup."
-   ],
-   "ar": [
-    "تمهيد لـ Sijil Solo: صيانة تلقائية للحسابات غير النشطة ونسخة احتياطية مخصصة."
    ]
   }
  ]

@@ -652,9 +652,60 @@ function soloImprimer(html) {
   f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
   setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { alert(e.message); } setTimeout(function () { f.remove(); }, 60000); }, 300);
 }
-function soloWord(html, nom) {
-  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff', html], { type: 'application/msword' })); a.download = nom + '.doc'; document.body.appendChild(a); a.click(); a.remove();
+// Vrai fichier .docx (Word) fabriqué dans le navigateur, sans bibliothèque : archive ZIP « sans compression » + XML Word.
+function soloCrc32(u8) { var t = soloCrc32.t; if (!t) { t = soloCrc32.t = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } } var crc = 0xFFFFFFFF; for (var i = 0; i < u8.length; i++) crc = t[(crc ^ u8[i]) & 255] ^ (crc >>> 8); return (crc ^ 0xFFFFFFFF) >>> 0; }
+function soloZip(fichiers) {
+  var enc = new TextEncoder(), parts = [], centrale = [], offset = 0;
+  function u16(n) { return [n & 255, (n >>> 8) & 255]; } function u32(n) { return [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255]; }
+  fichiers.forEach(function (f) {
+    var nom = enc.encode(f[0]), data = enc.encode(f[1]), crc = soloCrc32(data);
+    var loc = [0x50, 0x4b, 3, 4].concat(u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(data.length), u32(data.length), u16(nom.length), u16(0));
+    parts.push(new Uint8Array(loc), nom, data);
+    centrale.push(new Uint8Array([0x50, 0x4b, 1, 2].concat(u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(crc), u32(data.length), u32(data.length), u16(nom.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(offset))), nom);
+    offset += loc.length + nom.length + data.length;
+  });
+  var taille = 0; centrale.forEach(function (c) { taille += c.length; });
+  var fin = new Uint8Array([0x50, 0x4b, 5, 6].concat(u16(0), u16(0), u16(fichiers.length), u16(fichiers.length), u32(taille), u32(offset), u16(0)));
+  return new Blob(parts.concat(centrale, [fin]), { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
 }
+function soloXml(t) { return String(t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function soloDocx(cles, tous, tot, sim) {
+  var u = S.user; var COL = { T: '4EA72E', R: 'E97132', ABS: 'E53935' };
+  function run(t, o) { o = o || {}; return '<w:r><w:rPr>' + (o.b ? '<w:b/>' : '') + (o.c ? '<w:color w:val="' + o.c + '"/>' : '') + '<w:sz w:val="' + (o.sz || 20) + '"/></w:rPr><w:t xml:space="preserve">' + soloXml(t) + '</w:t></w:r>'; }
+  function para(runs, o) { o = o || {}; return '<w:p><w:pPr><w:spacing w:before="' + (o.av || 0) + '" w:after="' + (o.ap || 60) + '"/>' + (o.centre ? '<w:jc w:val="center"/>' : '') + (LANG === 'ar' ? '<w:bidi/>' : '') + '</w:pPr>' + runs + '</w:p>'; }
+  var qui = [u.nom, u.entreprise, u.departement].filter(Boolean).join(' · ');
+  var corps = para(run(tr('Mon pointage') + (sim ? ' — ' + tr('SIMULATION') : ''), { b: 1, sz: 32 }));
+  corps += para((qui ? run(qui, { b: 1 }) + run(' · ') : '') + run(tr('Rotation') + ' ' + (u.rotation || '').replace('/', ' / ') + ' · ' + soloMois(cles[0]) + (cles.length > 1 ? ' → ' + soloMois(cles[cles.length - 1]) : '')));
+  var ram = tous.filter(function (j) { return j.ramadan; });
+  corps += para(run(tr('Jours de travail') + ' : ' + tot.T + ' · ' + tr('Jours à la maison') + ' : ' + tot.R + ' · ' + tr('Jours de congé') + ' : ' + tot.C + ' · ABS : ' + tot.A + (ram.length ? ' · ' + tr('Ramadan') + ' : ' + frDate(ram[0].date) + ' → ' + frDate(ram[ram.length - 1].date) : ''), { b: 1 }), { ap: 120 });
+  var sem = soloJoursSemaine();
+  function cel(txt, fill, o) { o = o || {}; return '<w:tc><w:tcPr><w:tcW w:w="1500" w:type="dxa"/>' + (fill ? '<w:shd w:val="clear" w:color="auto" w:fill="' + fill + '"/>' : '') + '<w:tcBorders>' + ['top', 'left', 'bottom', 'right'].map(function (c) { return '<w:' + c + ' w:val="single" w:sz="' + (o.bord ? 18 : 4) + '" w:color="' + (o.bord || '888888') + '"/>'; }).join('') + '</w:tcBorders></w:tcPr>' + txt + '</w:tc>'; }
+  cles.forEach(function (k) {
+    var js = tous.filter(function (j) { return j.date.slice(0, 7) === k; });
+    var decal = (new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, 1)).getUTCDay() + 6) % 7; var cells = [], i;
+    for (i = 0; i < decal; i++) cells.push(cel(para('', { ap: 0 })));
+    js.forEach(function (j) {
+      var fill = j.conge ? 'CFE2F3' : (COL[j.statut] || ''); var blanc = j.statut && !j.conge; var fer = j.ferie.length ? (j.ferie_type === 'religieuse' ? '0E8F8F' : '8E44AD') : '';
+      var sous = (j.statut ? (j.conge ? '✈' : j.statut) : '') + (j.ferie.length ? (j.ferie_type === 'religieuse' ? ' ☪' : ' ★') : '') + (j.ramadan ? ' ◐' : '');
+      cells.push(cel(para(run(String(+j.date.slice(8)), { b: 1, c: blanc ? 'FFFFFF' : '000000' }), { centre: 1, ap: 0 }) + para(run(sous, { sz: 16, c: blanc ? 'FFFFFF' : '000000' }), { centre: 1, ap: 0 }), fill, { bord: fer }));
+    });
+    while (cells.length % 7) cells.push(cel(para('', { ap: 0 })));
+    var rows = '<w:tr>' + sem.map(function (n) { return cel(para(run(n, { b: 1, sz: 16 }), { centre: 1, ap: 0 }), 'EEEEEE'); }).join('') + '</w:tr>';
+    for (i = 0; i < cells.length; i += 7) rows += '<w:tr>' + cells.slice(i, i + 7).join('') + '</w:tr>';
+    corps += para(run(soloMois(k), { b: 1, sz: 24 }), { av: 160 }) + '<w:tbl><w:tblPr><w:tblW w:w="10500" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>' + sem.map(function () { return '<w:gridCol w:w="1500"/>'; }).join('') + '</w:tblGrid>' + rows + '</w:tbl>';
+  });
+  corps += para(run('T = ' + tr('Travail') + ' (vert) · R = ' + tr('Maison') + ' (orange) · ABS = ' + tr('Absence') + ' (rouge) · ✈ ' + tr('Congé') + ' · ★ ' + tr('Jour férié national') + ' (violet) · ☪ ' + tr('Jour férié religieux') + ' (turquoise) · ◐ ' + tr('Ramadan'), { sz: 16 }), { av: 160 });
+  var feries = []; tous.forEach(function (j) { j.ferie.forEach(function (f) { feries.push(frDate(j.date) + ' — ' + (j.ferie_type === 'religieuse' ? '☪ ' : '★ ') + tr(f)); }); });
+  if (feries.length) corps += para(run(feries.join('   |   '), { sz: 16 }));
+  corps += para(run(tr('Dates des fêtes religieuses estimées selon la lune (±1 jour).'), { sz: 14, c: '555555' }));
+  var NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  var doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + NS + '><w:body>' + corps + '<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="360" w:footer="360" w:gutter="0"/></w:sectPr></w:body></w:document>';
+  return soloZip([
+    ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
+    ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+    ['word/document.xml', doc]]);
+}
+function soloTelecharger(blob, nom) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nom; document.body.appendChild(a); a.click(); a.remove(); }
 
 // Page principale : jauges, vue 1 / 3 / 6 mois, statistiques, calendrier, modification, simulation, impression
 function SoloCalendrierPage() {
@@ -684,7 +735,7 @@ function SoloCalendrierPage() {
     } else if (c && c.avant) nodes.push(h('section', { class: 'card' }, h('p', null, tr('Votre rotation commence le') + ' ' + frDate(c.debut) + '.')));
     var jt = tot.T + tot.R + tot.C + tot.A, pTrav = jt ? Math.round(tot.T / jt * 100) : 0;
     var sMois = h('button', { type: 'button', class: sim ? 'primary' : '', 'aria-pressed': sim ? 'true' : 'false', title: tr('Essayer des changements sans rien enregistrer'), onclick: function () { S.soloSim = !sim; if (sim) S.soloSimMap = {}; render(); } }, '🧪 ' + tr('Simulation'));
-    var bPdf = h('button', { type: 'button', onclick: function () { soloImprimer(soloDocumentHtml(cles, tous, tot, sim, false)); } }, tr('Imprimer / PDF')); var bWord = h('button', { type: 'button', onclick: function () { soloWord(soloDocumentHtml(cles, tous, tot, sim, true), 'pointage-' + cles[0] + (cles.length > 1 ? '_' + cles[cles.length - 1] : '')); } }, 'Word');
+    var bPdf = h('button', { type: 'button', onclick: function () { soloImprimer(soloDocumentHtml(cles, tous, tot, sim, false)); } }, tr('Imprimer / PDF')); var bWord = h('button', { type: 'button', onclick: function () { soloTelecharger(soloDocx(cles, tous, tot, sim), 'pointage-' + cles[0] + (cles.length > 1 ? '_' + cles[cles.length - 1] : '') + '.docx'); } }, 'Word (.docx)');
     nodes.push(h('section', { class: 'card' }, h('div', { class: 'solo-vues', role: 'group', 'aria-label': tr('Période affichée') }, [1, 3, 6].map(function (n) { return h('button', { type: 'button', class: n === vue ? 'primary' : '', 'aria-pressed': n === vue ? 'true' : 'false', onclick: function () { S.soloVue = n; try { localStorage.setItem('soloVue', String(n)); } catch (e) { /* ignore */ } render(); } }, n === 1 ? tr('1 mois') : n + ' ' + tr('mois')); })),
       h('div', { class: 'solo-vues solo-actions' }, sMois, bPdf, bWord),
       sim ? h('div', { class: 'msg warn', style: 'display:flex;gap:10px;align-items:center;flex-wrap:wrap' }, h('b', null, '🧪 ' + tr('Simulation : rien n’est enregistré')), h('span', null, tr('Touchez un jour pour le changer ; les totaux se recalculent.')), h('button', { type: 'button', onclick: function () { S.soloSimMap = {}; render(); } }, tr('Tout réinitialiser'))) : null,
