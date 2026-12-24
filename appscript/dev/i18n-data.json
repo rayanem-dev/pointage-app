@@ -770,6 +770,11 @@
   "(بدون عقد)"
  ],
  [
+  "(jours travaillés moins jours de congé au départ ; Sijil continue le calcul)",
+  "(days worked minus leave days at the start; Sijil carries on the calculation)",
+  "(أيام العمل ناقص أيام العطلة عند البداية؛ يواصل Sijil الحساب)"
+ ],
+ [
   "(matériel)",
   "(equipment)",
   "(عتاد)"
@@ -1790,6 +1795,11 @@
   "ملف آخر"
  ],
  [
+  "Autre information",
+  "Other information",
+  "معلومة أخرى"
+ ],
+ [
   "Autre personne…",
   "Someone else…",
   "شخص آخر…"
@@ -2373,6 +2383,16 @@
   "Commencer",
   "Start",
   "ابدأ"
+ ],
+ [
+  "Commentaire",
+  "Comment",
+  "تعليق"
+ ],
+ [
+  "Commentaire (facultatif)",
+  "Comment (optional)",
+  "تعليق (اختياري)"
  ],
  [
   "Compléter : ne remplace aucun pointage existant",
@@ -3028,6 +3048,11 @@
   "Demander mon essai gratuit",
   "Request my free trial",
   "اطلب تجربتي المجانية"
+ ],
+ [
+  "Demander une régularisation",
+  "Request a correction",
+  "طلب تسوية"
  ],
  [
   "Demander une évaluation ou une démonstration",
@@ -3840,6 +3865,11 @@
   "في الخدمة منذ"
  ],
  [
+  "En tant qu’administrateur, vous corrigez ces informations directement (Agents, dossier du personnel).",
+  "As administrator, you correct this information directly (Agents, staff file).",
+  "بصفتك مسؤولًا، تصحّح هذه المعلومات مباشرة (الأعوان، ملف المستخدم)."
+ ],
+ [
   "En travail",
   "At work",
   "في العمل"
@@ -3978,6 +4008,11 @@
   "Envoyer l'accès",
   "Send access",
   "إرسال بيانات الدخول"
+ ],
+ [
+  "Envoyer la demande",
+  "Send the request",
+  "إرسال الطلب"
  ],
  [
   "Envoyer la remarque",
@@ -4635,6 +4670,11 @@
   "أدخل رقم العقد."
  ],
  [
+  "Information à corriger",
+  "Information to correct",
+  "المعلومة المراد تصحيحها"
+ ],
+ [
   "Intitulé",
   "Title",
   "العنوان"
@@ -4748,6 +4788,11 @@
   "Jours pointés par mois : T travail · CR congé / repos · ABS absence (les jours prévus ne sont pas comptés). Solde = cumul T − CR depuis le début, jusqu'au dernier mois affiché.",
   "Days recorded per month: T work · CR leave / rest · ABS absence (planned days are not counted). Balance = T − CR total since the start, up to the last month shown.",
   "الأيام المسجَّلة في كل شهر: T عمل · CR إجازة / راحة · ABS غياب (الأيام المتوقّعة غير محسوبة). الرصيد = مجموع T − CR منذ البداية حتى آخر شهر معروض."
+ ],
+ [
+  "Jours restants dans cette période",
+  "Days left in this period",
+  "الأيام المتبقية في هذه الفترة"
  ],
  [
   "Juillet",
@@ -4933,6 +4978,11 @@
   "La liste des attachements et des factures validés, avec leurs PDF à télécharger.",
   "The list of validated statements and invoices, with their PDFs to download.",
   "قائمة كشوف الإنجاز والفواتير المعتمدة مع ملفات PDF للتنزيل."
+ ],
+ [
+  "La photo apparaît seulement dans la pastille en haut de l’écran.",
+  "The photo only appears in the round badge at the top of the screen.",
+  "تظهر الصورة فقط في الدائرة أعلى الشاشة."
  ],
  [
   "La quantité de l'attachement reprend les jours de travail réellement pointés.",
@@ -5330,6 +5380,11 @@
   "مقروءة من ترويسة جدول الأسعار: تملأ تبويبَي المؤدّي والزبون إن كانا فارغين. تحقّق أيضًا من رقم العقد (القراءة تخلط أحيانًا بين «I» و«1»)."
  ],
  [
+  "Ma date de naissance",
+  "My date of birth",
+  "تاريخ ميلادي"
+ ],
+ [
   "Ma licence",
   "My licence",
   "رخصتي"
@@ -5630,6 +5685,11 @@
   "فريقي"
  ],
  [
+  "Mon nom",
+  "My name",
+  "اسمي"
+ ],
+ [
   "Mon pointage",
   "My attendance",
   "حضوري"
@@ -5638,6 +5698,11 @@
   "Mon profil",
   "My profile",
   "ملفي الشخصي"
+ ],
+ [
+  "Mon reliquat de départ",
+  "My starting balance",
+  "رصيدي الابتدائي"
  ],
  [
   "Monsieur",
@@ -6445,6 +6510,11 @@
   "لفهم «لا أتلقى شيئًا»: تجيب شاشة المستخدم دائمًا «تم إرسال البريد» (حتى لا تُكشف الحسابات)، لكن السبب الحقيقي يظهر هنا. العناوين مقنّعة."
  ],
  [
+  "Pour corriger une information, contactez votre responsable.",
+  "To correct information, contact your manager.",
+  "لتصحيح معلومة، اتصل بمسؤولك."
+ ],
+ [
   "Pour les autres rôles",
   "For other roles",
   "للأدوار الأخرى"
@@ -6788,6 +6858,16 @@
   "Reliquat",
   "Carry-over",
   "المتبقّي"
+ ],
+ [
+  "Reliquat de départ",
+  "Starting balance",
+  "الرصيد الابتدائي"
+ ],
+ [
+  "Reliquat de départ (jours, + ou −)",
+  "Starting balance (days, + or −)",
+  "الرصيد الابتدائي (أيام، + أو −)"
  ],
  [
   "Reliquat de départ : jours restants dans cette période",
@@ -7183,6 +7263,11 @@
   "Récupérer",
   "Retrieve",
   "استرجاع"
+ ],
+ [
+  "Régularisation (nom, date de naissance, reliquat…)",
+  "Correction (name, date of birth, starting balance…)",
+  "تسوية (الاسم، تاريخ الميلاد، الرصيد الابتدائي…)"
  ],
  [
   "Réinitialiser le mot de passe",
@@ -7588,6 +7673,11 @@
   "Solde au départ et pointage de l'agent",
   "Balance at departure and agent attendance",
   "الرصيد عند المغادرة وحضور العون"
+ ],
+ [
+  "Solde de départ : jours travaillés moins jours de congé pris avant Sijil. Sijil continue le calcul à partir de là. Vide = 0.",
+  "Starting balance: days worked minus leave days taken before Sijil. Sijil carries on the calculation from there. Empty = 0.",
+  "الرصيد الابتدائي: أيام العمل ناقص أيام العطلة قبل Sijil. يواصل Sijil الحساب من هنا. فارغ = 0."
  ],
  [
   "Son pointage, ses documents et son dossier seront effacés. Cette action est irréversible : pensez à faire une sauvegarde. Tapez SUPPRIMER pour confirmer.",
@@ -8260,6 +8350,11 @@
   "صالحة إلى غاية "
  ],
  [
+  "Valeur souhaitée",
+  "Wanted value",
+  "القيمة المطلوبة"
+ ],
+ [
   "Valeurs numériques invalides pour « ",
   "Invalid numeric values for « ",
   "قيم رقمية غير صالحة لـ « "
@@ -8453,6 +8548,11 @@
   "Vous n'avez fait aucune demande.",
   "You have made no request.",
   "لم تقدّم أي طلب."
+ ],
+ [
+  "Vous ne modifiez pas ces informations vous-même : votre responsable les corrige après votre demande.",
+  "You do not change this information yourself: your manager corrects it after your request.",
+  "لا تعدّل هذه المعلومات بنفسك: يصحّحها مسؤولك بعد طلبك."
  ],
  [
   "Vous ne pouvez pas modifier cet agent",
@@ -9010,6 +9110,11 @@
   "غير معروف"
  ],
  [
+  "non renseignée",
+  "not provided",
+  "غير مُدخلة"
+ ],
+ [
   "nouveau(x)",
   "new",
   "جديد"
@@ -9553,6 +9658,11 @@
   "✓ Contrat ",
   "✓ Contract ",
   "✓ العقد "
+ ],
+ [
+  "✓ Demande envoyée à votre responsable",
+  "✓ Request sent to your manager",
+  "✓ تم إرسال الطلب إلى مسؤولك"
  ],
  [
   "✓ Dossier complet",

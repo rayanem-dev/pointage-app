@@ -119,7 +119,7 @@ final class Pointage {
             $days = [];
             for ($i = 0; $i < $nd; $i++) { $d = $key . '-' . Dates::pad($i + 1); $days[] = ['statut' => $tl[$d] ?? '', 'prevu' => isset($tl[$d]) ? '' : ($fc[$d] ?? '')]; }
             $one = [$key => $months[$key] ?? []];
-            $rows[] = ['id' => $a['id'], 'rotation' => $a['rotation'], 'nom' => $a['nom'], 'type' => $a['type'] === 'vehicule' ? 'vehicule' : 'personne', 'fonction' => $a['fonction'], 'affectation' => $a['affectation'], 'contrat' => $a['contrat'], 'chef_id' => $a['chef_id'], 'prevision' => $prevision, 'demande' => $aLaDemande, 'days' => $days, 'mois' => Cycle::totalsOf($one, $a['id']), 'cumul' => Cycle::totalsOf($months, $a['id'], $key)];
+            $rows[] = ['id' => $a['id'], 'rotation' => $a['rotation'], 'nom' => $a['nom'], 'type' => $a['type'] === 'vehicule' ? 'vehicule' : 'personne', 'fonction' => $a['fonction'], 'affectation' => $a['affectation'], 'contrat' => $a['contrat'], 'chef_id' => $a['chef_id'], 'prevision' => $prevision, 'demande' => $aLaDemande, 'days' => $days, 'mois' => Cycle::totalsOf($one, $a['id']), 'cumul' => Cycle::totalsOf($months, $a['id'], $key, (int)($a['reliquat_depart'] ?? 0))];
         }
         return ['month' => $key, 'label' => Dates::monthLabel($key), 'nd' => $nd, 'rows' => $rows, 'feries' => Holidays::between($key . '-01', $end, $params['feries_perso']), 'today' => Dates::today()];
     }
@@ -145,7 +145,7 @@ final class Pointage {
                 if ($real) { if (isset($tot[$real])) $tot[$real]++; $chars .= $real === 'ABS' ? 'A' : $real; continue; }
                 $f = $fc[$d] ?? null; $chars .= $f === 'T' ? 't' : ($f === 'R' ? 'r' : '.');
             }
-            $rows[] = ['id' => $a['id'], 'nom' => $a['nom'], 'type' => $a['type'] === 'vehicule' ? 'vehicule' : 'personne', 'fonction' => $a['fonction'], 'd' => $chars, 'total' => $tot, 'cumul' => Cycle::totalsOf($months, $a['id'], $last['key'])];
+            $rows[] = ['id' => $a['id'], 'nom' => $a['nom'], 'type' => $a['type'] === 'vehicule' ? 'vehicule' : 'personne', 'fonction' => $a['fonction'], 'd' => $chars, 'total' => $tot, 'cumul' => Cycle::totalsOf($months, $a['id'], $last['key'], (int)($a['reliquat_depart'] ?? 0))];
         }
         return ['from' => $from, 'to' => $to, 'n' => $n, 'months' => $spans, 'rows' => $rows, 'feries' => Holidays::between($from, $to, $params['feries_perso']), 'today' => Dates::today()];
     }
@@ -155,12 +155,12 @@ final class Pointage {
         $tl = Cycle::timelineOf($months, $agent['id']);
         $today = Dates::today(); $key = substr($today, 0, 7);
         $one = [$key => $months[$key] ?? []];
-        $info = Cycle::dayInfo($tl, $params, $today); $cumul = Cycle::totalsOf($months, $agent['id']);
+        $info = Cycle::dayInfo($tl, $params, $today); $depart = (int)($agent['reliquat_depart'] ?? 0); $cumul = Cycle::totalsOf($months, $agent['id'], null, $depart);
         $soldeChange = null;
         if ($info && $info['change']) {
             $endD = Dates::addDays($info['change'], -1); $t = 0; $r = 0;
             foreach (Cycle::forecastOf($tl, $params, $endD) as $d => $v) if ($d <= $endD) { if ($v === 'T') $t++; elseif ($v === 'R') $r++; }
-            $soldeChange = $cumul['T'] + $t - ($cumul['R'] + $r);
+            $soldeChange = $cumul['T'] + $t - ($cumul['R'] + $r) + $depart;
         }
         return ['cumul' => $cumul, 'mois' => Cycle::totalsOf($one, $agent['id']), 'month' => $key, 'cycle' => Cycle::cycleOf($tl, $params), 'aujourdhui' => $info, 'soldeChange' => $soldeChange, 'today' => $today];
     }

@@ -2,6 +2,12 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.87.0 — 2026-12-24 — Mon profil
+
+- Chaque personne a une pastille en haut de l'écran (sa photo, sinon son initiale) qui ouvre « Mon profil » : photo, nom, date de naissance et reliquat de départ.
+- L'agent et le responsable ne modifient pas ces informations eux-mêmes : « Demander une régularisation » envoie une demande à leur responsable, qui corrige.
+- Le reliquat de départ (jours travaillés moins jours de congé au départ) est fixé par l'entreprise dans la fiche de l'agent ; Sijil continue le calcul du solde à partir de là.
+
 ## 3.85.0 — 2026-12-24 — Connexion plus claire
 
 - Écran de connexion : dès que l'adresse e-mail est saisie, le champ « Code entreprise » est grisé quand l'entreprise est reconnue, et masqué (avec le mot de passe) quand l'adresse n'appartient à aucune entreprise : il ne reste que ce qui est utile.

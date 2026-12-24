@@ -442,6 +442,7 @@ function SoloConvertCard(onDone) {
     }); } }, h('div', { class: 'row' }, field('Adresse e-mail', email, 'grow2'), field('Code entreprise', code), field('Société', nom, 'grow2')), m, b), res);
 }
 var ROUTES = {
+  '/profil': function () { return ProfilPage(); },
   '/': function () { // accueil selon le rôle : tableau de bord (administrateur, client, personnel non pointé), tableau de bord + situation personnelle (responsable pointé), situation personnelle (agent)
     var page = S.user.role === 'agent' ? HomePage() : (S.user.role === 'chef' && !S.user.origine) ? h('div', { style: 'display:grid;gap:16px' }, DashboardPage(), HomePage()) : DashboardPage();
     if (S.info && S.info.solo && S.user.role !== 'client') return h('div', { style: 'display:grid;gap:16px' }, SoloTransfertCard(), page); // carte cachée tant qu'aucun compte solo n'attend cette adresse
@@ -544,7 +545,7 @@ function SoloRotationForm(u, onDone) {
     h('p', { class: 'muted' }, u.configure ? '' : 'Quelques informations suffisent pour afficher votre rotation, vos jours de repos et vos congés. Tout reste privé.'),
     u.configure ? null : field('Votre prénom (facultatif)', nom), h('p', { class: 'muted', style: 'margin:6px 0 0' }, tr('Ma rotation')), presets,
     h('div', { class: 'row' }, field('Jours de travail', jt), field('Jours de repos', jr)),
-    h('div', { class: 'row' }, field('Actuellement', st), field('Depuis le (premier jour de la période en cours)', depuis), field('Reliquat de départ : jours restants dans cette période', reliquat, '', tr('Si vous le renseignez, la date de début est calculée pour vous : aujourd’hui compris.'))), box, btn);
+    h('div', { class: 'row' }, field('Actuellement', st), field('Depuis le (premier jour de la période en cours)', depuis), field('Jours restants dans cette période', reliquat, '', tr('Si vous le renseignez, la date de début est calculée pour vous : aujourd’hui compris.'))), box, btn);
 }
 
 // Page principale : compteur + calendrier du mois
@@ -648,6 +649,38 @@ function SoloProfilCard(u) {
     h('div', { style: 'display:flex;gap:16px;align-items:center;flex-wrap:wrap' }, aperc, h('div', { class: 'sendbar' }, choisir, retirer, file)),
     h('div', { class: 'row' }, field('Prénom', nom), field('Date de naissance', nais)), box, btn);
 }
+// Mon profil (entreprise) : pastille, informations en lecture seule, demande de régularisation (l'agent ne modifie jamais directement)
+function ProfilPage() {
+  var u = S.user; var zone = h('div', { style: 'display:grid;gap:16px' }, loading());
+  call('profilMoi').then(function (m) {
+    var box = msgBox(); var photo = m.photo || ''; var aperc = h('div', { style: 'display:flex;align-items:center' });
+    function peindre() { aperc.replaceChildren(soloPastille({ photo: photo, nom: m.nom, email: m.email }, 72)); }
+    var file = h('input', { type: 'file', accept: 'image/*', style: 'display:none' }); var choisir = h('button', { type: 'button' }, photo ? 'Changer la photo' : 'Choisir une photo'); var retirer = h('button', { type: 'button', class: 'danger', style: photo ? '' : 'display:none' }, 'Retirer la photo');
+    function enregistrer(d) { act(choisir, box, function () { return call('profilPhotoSave', d); }).then(function (r) { if (!r) return; photo = r.photo || ''; S.user = Object.assign({}, S.user, { photo: photo }); peindre(); retirer.style.display = photo ? '' : 'none'; choisir.textContent = tr(photo ? 'Changer la photo' : 'Choisir une photo'); box.show('✓ Enregistré', true); var pa = document.querySelector('.solo-pastille'); if (pa) pa.replaceChildren(soloPastille(S.user, 28)); }); }
+    choisir.onclick = function () { file.click(); };
+    file.onchange = function () { var f = file.files[0]; if (!f) return; soloReduire(f).then(enregistrer).catch(function (e) { box.show(e.message, false); }); file.value = ''; };
+    retirer.onclick = function () { enregistrer(''); };
+    peindre();
+    var nonRens = tr('non renseignée'); var rel = (m.reliquat_depart > 0 ? '+' : '') + m.reliquat_depart + ' ' + tr('jours');
+    var info = h('section', { class: 'card' }, h('h2', null, 'Mon profil'),
+      h('div', { style: 'display:flex;gap:16px;align-items:center;flex-wrap:wrap' }, aperc, h('div', { class: 'sendbar' }, choisir, retirer, file)), box,
+      h('p', { class: 'muted' }, 'La photo apparaît seulement dans la pastille en haut de l’écran.'),
+      h('p', null, tr('Nom') + ' : ', h('b', null, m.nom)), h('p', null, tr('Adresse e-mail') + ' : ', h('b', null, m.email)), m.fonction ? h('p', null, tr('Fonction') + ' : ', h('b', null, m.fonction)) : null,
+      m.role === 'client' ? null : h('p', null, tr('Date de naissance') + ' : ', h('b', null, m.naissance ? m.naissance.split('-').reverse().join('/') : nonRens)),
+      m.role === 'client' ? null : h('p', null, tr('Reliquat de départ') + ' : ', h('b', null, rel), ' ', h('span', { class: 'muted' }, tr('(jours travaillés moins jours de congé au départ ; Sijil continue le calcul)'))));
+    var cartes = [info];
+    if (m.regularisation) {
+      var champ = h('select', null, [['nom', 'Mon nom'], ['naissance', 'Ma date de naissance'], ['reliquat', 'Mon reliquat de départ'], ['autre', 'Autre information']].map(function (c) { return h('option', { value: c[0] }, tr(c[1])); }));
+      var voulu = h('input', { required: true, maxlength: 120 }); var com = h('textarea', { rows: 2, maxlength: 400, placeholder: tr('Commentaire (facultatif)') }); var b2 = h('button', { class: 'primary' }, 'Envoyer la demande'); var box2 = msgBox();
+      champ.addEventListener('change', function () { voulu.type = champ.value === 'naissance' ? 'date' : champ.value === 'reliquat' ? 'number' : 'text'; voulu.value = ''; });
+      cartes.push(h('form', { class: 'card', onsubmit: function (ev) { ev.preventDefault(); act(b2, box2, function () { return call('profilRegularisation', { champ: champ.value, souhaite: voulu.value, message: com.value }); }).then(function (r) { if (r) { box2.show('✓ Demande envoyée à votre responsable', true); voulu.value = ''; com.value = ''; } }); } },
+        h('h2', null, 'Demander une régularisation'), h('p', { class: 'muted' }, 'Vous ne modifiez pas ces informations vous-même : votre responsable les corrige après votre demande.'),
+        h('div', { class: 'row' }, field('Information à corriger', champ), field('Valeur souhaitée', voulu)), field('Commentaire', com), box2, b2));
+    } else cartes.push(h('p', { class: 'muted' }, m.role === 'admin' ? 'En tant qu’administrateur, vous corrigez ces informations directement (Agents, dossier du personnel).' : 'Pour corriger une information, contactez votre responsable.'));
+    zone.replaceChildren.apply(zone, cartes);
+  }).catch(function (e) { zone.replaceChildren(h('p', { class: 'muted' }, e.message)); });
+  return zone;
+}
 function SoloComptePage() {
   var u = S.user; var boxX = msgBox(), boxS = msgBox();
   var bx = h('button', { type: 'button' }, 'Télécharger mes données');
@@ -687,7 +720,7 @@ function render() {
   if (S.canSetup && MOVED[path]) { S.setupTab = MOVED[path]; path = '/setup'; }
   if (S.owner && (path === '/clients' || path === '/prospects')) { S.vitrineTab = path.slice(1); path = '/vitrine'; }
   var ma = /^\/aide\/([a-z0-9]+)(?:\.(\d+))?$/.exec(path); if (ma) { S.aideCible = { s: ma[1], n: ma[2] || '' }; path = '/aide'; } // lien profond vers une entrée de l'aide (assistant Naïm)
-  var allowed = links.map(function (l) { return l[0].replace('#', ''); }).concat(['/motdepasse', '/nouveautes', '/confidentialite', '/fiche']);
+  var allowed = links.map(function (l) { return l[0].replace('#', ''); }).concat(['/motdepasse', '/nouveautes', '/confidentialite', '/fiche', '/profil']);
   if (allowed.indexOf(path) < 0) path = '/';
   S.path = path;
   var bar = h('header', { class: 'top' },
@@ -695,7 +728,7 @@ function render() {
     espaceBadge(),
     entSelect(),
     h('nav', null, links.map(function (l) { return h('a', { href: l[0], 'data-path': l[0].slice(1), class: l[0] === '#' + path ? 'on' : '', onclick: navClick(l[0].slice(1)) }, l[1]); })),
-    h('span', { class: 'who' }, S.user.nom, h('small', null, '(' + (role === 'chef' ? 'responsable d’équipe' : role) + ')'),
+    h('span', { class: 'who' }, h('a', { href: '#/profil', class: 'solo-pastille', title: tr('Mon profil'), 'aria-label': tr('Mon profil'), onclick: navClick('/profil'), style: 'display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:inherit' }, soloPastille(S.user, 28), S.user.nom), h('small', null, '(' + (role === 'chef' ? 'responsable d’équipe' : role) + ')'),
       h('a', { href: '#/motdepasse', onclick: navClick('/motdepasse') }, 'Mot de passe'),
       h('button', { class: 'link', onclick: logoutNow }, 'Déconnexion')));
   var main = h('main', null);
@@ -790,7 +823,7 @@ function bootInfo2() {
     S.info = r[0];
     var me = r[1];
     if (me && me.user && me.user.role === 'solo') { S.user = me.user; S.espace = ''; S.canSetup = false; S.owner = false; S.params = {}; S.demo = null; S.licence = null; render(); return; }
-    if (me) { S.user = me.user; S.espace = me.espace; S.canSetup = me.canSetup; S.owner = me.owner; S.params = me.params; S.rotations = me.rotations || ['28/28']; S.demo = me.demo || null; S.licence = me.licence || null; applyColors(); }
+    if (me) { S.user = me.user; S.espace = me.espace; S.canSetup = me.canSetup; S.owner = me.owner; S.params = me.params; if (me.user && me.photo) me.user.photo = me.photo; S.rotations = me.rotations || ['28/28']; S.demo = me.demo || null; S.licence = me.licence || null; applyColors(); }
     render();
   });
 }
@@ -1937,8 +1970,8 @@ function AgentsPage(opts) {
   var eff = { contrats: [], strict: true, rotation: {} }; var agents = []; var editing = null; var flash = null; var accessSend = true; var lastAccess = null; // accessSend : envoyer les accès par e-mail à la création ; lastAccess : dernier compte créé
   var st = blank();
   var formHost = h('div'); var listHost = h('div');
-  function blank() { return { type: 'personne', nom: '', email: '', role: UT ? 'chef' : 'agent', fonction: '', affectation: '', contrat: S.user.role === 'chef' ? (S.user.contrat || '') : '', chef_id: '', acces_setup: false, acces_exports: false, acces_rh: false, portee: '', password: '', rotation: '', date_entree: '', contrat_debut: '', contrat_fin: '' }; }
-  function fromAgent(a) { return { type: a.type === 'vehicule' ? 'vehicule' : 'personne', nom: a.nom, email: a.email, role: a.role, fonction: a.fonction, affectation: a.affectation, contrat: a.contrat, chef_id: a.chef_id, acces_setup: a.acces_setup === '1', acces_exports: a.acces_exports === '1', acces_rh: a.acces_rh === '1', portee: a.role === 'chef' ? (a.portee || '') : '', password: '', rotation: a.rotation || '', date_entree: a.date_entree || '', contrat_debut: a.contrat_debut || '', contrat_fin: a.contrat_fin || '' }; }
+  function blank() { return { type: 'personne', nom: '', email: '', role: UT ? 'chef' : 'agent', fonction: '', affectation: '', contrat: S.user.role === 'chef' ? (S.user.contrat || '') : '', chef_id: '', acces_setup: false, acces_exports: false, acces_rh: false, portee: '', password: '', rotation: '', date_entree: '', contrat_debut: '', contrat_fin: '', reliquat_depart: '' }; }
+  function fromAgent(a) { return { type: a.type === 'vehicule' ? 'vehicule' : 'personne', nom: a.nom, email: a.email, role: a.role, fonction: a.fonction, affectation: a.affectation, contrat: a.contrat, chef_id: a.chef_id, acces_setup: a.acces_setup === '1', acces_exports: a.acces_exports === '1', acces_rh: a.acces_rh === '1', portee: a.role === 'chef' ? (a.portee || '') : '', password: '', rotation: a.rotation || '', date_entree: a.date_entree || '', contrat_debut: a.contrat_debut || '', contrat_fin: a.contrat_fin || '', reliquat_depart: a.reliquat_depart || '' }; }
   function load() {
     Promise.all([call('agentsManage'), call('contratsLite')]).then(function (r) { agents = r[0]; eff = r[1]; drawForm(); drawList(); if (isAdmin && !UT && !importHost.firstChild) importHost.replaceChildren(importCard()); })
       .catch(function (e) { listHost.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
@@ -1983,6 +2016,7 @@ function AgentsPage(opts) {
     var exps = h('input', { type: 'checkbox', checked: st.acces_exports }); exps.addEventListener('change', function () { st.acces_exports = exps.checked; });
     var rhs = h('input', { type: 'checkbox', checked: st.acces_rh }); rhs.addEventListener('change', function () { st.acces_rh = rhs.checked; });
     var dEntree = bind(h('input', { type: 'date', value: st.date_entree }), 'date_entree');
+    var reliq = bind(h('input', { type: 'number', step: 1, min: -999, max: 999, value: st.reliquat_depart, placeholder: '0' }), 'reliquat_depart');
     var dDebut = bind(h('input', { type: 'date', value: st.contrat_debut }), 'contrat_debut'); var dFin = bind(h('input', { type: 'date', value: st.contrat_fin }), 'contrat_fin');
     var pw = bind(h('input', { minlength: 6, value: st.password, placeholder: 'généré automatiquement si vide' }), 'password');
     var box = msgBox(); var btn = h('button', { class: 'primary' }, editing ? 'Enregistrer' : (vh ? 'Ajouter le véhicule' : (UT ? 'Créer le compte' : "Créer l'agent")));
@@ -1990,7 +2024,7 @@ function AgentsPage(opts) {
     var form = h('form', { class: 'card compact', onsubmit: function (ev) {
       ev.preventDefault();
       var data = { type: st.type, nom: st.nom, fonction: st.fonction, affectation: st.affectation, contrat: st.contrat, rotation: vh ? '' : st.rotation };
-      if (!vh) { data.email = st.email; data.date_entree = st.date_entree; data.contrat_debut = st.contrat_debut; data.contrat_fin = st.contrat_fin; }
+      if (!vh) { data.reliquat_depart = st.reliquat_depart; data.email = st.email; data.date_entree = st.date_entree; data.contrat_debut = st.contrat_debut; data.contrat_fin = st.contrat_fin; }
       if (isAdmin) { data.chef_id = st.chef_id; if (!vh) { data.role = st.role; data.acces_setup = st.acces_setup; data.acces_exports = st.acces_exports; data.acces_rh = st.acces_rh; if (st.role === 'chef' && !(editing && editing.origine)) data.portee = st.portee; } }
       if (!editing && !vh) data.password = st.password;
       var wantMail = !editing && !vh && accessSend;
@@ -2007,6 +2041,7 @@ function AgentsPage(opts) {
       isAdmin ? null : h('p', { class: 'muted' }, 'Rattaché à votre groupe.'),
       h('div', { class: 'row' }, UT ? null : field('Type', type), field(vh ? 'Immatriculation / identifiant' : 'Nom et prénom', nom, 'grow2'), vh ? null : field('Email (identifiant)', email, 'grow2'), (isAdmin && !vh && UT) ? field('Rôle', role) : null),
       UT ? (st.role === 'client' ? h('div', { class: 'row' }, field('N° contrat de prestation', contrat)) : st.role === 'chef' ? h('div', { class: 'row' }, field('N° contrat de prestation', contrat), field('Métier / fonction (prévu au contrat)', h('div', null, fonctionControl()))) : null) : h('div', { class: 'row' }, field('N° contrat de prestation', contrat), field(vh ? 'Véhicule du contrat' : 'Métier / fonction (prévu au contrat)', h('div', null, fonctionControl())), field('Affectation', aff), vh ? null : field('Rotation', rot.node), isAdmin ? field('Responsable d’équipe', chef, null, chefs.length ? null : "Aucun responsable d’équipe : créez d'abord un compte avec le rôle « Responsable d’équipe »") : null),
+      (vh || UT || st.role === 'client') ? null : h('div', { class: 'row' }, field('Reliquat de départ (jours, + ou −)', reliq, null, 'Solde de départ : jours travaillés moins jours de congé pris avant Sijil. Sijil continue le calcul à partir de là. Vide = 0.')),
       (vh || UT) ? null : h('div', { class: 'row' }, field('Date d’entrée', dEntree, null, 'Reprise sur les documents RH (certificat, attestation).'), field('Début du contrat de l’agent', dDebut, null, 'Vide = date du contrat de prestation.'), field('Fin du contrat de l’agent', dFin, null, 'Vide = fin du contrat de prestation. Reprise dans le titre de congé (expiration du contrat).')),
       st.role === 'client' && !vh ? h('p', { class: 'msg warn' }, "Compte de consultation du client : il suit le pointage, les contrats, les attachements et les factures validés (PDF), sans rien modifier et sans accès au Setup, aux demandes ni aux documents des agents. Le n° de contrat ci-dessus limite ce qu'il voit (vide = tout).") : null,
       (isAdmin && !vh && UT && st.role === 'chef') ? (function () {

@@ -114,7 +114,7 @@ test('situation du jour : prévisions T puis congé R, et jours restants', () =>
 });
 
 test('demandes : 10 types, regroupement par thème par le chef, une seule demande à la direction', () => {
-  assert.deepStrictEqual(Object.keys(run('CFG.TYPES_DEMANDE')), ['titre_conge', 'attestation_travail', 'ats', 'fiche_emolument', 'contrat', 'attestation_cnas', 'maj_cnas', 'attestation_emoluments', 'prolongation_conge', 'prolongation_sejour']);
+  assert.deepStrictEqual(Object.keys(run('CFG.TYPES_DEMANDE')), ['titre_conge', 'attestation_travail', 'ats', 'fiche_emolument', 'contrat', 'attestation_cnas', 'maj_cnas', 'attestation_emoluments', 'prolongation_conge', 'prolongation_sejour', 'regularisation']);
   fail(call(T.ag, 'demandeCreate', { type: 'autre', objet: 'x' }), /Type/);
   fail(call(T.ag, 'demandeCreate', { type: 'titre_conge', date_debut: '2026-10-10', date_fin: '2026-10-01' }), /fin/);
   fail(call(T.admin, 'demandeCreate', { type: 'attestation_cnas' }), /administrateur/);

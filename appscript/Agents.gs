@@ -83,7 +83,7 @@ var Agents = (function () {
       contrat: String(data.contrat || '').trim(), email: email, role: role,
       chef_id: isAdmin ? String(data.chef_id || '') : user.id, actif: '1',
       acces_setup: isAdmin && role === 'chef' && data.acces_setup ? '1' : '0', acces_exports: isAdmin && role === 'chef' && data.acces_exports ? '1' : '0', acces_rh: isAdmin && role === 'chef' && data.acces_rh ? '1' : '0', portee: isAdmin && role === 'chef' && (data.portee === 'tous' || data.portee === 'equipe') ? data.portee : '',
-      password_hash: cred.password_hash, salt: cred.salt, date_entree: dateOrEmpty(data.date_entree), contrat_debut: dateOrEmpty(data.contrat_debut), contrat_fin: dateOrEmpty(data.contrat_fin), type: type, rotation: isVh ? '' : normRotation(data.rotation)
+      password_hash: cred.password_hash, salt: cred.salt, date_entree: dateOrEmpty(data.date_entree), contrat_debut: dateOrEmpty(data.contrat_debut), contrat_fin: dateOrEmpty(data.contrat_fin), reliquat_depart: '', type: type, rotation: isVh ? '' : normRotation(data.rotation)
     };
     Store.writeTable('Agents', all.concat([agent]));
     return { agent: publicAgent(agent), password: password };

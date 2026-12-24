@@ -65,7 +65,7 @@ final class Rpc {
             'passwordReset' => ['pub' => true, 'write' => true, 'fn' => fn($u, $a) => Auth::resetPassword($a[0] ?? '', $a[1] ?? '', $a[2] ?? '', $a[3] ?? '')],
             // ----- tout utilisateur connecté -----
             'logout' => ['solo' => true, 'fn' => function ($u, $a, $token) { Auth::logout($token); SoloEspace::deconnecter($token); return true; }],
-            'me' => ['fn' => fn($u) => ['owner' => Tenants::isOwner($u), 'code' => Tenants::code(), 'espace' => Sauvegarde::espace(), 'user' => Agents::publicAgent($u), 'canSetup' => Auth::canSetup($u), 'params' => Params::pub(Params::get()), 'rotations' => CFG()['ROTATIONS'], 'demo' => Demo::info($u), 'licence' => Tenants::licence()]],
+            'me' => ['fn' => fn($u) => ['owner' => Tenants::isOwner($u), 'code' => Tenants::code(), 'espace' => Sauvegarde::espace(), 'user' => Agents::publicAgent($u), 'canSetup' => Auth::canSetup($u), 'params' => Params::pub(Params::get()), 'rotations' => CFG()['ROTATIONS'], 'demo' => Demo::info($u), 'licence' => Tenants::licence(), 'photo' => Profil::photo($u['id'])]],
             'remarqueAdd' => ['roles' => ['client', 'agent'], 'write' => true, 'fn' => fn($u, $a) => Remarques::add($u, $a[0] ?? [])],
             'remarqueTraiter' => ['roles' => $S, 'write' => true, 'fn' => fn($u, $a) => Remarques::traiter($u, $a[0] ?? '', $a[1] ?? [])],
             'badges' => ['fn' => fn($u) => ['now' => nowIso(), 'documents' => Documents::nouveaux($u), 'demandes' => $u['role'] === 'agent' ? 0 : Demandes::counts($u)['a_traiter'], 'remarques' => Remarques::countNew($u)]],
@@ -118,6 +118,10 @@ final class Rpc {
                 return array_map([Agents::class, 'publicAgent'], Agents::alpha($all));
             }],
             'emailControle' => ['roles' => ['admin'], 'fn' => fn($u, $a) => EmailEspaces::controle($a[0] ?? '', Store::prefix() === '' ? 'ADMIN' : Tenants::code())],
+            // « Mon profil » des comptes d'entreprise : photo en pastille (la personne), nom / naissance / reliquat de départ en lecture seule, demande de régularisation
+            'profilMoi' => ['roles' => ['agent', 'chef', 'admin', 'client'], 'fn' => fn($u) => Profil::moi($u)],
+            'profilPhotoSave' => ['roles' => ['agent', 'chef', 'admin', 'client'], 'write' => true, 'fn' => fn($u, $a) => Profil::photoEnregistrer($u, $a[0] ?? '')],
+            'profilRegularisation' => ['roles' => ['agent', 'chef'], 'write' => true, 'fn' => fn($u, $a) => Profil::regularisation($u, $a[0] ?? [])],
             'agentCreate' => ['roles' => $S, 'write' => true, 'fn' => fn($u, $a) => Agents::create($u, $a[0] ?? [])],
             'agentsUpdateMany' => ['roles' => $S, 'write' => true, 'fn' => fn($u, $a) => Agents::updateMany($u, $a[0] ?? [], $a[1] ?? [])],
             'agentDelete' => ['roles' => $A, 'write' => true, 'fn' => fn($u, $a) => Agents::supprimer($u, $a[0] ?? '', $a[1] ?? '')],

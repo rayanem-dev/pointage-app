@@ -18,7 +18,7 @@ final class Demo {
         'demo-agent' => ['role' => 'agent', 'label' => 'Agent'],
         'demo-client' => ['role' => 'client', 'label' => 'Client'],
     ];
-    const BLOQUE = ['passwordOwn', 'agentPassword', 'vider', 'backupRestore', 'backupCreate', 'backupImport'];
+    const BLOQUE = ['passwordOwn', 'agentPassword', 'vider', 'backupRestore', 'backupCreate', 'backupImport', 'profilPhotoSave'];
     const MAX_BYTES = 2 * 1024 * 1024; // 2 Mo par fichier déposé
     const MAX_DEPOTS = 60;             // dépôts par heure, tous visiteurs confondus
 

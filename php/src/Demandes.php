@@ -59,7 +59,7 @@ final class Demandes {
     }
     private static function sortDesc(array &$l): void { usort($l, fn($a, $b) => strcmp($b['date_creation'], $a['date_creation'])); }
 
-    public static function create(array $user, ?array $data): array {
+    public static function create(array $user, ?array $data, bool $interne = false): array {
         $data = $data ?? []; $T = self::T();
         // Le responsable d'équipe peut créer une demande POUR un agent de son équipe ; la demande appartient alors à l'agent.
         $cible = $user;
@@ -69,7 +69,7 @@ final class Demandes {
             $cible = $ag;
         } elseif ($user['role'] === 'admin') throw httpErr("L'administrateur ne fait pas de demande", 'FORBIDDEN');
         $type = $data['type'] ?? '';
-        if (!isset($T[$type]) || self::masque($type)) throw httpErr('Type de demande invalide');
+        if (!isset($T[$type]) || (self::masque($type) && !($type === 'regularisation' && $interne))) throw httpErr('Type de demande invalide');
         foreach (['date_debut', 'date_fin'] as $k) if (!empty($data[$k]) && !Dates::isDate($data[$k])) throw httpErr('Date invalide');
         if (!empty($data['date_debut']) && !empty($data['date_fin']) && $data['date_fin'] < $data['date_debut']) throw httpErr('La date de fin précède la date de début');
         if (!Format::allow('DEM_' . $user['id'], 20, 3600)) throw httpErr('Trop de demandes en peu de temps, réessayez plus tard');

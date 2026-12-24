@@ -4,10 +4,10 @@ var CFG = {
   CODE_EDITEUR: 'ADMIN', // code réservé : connexion à la console de l'éditeur (gestion des clients)
   APP_SHELL_URL: 'https://sijil.jawladev.com/', // page d'accueil installable (liens d'invitation ?c=CODE)
   COPYRIGHT: '© 2026 JawlaDev — Tous droits réservés', MARQUE: 'JawlaDev', MARQUE_URL: 'https://jawladev.com/', // propriétaire du logiciel : à modifier ici, affiché sur toutes les pages
-  VERSION: '3.86.0',
+  VERSION: '3.87.0',
   TABLES: {
     Params: ['cle', 'valeur'],
-    Agents: ['id', 'nom', 'fonction', 'affectation', 'contrat', 'email', 'role', 'chef_id', 'actif', 'acces_setup', 'password_hash', 'salt', 'date_entree', 'type', 'rotation', 'acces_exports', 'portee', 'origine', 'acces_rh', 'contrat_debut', 'contrat_fin'],
+    Agents: ['id', 'nom', 'fonction', 'affectation', 'contrat', 'email', 'role', 'chef_id', 'actif', 'acces_setup', 'password_hash', 'salt', 'date_entree', 'type', 'rotation', 'acces_exports', 'portee', 'origine', 'acces_rh', 'contrat_debut', 'contrat_fin', 'reliquat_depart'], // reliquat_depart : solde (T − CR) de départ, en jours (+ ou −), fixé par l'entreprise
     Contrats: ['numero', 'client', 'objet', 'date_contrat', 'ref_mois', 'ref_attachement', 'rep_prestataire', 'rep_client', 'date_debut', 'duree_mois', 'client_email'],
     Fonctions: ['contrat', 'designation', 'libelle', 'positions', 'delai', 'prix_unitaire', 'qte_precedente_ref', 'nature'],
     Attachements: ['contrat', 'mois', 'designation', 'qte_mois'],
@@ -39,9 +39,10 @@ var CFG = {
     maj_cnas: 'Mise à jour CNAS',
     attestation_emoluments: "Attestation d'émoluments",
     prolongation_conge: 'Prolongation de congé',
-    prolongation_sejour: 'Prolongation de séjour'
+    prolongation_sejour: 'Prolongation de séjour',
+    regularisation: 'Régularisation (nom, date de naissance, reliquat…)'
   },
-  TYPES_DEMANDE_MASQUES: ['ats', 'attestation_emoluments'], // plus proposés pour une nouvelle demande ; les anciennes demandes de ces types restent lisibles et traitables
+  TYPES_DEMANDE_MASQUES: ['ats', 'attestation_emoluments', 'regularisation'], // plus proposés pour une nouvelle demande ; les anciennes demandes de ces types restent lisibles et traitables
   STATUTS_DEMANDE: { en_attente: 'En attente', envoyee: 'Envoyée à la direction', acceptee: 'Acceptée', refusee: 'Refusée', traitee: 'Traitée' },
   TYPES_DOC: { titre_conge: 'Titre de congé', fiche_emolument: 'Fiche de paie', contrat: 'Contrat', attestation_cnas: 'Attestation CNAS', maj_cnas: 'Mise à jour CNAS', attestation_travail: 'Attestation de travail', certificat_travail: 'Certificat de travail', attestation_emoluments: "Attestation d'émoluments", ats: 'ATS', autre: 'Autre' },
   // Onglet mensuel : A nom, B fonction, C..AG jours 1-31, puis OBS, T, CR, ABS, TOT T, TOT CR, Reliquat, ID

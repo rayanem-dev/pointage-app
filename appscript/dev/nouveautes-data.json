@@ -1,4 +1,15 @@
 {
+ "3.87.0": {
+  "fr": [
+   "Une pastille avec votre photo en haut de l'écran ouvre « Mon profil » : vous y voyez vos informations et pouvez demander une correction à votre responsable."
+  ],
+  "en": [
+   "A round badge with your photo at the top of the screen opens “My profile”: see your details and ask your manager for a correction."
+  ],
+  "ar": [
+   "دائرة بصورتك أعلى الشاشة تفتح «ملفي»: اطّلع على معلوماتك واطلب من مسؤولك تصحيحها."
+  ]
+ },
  "3.86.0": {
   "fr": [
    "Sijil Solo : un profil avec photo en pastille, date de naissance et reliquat de départ."

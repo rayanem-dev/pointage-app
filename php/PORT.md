@@ -139,3 +139,8 @@ Nouvelles colonnes `contrat_debut` et `contrat_fin` dans la table `agents` (pré
 - Reliquat de départ : `soloRotationSave` accepte `reliquat` (1 à la durée de la période en cours) : la date de début est alors calculée (aujourd'hui compris) et remplace celle saisie.
 - Écrans : pastille ronde (photo réduite à 256 px par canvas, sinon initiale) dans l'en-tête, lien vers « Mon profil » ; page « Mon profil » = profil + rotation (avec reliquat) + compte + suppression.
 - Test : `php tests/solo_profil.php` (30). Non fait : profil équivalent pour les comptes d'entreprise (photo, naissance, reliquat) — à décider (fiche RH sensible).
+
+### 3.87 — Mon profil (comptes d'entreprise)
+- `php/src/Profil.php` : `profilMoi` (nom, e-mail, fonction, naissance lue dans `FichesRH` pour soi seulement, reliquat de départ), `profilPhotoSave` (pastille en `Props` `PHOTO_<id>`, ≤ 60 Ko, ≤ 600 px, jamais dans les listes), `profilRegularisation` (agent et responsable : crée une Demande de type `regularisation`, masqué des types proposés, traitée par le responsable ; l'administrateur corrige directement ; le client n'en fait pas).
+- Reliquat de départ : colonne `Agents.reliquat_depart` (entier + ou −), fixée par l'administrateur ou le responsable, jamais par l'agent lui-même ; ajoutée au seul `reliquat` (T − CR + départ) dans `Cycle::totalsOf` et au solde de `Pointage`. Solo : le champ de rotation s'appelle désormais « Jours restants dans cette période » (pas un solde).
+- `me` renvoie `photo` ; `php/tests/compare.js` l'ignore comme `owner|espace`. Test : `php/tests/profil.php`.

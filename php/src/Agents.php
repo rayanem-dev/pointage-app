@@ -34,6 +34,12 @@ final class Agents {
         if ($user['role'] === 'chef') return array_values(array_filter($all, fn($a) => $a['id'] === $user['id'] || self::suit($user, $a)));
         return array_values(array_filter($all, fn($a) => $a['id'] === $user['id']));
     }
+    /** Solde (T − CR) de départ, en jours entiers + ou − (vide = 0). */
+    public static function reliquatDepart($v): string {
+        $t = trim((string)($v ?? '')); if ($t === '' || $t === '0') return '';
+        if (!preg_match('/^[-+−]?\d{1,4}$/u', $t)) throw httpErr('Reliquat de départ : un nombre de jours entier, positif ou négatif');
+        return (string)(int)str_replace(['+', '−'], ['', '-'], $t);
+    }
     public static function normRotation($v): string {
         $t = preg_replace('/\s/', '', (string)($v ?? ''));
         if ($t === '') return '';
@@ -67,7 +73,7 @@ final class Agents {
             'contrat' => trim((string)($data['contrat'] ?? '')), 'email' => $email, 'role' => $role,
             'chef_id' => $isAdmin ? (string)($data['chef_id'] ?? '') : $user['id'], 'actif' => '1',
             'acces_setup' => $isAdmin && $role === 'chef' && !empty($data['acces_setup']) ? '1' : '0', 'acces_exports' => $isAdmin && $role === 'chef' && !empty($data['acces_exports']) ? '1' : '0', 'acces_rh' => $isAdmin && $role === 'chef' && !empty($data['acces_rh']) ? '1' : '0', 'portee' => $isAdmin && $role === 'chef' && in_array($data['portee'] ?? '', ['tous', 'equipe'], true) ? $data['portee'] : '',
-            'password_hash' => $cred['password_hash'], 'salt' => $cred['salt'], 'date_entree' => self::dateOuVide($data['date_entree'] ?? ''), 'contrat_debut' => self::dateOuVide($data['contrat_debut'] ?? ''), 'contrat_fin' => self::dateOuVide($data['contrat_fin'] ?? ''), 'type' => $type, 'rotation' => $isVh ? '' : self::normRotation($data['rotation'] ?? ''),
+            'password_hash' => $cred['password_hash'], 'salt' => $cred['salt'], 'date_entree' => self::dateOuVide($data['date_entree'] ?? ''), 'reliquat_depart' => self::reliquatDepart($data['reliquat_depart'] ?? ''), 'contrat_debut' => self::dateOuVide($data['contrat_debut'] ?? ''), 'contrat_fin' => self::dateOuVide($data['contrat_fin'] ?? ''), 'type' => $type, 'rotation' => $isVh ? '' : self::normRotation($data['rotation'] ?? ''),
         ];
         Store::writeTable('Agents', array_merge($all, [$agent]));
         return ['agent' => self::publicAgent($agent), 'password' => $password];
@@ -109,6 +115,7 @@ final class Agents {
             $a['email'] = $email;
         }
         if (array_key_exists('rotation', $data) && $a['type'] !== 'vehicule') $a['rotation'] = self::normRotation($data['rotation']);
+        if (array_key_exists('reliquat_depart', $data) && $a['type'] !== 'vehicule' && ($user['role'] === 'admin' || $user['id'] !== $a['id'])) $a['reliquat_depart'] = self::reliquatDepart($data['reliquat_depart']); // l'entreprise fixe le solde de départ, jamais l'agent lui-même
         if (array_key_exists('actif', $data) && $data['actif'] !== null) {
             $actif = self::flag($data['actif']);
             if ($actif === '0' && $a['role'] === 'admin' && self::activeAdmins($all) < 2) throw httpErr('Il faut au moins un administrateur');

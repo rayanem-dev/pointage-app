@@ -10,13 +10,14 @@ final class Cycle {
         }
         return $tl;
     }
-    public static function totalsOf(array $months, string $agentId, ?string $upToKey = null): array {
+    /** $depart : reliquat de départ de l'agent (solde T − CR d'ouverture, + ou −), ajouté au seul reliquat. */
+    public static function totalsOf(array $months, string $agentId, ?string $upToKey = null, int $depart = 0): array {
         $t = ['T' => 0, 'R' => 0, 'ABS' => 0];
         foreach ($months as $key => $m) {
             if ($upToKey && (string)$key > $upToKey) continue;
             foreach (($m[$agentId] ?? []) as $st) if (isset($t[$st])) $t[$st]++;
         }
-        return ['T' => $t['T'], 'R' => $t['R'], 'ABS' => $t['ABS'], 'reliquat' => $t['T'] - $t['R']];
+        return ['T' => $t['T'], 'R' => $t['R'], 'ABS' => $t['ABS'], 'reliquat' => $t['T'] - $t['R'] + $depart];
     }
     private static function other(string $s): string { return $s === 'T' ? 'R' : 'T'; }
     public static function simulate(array $tl, array $params, string $toDate): array {
