@@ -2,6 +2,10 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.88.1 — 2026-12-24 — Sijil Solo : rotation 28/28 par défaut
+
+- Sijil Solo : la rotation proposée au départ est 28 jours de travail / 28 jours de repos (modifiable).
+
 ## 3.88.0 — 2026-12-24 — Sijil Solo : vue 3 et 6 mois, jauges
 
 - Sijil Solo : choisissez d'afficher 1, 3 ou 6 mois de calendrier d'un coup, avec la rotation, les congés, les fériés et les événements.

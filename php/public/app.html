@@ -1287,7 +1287,7 @@ function copyrightNodes(texte) {
   return [texte.slice(0, i), h('a', { href: MARQUE_URL, target: '_blank', rel: 'noopener', title: 'Portfolio JawlaDev' }, MARQUE), texte.slice(i + MARQUE.length)];
 }
 // ---------- Sijil Solo : espace d'une personne seule (rotation, congés, événements ; aucune équipe, aucun pointage signé) ----------
-var SOLO_PRESETS = ['4/4', '14/14', '15/15', '28/28', '7/7'];
+var SOLO_PRESETS = ['28/28', '14/14', '15/15', '4/4', '7/7'];
 function soloLangTag() { return (LANG === 'ar' ? 'ar-u-nu-latn' : LANG === 'en' ? 'en' : 'fr'); }
 function soloJoursSemaine() { var out = []; for (var i = 0; i < 7; i++) out.push(new Date(Date.UTC(2024, 0, 1 + i)).toLocaleDateString(soloLangTag(), { weekday: 'short', timeZone: 'UTC' })); return out; } // lundi en premier
 function soloMois(k) { return new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, 1)).toLocaleDateString(soloLangTag(), { month: 'long', year: 'numeric', timeZone: 'UTC' }); }
@@ -1297,8 +1297,8 @@ function soloRafraichir(u) { S.user = Object.assign({}, S.user, u); render(); }
 
 // Réglage de la rotation (première fois, ou depuis « Mon compte »)
 function SoloRotationForm(u, onDone) {
-  var box = msgBox(); var rot = (u.rotation || '4/4').split('/');
-  var jt = h('input', { type: 'number', min: 1, max: 120, value: rot[0] || 4, required: true }); var jr = h('input', { type: 'number', min: 1, max: 120, value: rot[1] || 4, required: true });
+  var box = msgBox(); var rot = (u.rotation || '28/28').split('/');
+  var jt = h('input', { type: 'number', min: 1, max: 120, value: rot[0] || 28, required: true }); var jr = h('input', { type: 'number', min: 1, max: 120, value: rot[1] || 28, required: true });
   var st = h('select', null, h('option', { value: 'T' }, tr('Je suis au travail')), h('option', { value: 'R' }, tr('Je suis à la maison (repos)'))); st.value = u.statut || 'T';
   var depuis = h('input', { type: 'date', value: u.depuis || soloAujourdhui(), required: true });
   var nom = h('input', { value: u.nom || '', maxlength: 80, autocomplete: 'given-name' });
