@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
       - name: Bubblewrap
-        run: npm install -g @bubblewrap/cli@1.22.2
+        run: npm install -g @bubblewrap/cli@1.28.1
       - name: Clé de signature
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -50,11 +50,11 @@ jobs:
         run: |
           mkdir -p ~/.bubblewrap
           echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
-          sed -i "s/\"appVersionCode\": [0-9]*/\"appVersionCode\": ${{ inputs.version_code }}/; s/\"appVersion\": \"[^\"]*\"/\"appVersion\": \"${{ inputs.version_name }}\"/; s/\"appVersionName\": \"[^\"]*\"/\"appVersionName\": \"${{ inputs.version_name }}\"/" twa-manifest.json
+          sed -i "s/\"appVersionCode\": [0-9]*/\"appVersionCode\": ${{ inputs.version_code }}/; s/\"appVersion\": \"[^\"]*\"/\"appVersion\": \"${{ inputs.version_name }}\"/" twa-manifest.json
       - name: Générer le projet et construire
         run: |
           yes "" | bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json || true
-          bubblewrap build --skipPwaValidation --manifest=./twa-manifest.json
+          for i in 1 2 3 4; do bubblewrap build --skipPwaValidation --manifest=./twa-manifest.json && break; echo "Essai $i échoué (souvent un 429 de Maven Central), nouvel essai dans 60 s"; sleep 60; done; test -f app-release-bundle.aab
           keytool -list -v -keystore sijil-android.keystore -alias "$(grep -o '"alias": "[^"]*"' twa-manifest.json | cut -d'"' -f4)" -storepass "$BUBBLEWRAP_KEYSTORE_PASSWORD" | grep "SHA256:" | sed 's/^ *//' | tee empreinte.txt
       - name: Résultats (aucune clé dedans)
         uses: actions/upload-artifact@v4
