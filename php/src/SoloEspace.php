@@ -33,7 +33,7 @@ final class SoloEspace {
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
         $col = $pdo->query("SHOW COLUMNS FROM `solos` LIKE 'avert_le'")->fetch();
         if (!$col) $pdo->exec('ALTER TABLE `solos` ADD COLUMN `avert_le` DATETIME NULL');
-        foreach (['transfere_le' => 'DATETIME NULL', 'rattache_a' => 'VARCHAR(20) NULL'] as $c => $def) if (!$pdo->query("SHOW COLUMNS FROM `solos` LIKE '$c'")->fetch()) $pdo->exec('ALTER TABLE `solos` ADD COLUMN `' . $c . '` ' . $def);
+        foreach (['transfere_le' => 'DATETIME NULL', 'rattache_a' => 'VARCHAR(20) NULL', 'naissance' => 'DATE NULL', 'photo' => 'MEDIUMTEXT NULL'] as $c => $def) if (!$pdo->query("SHOW COLUMNS FROM `solos` LIKE '$c'")->fetch()) $pdo->exec('ALTER TABLE `solos` ADD COLUMN `' . $c . '` ' . $def);
         self::$pret = true;
     }
     private static function maintenant(): string { return gmdate('Y-m-d H:i:s'); }
@@ -98,13 +98,37 @@ final class SoloEspace {
     }
     public static function deconnecter($token): void { if ($token) Cache::remove(self::cleSession((string)$token)); }
 
-    private static function ligne(string $id): ?array { $st = Store::pdo()->prepare('SELECT * FROM `solos` WHERE id = ?'); $st->execute([$id]); $r = $st->fetch(); return $r ?: null; }
+    private static function ligne(string $id): ?array { $st = Store::pdo()->prepare('SELECT id, email, nom, rotation, depuis, statut, langue, etat, cree_le, derniere_connexion, verifie_le, avert_le, transfere_le, rattache_a, naissance FROM `solos` WHERE id = ?'); $st->execute([$id]); $r = $st->fetch(); return $r ?: null; } // jamais la photo : elle n'est lue que par soloMoi
     private static function utilisateur(array $s): array {
-        return ['id' => $s['id'], 'role' => 'solo', 'email' => $s['email'], 'nom' => $s['nom'], 'langue' => $s['langue'], 'rotation' => $s['rotation'], 'depuis' => $s['depuis'] ?? '', 'statut' => $s['statut'], 'configure' => $s['rotation'] !== '' && !empty($s['depuis']), 'demo' => $s['email'] === self::DEMO_EMAIL];
+        return ['id' => $s['id'], 'role' => 'solo', 'email' => $s['email'], 'nom' => $s['nom'], 'langue' => $s['langue'], 'rotation' => $s['rotation'], 'depuis' => $s['depuis'] ?? '', 'statut' => $s['statut'], 'configure' => $s['rotation'] !== '' && !empty($s['depuis']), 'naissance' => (string)($s['naissance'] ?? ''), 'demo' => $s['email'] === self::DEMO_EMAIL];
     }
 
     // ----- profil et rotation -----
-    public static function moi(array $u): array { return $u; }
+    public static function moi(array $u): array {
+        $st = Store::pdo()->prepare('SELECT photo FROM `solos` WHERE id = ?'); $st->execute([$u['id']]);
+        return $u + ['photo' => (string)($st->fetchColumn() ?: '')];
+    }
+    /** Profil minimal : prénom, date de naissance, photo en pastille (image ≤ 60 Ko, JPEG / PNG / WebP, 600 px au plus ; '' la retire ; absent = inchangée). */
+    public static function profilEnregistrer(array $u, $d): array {
+        $d = is_array($d) ? $d : []; $set = []; $val = [];
+        if (array_key_exists('nom', $d)) { $set[] = 'nom = ?'; $val[] = self::nettoyer($d['nom'], 80); }
+        if (array_key_exists('naissance', $d)) {
+            $n = trim((string)$d['naissance']);
+            if ($n !== '' && (!Dates::isDate($n) || $n < '1900-01-01' || $n > Dates::today())) throw httpErr('Date de naissance invalide');
+            $set[] = 'naissance = ?'; $val[] = $n === '' ? null : $n;
+        }
+        if (array_key_exists('photo', $d)) {
+            $p = (string)$d['photo'];
+            if ($p !== '') {
+                if (!preg_match('#^data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$#', $p, $m)) throw httpErr('Photo : image JPEG, PNG ou WebP attendue');
+                $bin = base64_decode($m[2], true); if ($bin === false || strlen($bin) > 61440) throw httpErr('Photo trop lourde (60 Ko au plus) : elle est réduite automatiquement, réessayez avec une autre image');
+                $i = @getimagesizefromstring($bin); if (!$i || !in_array($i['mime'], ['image/jpeg', 'image/png', 'image/webp'], true) || $i[0] > 600 || $i[1] > 600 || $i[0] < 1) throw httpErr('Photo illisible ou trop grande (600 px au plus)');
+            }
+            $set[] = 'photo = ?'; $val[] = $p === '' ? null : $p;
+        }
+        if ($set) { $val[] = $u['id']; Store::pdo()->prepare('UPDATE `solos` SET ' . implode(', ', $set) . ' WHERE id = ?')->execute($val); }
+        return self::moi(self::utilisateur(self::ligne($u['id'])));
+    }
     private static function nettoyer($v, int $n): string { return mb_substr(trim((string)preg_replace('/[\x00-\x1f]+/u', ' ', (string)($v ?? ''))), 0, $n); }
     public static function rotationEnregistrer(array $u, $d): array {
         $d = is_array($d) ? $d : []; $pdo = Store::pdo(); $set = []; $val = [];
@@ -112,7 +136,14 @@ final class SoloEspace {
             $rot = (string)($d['rotation'] ?? ''); $statut = (string)($d['statut'] ?? ''); $depuis = (string)($d['depuis'] ?? '');
             if (!preg_match('/^(\d{1,3})\/(\d{1,3})$/', $rot, $m) || (int)$m[1] < 1 || (int)$m[2] < 1 || (int)$m[1] > 120 || (int)$m[2] > 120) throw httpErr('Rotation : jours de travail et de repos de 1 à 120 (ex. 4/4, 14/14, 28/28)');
             if ($statut !== 'T' && $statut !== 'R') throw httpErr('Indiquez si vous êtes au travail ou en repos');
+            if (isset($d['reliquat']) && $d['reliquat'] !== '' && $d['reliquat'] !== null) $depuis = Dates::today(); // calculée plus bas à partir du reliquat
             if (!Dates::isDate($depuis) || $depuis < '2000-01-01' || $depuis > Dates::addDays(Dates::today(), 366)) throw httpErr('Date de début de la période en cours invalide');
+            // reliquat de départ : « il me reste N jours dans la période en cours (aujourd'hui compris) » remplace la date de début
+            if (isset($d['reliquat']) && $d['reliquat'] !== '' && $d['reliquat'] !== null) {
+                $tot = $statut === 'T' ? (int)$m[1] : (int)$m[2]; $rel = filter_var($d['reliquat'], FILTER_VALIDATE_INT);
+                if ($rel === false || $rel < 1 || $rel > $tot) throw httpErr('Reliquat : de 1 à ' . $tot . ' jour(s) restant(s) dans la période en cours');
+                $depuis = Dates::addDays(Dates::today(), -($tot - $rel));
+            }
             $set[] = 'rotation = ?'; $val[] = (int)$m[1] . '/' . (int)$m[2]; $set[] = 'depuis = ?'; $val[] = $depuis; $set[] = 'statut = ?'; $val[] = $statut;
         }
         if (array_key_exists('nom', $d)) { $set[] = 'nom = ?'; $val[] = self::nettoyer($d['nom'], 80); }
@@ -150,6 +181,10 @@ final class SoloEspace {
         $evs = []; foreach ($ev->fetchAll() as $e) { $j = $e['annuel'] === '1' ? $mois . '-' . substr($e['jour'], 8, 2) : $e['jour']; if ($j < $debut || $j > $fin) continue; $evs[$j][] = ['id' => $e['id'], 'libelle' => $e['libelle'], 'type' => $e['type'], 'annuel' => $e['annuel'] === '1']; }
         $cg = $pdo->prepare('SELECT id, DATE_FORMAT(du, "%Y-%m-%d") AS du, DATE_FORMAT(au, "%Y-%m-%d") AS au, libelle FROM `solo_conges` WHERE solo_id = ? AND du <= ? AND au >= ?');
         $cg->execute([$u['id'], $fin, $debut]); $conges = $cg->fetchAll();
+        if (!empty($u['naissance'])) {   // la date de naissance donne un anniversaire chaque année, sans doublon avec les événements saisis
+            $mj = substr($u['naissance'], 5, 5); $an = (int)substr($mois, 0, 4); if ($mj === '02-29' && !checkdate(2, 29, $an)) $mj = '02-28';
+            if (substr($mj, 0, 2) === substr($mois, 5, 2)) $evs[$mois . '-' . substr($mj, 3, 2)][] = ['id' => '', 'libelle' => 'Mon anniversaire', 'type' => 'anniversaire', 'annuel' => true, 'auto' => true];
+        }
         $jours = []; $n = Dates::daysInMonth((int)substr($mois, 0, 4), (int)substr($mois, 5, 2));
         for ($i = 1; $i <= $n; $i++) {
             $d = $mois . '-' . Dates::pad($i); $st = $u['configure'] ? self::statutLe($u, $d) : '';
@@ -211,7 +246,7 @@ final class SoloEspace {
 
     // ----- export et suppression -----
     public static function exporter(array $u): array {
-        return ['application' => 'sijil-solo', 'date' => gmdate('Y-m-d\TH:i:s\Z'), 'profil' => ['email' => $u['email'], 'nom' => $u['nom'], 'rotation' => $u['rotation'], 'depuis' => $u['depuis'], 'statut' => $u['statut'], 'langue' => $u['langue']]] + self::agenda($u);
+        return ['application' => 'sijil-solo', 'date' => gmdate('Y-m-d\TH:i:s\Z'), 'profil' => ['email' => $u['email'], 'nom' => $u['nom'], 'naissance' => (string)($u['naissance'] ?? ''), 'photo' => (string)($u['photo'] ?? ''), 'rotation' => $u['rotation'], 'depuis' => $u['depuis'], 'statut' => $u['statut'], 'langue' => $u['langue']]] + self::agenda($u);
     }
     /** Suppression définitive du compte et de toutes ses données, sur demande de la personne (elle retape « SUPPRIMER »). */
     public static function supprimer(array $u, $confirme): array {

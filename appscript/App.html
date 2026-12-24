@@ -534,16 +534,17 @@ function SoloRotationForm(u, onDone) {
   var st = h('select', null, h('option', { value: 'T' }, tr('Je suis au travail')), h('option', { value: 'R' }, tr('Je suis à la maison (repos)'))); st.value = u.statut || 'T';
   var depuis = h('input', { type: 'date', value: u.depuis || soloAujourdhui(), required: true });
   var nom = h('input', { value: u.nom || '', maxlength: 80, autocomplete: 'given-name' });
+  var reliquat = h('input', { type: 'number', min: 1, max: 120, placeholder: tr('facultatif') });
   var presets = h('div', { class: 'sendbar', role: 'group', 'aria-label': tr('Modèles de rotation') }, SOLO_PRESETS.map(function (p) { return h('button', { type: 'button', onclick: function () { var x = p.split('/'); jt.value = x[0]; jr.value = x[1]; } }, p.replace('/', ' / ')); }));
   var btn = h('button', { class: 'primary' }, u.configure ? 'Enregistrer' : 'Commencer');
   return h('form', { class: 'card', onsubmit: function (ev) {
     ev.preventDefault();
-    act(btn, box, function () { return call('soloRotationSave', { rotation: jt.value + '/' + jr.value, statut: st.value, depuis: depuis.value, nom: nom.value, langue: LANG }); }).then(function (r) { if (r) { box.show('✓ Enregistré', true); if (onDone) onDone(r); } });
+    act(btn, box, function () { return call('soloRotationSave', (function () { var o = { rotation: jt.value + '/' + jr.value, statut: st.value, depuis: depuis.value, langue: LANG }; if (!u.configure) o.nom = nom.value; if (reliquat.value !== '') o.reliquat = reliquat.value; return o; })()); }).then(function (r) { if (r) { box.show('✓ Enregistré', true); if (onDone) onDone(r); } });
   } }, h('h2', null, u.configure ? 'Ma rotation' : 'Bienvenue sur Sijil Solo'),
     h('p', { class: 'muted' }, u.configure ? '' : 'Quelques informations suffisent pour afficher votre rotation, vos jours de repos et vos congés. Tout reste privé.'),
-    field('Votre prénom (facultatif)', nom), h('p', { class: 'muted', style: 'margin:6px 0 0' }, tr('Ma rotation')), presets,
+    u.configure ? null : field('Votre prénom (facultatif)', nom), h('p', { class: 'muted', style: 'margin:6px 0 0' }, tr('Ma rotation')), presets,
     h('div', { class: 'row' }, field('Jours de travail', jt), field('Jours de repos', jr)),
-    h('div', { class: 'row' }, field('Actuellement', st), field('Depuis le (premier jour de la période en cours)', depuis)), box, btn);
+    h('div', { class: 'row' }, field('Actuellement', st), field('Depuis le (premier jour de la période en cours)', depuis), field('Reliquat de départ : jours restants dans cette période', reliquat, '', tr('Si vous le renseignez, la date de début est calculée pour vous : aujourd’hui compris.'))), box, btn);
 }
 
 // Page principale : compteur + calendrier du mois
@@ -568,7 +569,7 @@ function SoloCalendrierPage() {
     var auj = soloAujourdhui();
     d.jours.forEach(function (j) {
       var cls = 'solo-jour' + (j.statut ? ' st-' + j.statut : '') + (j.conge ? ' conge' : '') + (j.date === auj ? ' auj' : '') + (j.ferie.length ? ' ferie' : '');
-      var tip = [j.ferie.join(', '), j.conge ? tr('Congé') : ''].concat(j.evenements.map(function (e) { return e.libelle + ' — ' + soloPresence(e.presence); })).filter(Boolean).join('\n');
+      var tip = [j.ferie.join(', '), j.conge ? tr('Congé') : ''].concat(j.evenements.map(function (e) { return (e.auto ? tr(e.libelle) : e.libelle) + ' — ' + soloPresence(e.presence); })).filter(Boolean).join('\n');
       var cell = h('button', { type: 'button', class: cls, title: tip, onclick: function () { S.soloJour = j.date; S.path = '/agenda'; render(); } },
         h('b', null, String(+j.date.slice(8))), j.statut ? h('small', null, j.conge ? '✈' : j.statut) : null,
         j.ferie.length || j.evenements.length ? h('span', { class: 'solo-pts', 'aria-hidden': 'true' }, (j.ferie.length ? '★' : '') + (j.evenements.length ? '●' : '')) : null);
@@ -578,7 +579,7 @@ function SoloCalendrierPage() {
       h('div', { class: 'solo-nav' }, h('button', { type: 'button', 'aria-label': tr('Mois précédent'), onclick: function () { aller(-1); } }, LANG === 'ar' ? '›' : '‹'), h('h2', { style: 'margin:0;text-transform:capitalize' }, soloMois(mois)), h('button', { type: 'button', 'aria-label': tr('Mois suivant'), onclick: function () { aller(1); } }, LANG === 'ar' ? '‹' : '›')),
       h('div', { class: 'solo-grille' }, cells),
       h('p', { class: 'solo-legende muted' }, h('span', { class: 'lg st-T' }, 'T'), ' ', tr('Travail'), ' · ', h('span', { class: 'lg st-R' }, 'R'), ' ', tr('Maison'), ' · ✈ ', tr('Congé'), ' · ★ ', tr('Jour férié'), ' · ● ', tr('Événement'))));
-    var evs = []; d.jours.forEach(function (j) { j.evenements.forEach(function (e) { evs.push(h('li', null, h('b', null, frDate(j.date)), ' — ', e.libelle, ' ', h('small', { class: 'muted' }, '(' + soloPresence(e.presence) + ')'))); }); j.ferie.forEach(function (f) { evs.push(h('li', null, h('b', null, frDate(j.date)), ' — ★ ', f)); }); });
+    var evs = []; d.jours.forEach(function (j) { j.evenements.forEach(function (e) { evs.push(h('li', null, h('b', null, frDate(j.date)), ' — ', (e.auto ? tr(e.libelle) : e.libelle), ' ', h('small', { class: 'muted' }, '(' + soloPresence(e.presence) + ')'))); }); j.ferie.forEach(function (f) { evs.push(h('li', null, h('b', null, frDate(j.date)), ' — ★ ', f)); }); });
     if (evs.length) nodes.push(h('section', { class: 'card' }, h('h3', null, 'Ce mois-ci'), h('ul', { class: 'solo-liste' }, evs)));
     zone.replaceChildren.apply(zone, nodes);
   }).catch(function (e) { zone.replaceChildren(h('p', { class: 'msg err' }, e.message)); });
@@ -609,25 +610,63 @@ function SoloAgendaPage() {
 }
 
 // Mon compte : rotation, export, suppression
+// Pastille du profil : photo ronde, sinon l'initiale sur fond de couleur
+function soloPastille(u, taille) {
+  var t = taille || 32; var base = 'width:' + t + 'px;height:' + t + 'px;border-radius:50%;flex:none;';
+  if (u.photo) return h('img', { src: u.photo, alt: '', style: base + 'object-fit:cover;border:2px solid rgba(255,255,255,.7)' });
+  var ini = (u.nom || u.email || '?').trim().charAt(0).toUpperCase();
+  return h('span', { 'aria-hidden': 'true', style: base + 'display:inline-flex;align-items:center;justify-content:center;background:var(--accent,#16598D);color:#fff;font-weight:700;font-size:' + Math.round(t * 0.5) + 'px;border:2px solid rgba(255,255,255,.7)' }, ini);
+}
+// Réduit une image choisie (≤ 256 px, JPEG) pour rester sous 60 Ko
+function soloReduire(file) {
+  return new Promise(function (ok, ko) {
+    var url = URL.createObjectURL(file); var im = new Image();
+    im.onload = function () {
+      var m = 256, r = Math.min(1, m / Math.max(im.width, im.height)), w = Math.max(1, Math.round(im.width * r)), hh = Math.max(1, Math.round(im.height * r));
+      var c = document.createElement('canvas'); c.width = w; c.height = hh; c.getContext('2d').drawImage(im, 0, 0, w, hh); URL.revokeObjectURL(url);
+      var q = 0.85, d = c.toDataURL('image/jpeg', q); while (d.length > 78000 && q > 0.3) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
+      d.length > 78000 ? ko(new Error('Image trop lourde')) : ok(d);
+    };
+    im.onerror = function () { URL.revokeObjectURL(url); ko(new Error('Image illisible')); };
+    im.src = url;
+  });
+}
+// Mon profil : photo (pastille), prénom, date de naissance
+function SoloProfilCard(u) {
+  var box = msgBox(); var photo = u.photo || ''; var change = false;
+  var aperc = h('div', { style: 'display:flex;align-items:center' }); function peindre() { aperc.replaceChildren(soloPastille({ photo: photo, nom: nom.value, email: u.email }, 72)); }
+  var nom = h('input', { value: u.nom || '', maxlength: 80, autocomplete: 'given-name' }); var nais = h('input', { type: 'date', value: u.naissance || '', max: soloAujourdhui(), min: '1900-01-01' });
+  var file = h('input', { type: 'file', accept: 'image/*', style: 'display:none' }); var choisir = h('button', { type: 'button' }, photo ? 'Changer la photo' : 'Choisir une photo'); var retirer = h('button', { type: 'button', class: 'danger', style: photo ? '' : 'display:none' }, 'Retirer la photo');
+  choisir.onclick = function () { file.click(); };
+  file.onchange = function () { var f = file.files[0]; if (!f) return; soloReduire(f).then(function (d) { photo = d; change = true; peindre(); retirer.style.display = ''; choisir.textContent = tr('Changer la photo'); box.hide(); }).catch(function (e) { box.show(e.message, false); }); file.value = ''; };
+  retirer.onclick = function () { photo = ''; change = true; peindre(); retirer.style.display = 'none'; choisir.textContent = tr('Choisir une photo'); };
+  nom.addEventListener('input', function () { if (!photo) peindre(); });
+  var btn = h('button', { class: 'primary' }, 'Enregistrer'); peindre();
+  return h('form', { class: 'card', onsubmit: function (ev) { ev.preventDefault();
+    act(btn, box, function () { var o = { nom: nom.value, naissance: nais.value }; if (change) o.photo = photo; return call('soloProfilSave', o); }).then(function (r) { if (r) { change = false; box.show('✓ Enregistré', true); S.user = Object.assign({}, S.user, r); var pa = document.querySelector('.solo-pastille'); if (pa) pa.replaceChildren(soloPastille(S.user, 32)); } });
+  } }, h('h2', null, 'Mon profil'), h('p', { class: 'muted' }, 'Ces informations restent privées. La date de naissance affiche votre anniversaire chaque année dans votre calendrier.'),
+    h('div', { style: 'display:flex;gap:16px;align-items:center;flex-wrap:wrap' }, aperc, h('div', { class: 'sendbar' }, choisir, retirer, file)),
+    h('div', { class: 'row' }, field('Prénom', nom), field('Date de naissance', nais)), box, btn);
+}
 function SoloComptePage() {
   var u = S.user; var boxX = msgBox(), boxS = msgBox();
   var bx = h('button', { type: 'button' }, 'Télécharger mes données');
   bx.onclick = function () { act(bx, boxX, function () { return call('soloExport'); }).then(function (d) { if (!d) return; var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' })); a.download = 'sijil-solo.json'; document.body.appendChild(a); a.click(); a.remove(); }); };
   var conf = h('input', { placeholder: 'SUPPRIMER', autocomplete: 'off' }); var bs = h('button', { type: 'button', class: 'danger' }, 'Supprimer mon compte');
   bs.onclick = function () { act(bs, boxS, function () { return call('soloSupprimer', conf.value); }).then(function (r) { if (r) sessionEnd(); }); };
-  return h('div', { style: 'display:grid;gap:16px' }, SoloRotationForm(u, function (r) { soloRafraichir(r); }),
+  return h('div', { style: 'display:grid;gap:16px' }, SoloProfilCard(u), SoloRotationForm(u, function (r) { soloRafraichir(r); }),
     h('section', { class: 'card' }, h('h2', null, 'Mon compte'), h('p', null, tr('Adresse e-mail') + ' : ', h('b', null, u.email)),
       h('p', { class: 'muted' }, 'Sijil Solo est gratuit et personnel : personne d’autre, pas même une entreprise, ne voit votre rotation, vos congés ni vos événements.'), bx, boxX),
     h('section', { class: 'card' }, h('h2', null, 'Supprimer mon compte'), h('p', { class: 'muted' }, 'Efface définitivement votre rotation, vos congés et vos événements. Tapez SUPPRIMER pour confirmer.'), field('Confirmation', conf), boxS, bs));
 }
-var SOLO_NAV = [['#/', 'Mon calendrier'], ['#/agenda', 'Congés et événements'], ['#/compte', 'Mon compte']];
+var SOLO_NAV = [['#/', 'Mon calendrier'], ['#/agenda', 'Congés et événements'], ['#/compte', 'Mon profil']];
 var SOLO_ROUTES = { '/': SoloCalendrierPage, '/agenda': SoloAgendaPage, '/compte': SoloComptePage };
 function renderSolo(root) {
   var path = S.path || (location.hash.replace(/^#/, '') || '/'); if (!SOLO_ROUTES[path]) path = '/'; S.path = path;
   var bar = h('header', { class: 'top' },
     h('span', { class: 'brandwrap' }, h('img', { src: LOGO, alt: '', width: 28, height: 28, class: 'logo' }), h('strong', { class: 'brand' }, 'Sijil Solo')),
     h('nav', null, SOLO_NAV.map(function (l) { return h('a', { href: l[0], 'data-path': l[0].slice(1), class: l[0] === '#' + path ? 'on' : '', onclick: navClick(l[0].slice(1)) }, l[1]); })),
-    h('span', { class: 'who' }, S.user.nom || S.user.email, h('button', { class: 'link', onclick: logoutNow }, 'Déconnexion')));
+    h('span', { class: 'who' }, h('a', { href: '#/compte', class: 'solo-pastille', title: tr('Mon profil'), 'aria-label': tr('Mon profil'), onclick: navClick('/compte'), style: 'display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:inherit' }, soloPastille(S.user, 32), S.user.nom || S.user.email), h('button', { class: 'link', onclick: logoutNow }, 'Déconnexion')));
   var main = h('main', null, SOLO_ROUTES[path]());
   var demoBar = S.user.demo ? h('div', { class: 'demobar' }, h('span', null, h('b', null, tr('Démonstration')), ' · ', tr('données fictives, lecture seule')),
     h('button', { type: 'button', class: 'primary', onclick: function () { try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ } logoutNow(); } }, tr('Créer mon espace gratuit'))) : null;

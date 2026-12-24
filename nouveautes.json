@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.86.0",
+   "date": "2026-12-24",
+   "fr": [
+    "Sijil Solo : un profil avec photo en pastille, date de naissance et reliquat de départ."
+   ],
+   "en": [
+    "Sijil Solo: a profile with a photo badge, date of birth and starting balance."
+   ],
+   "ar": [
+    "Sijil Solo: ملف شخصي بصورة دائرية وتاريخ الميلاد والرصيد الابتدائي."
+   ]
+  },
+  {
    "version": "3.85.0",
    "date": "2026-12-24",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "يختار زر «تثبيت» زاوية فارغة بنفسه دون أن يغطي القائمة أو زرّي اللغة والمظهر."
-   ]
-  },
-  {
-   "version": "3.74.5",
-   "date": "2026-12-20",
-   "fr": [
-    "Le décor de saison affiche une ligne de vœux une fois connecté ; la pastille « Installer » passe en bas à gauche."
-   ],
-   "en": [
-    "The seasonal decor now shows a greeting line once signed in; the “Install” pill moves to the bottom left."
-   ],
-   "ar": [
-    "تظهر الزينة الموسمية سطر تهنئة بعد الدخول، ويُنقل زر «تثبيت» إلى أسفل اليسار."
    ]
   }
  ]

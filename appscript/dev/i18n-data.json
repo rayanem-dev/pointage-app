@@ -1975,6 +1975,11 @@
   "شهادة طبية للكفاءة البدنية"
  ],
  [
+  "Ces informations restent privées. La date de naissance affiche votre anniversaire chaque année dans votre calendrier.",
+  "This information stays private. Your birth date shows your birthday in your calendar every year.",
+  "تبقى هذه المعلومات خاصة. يُظهر تاريخ الميلاد عيد ميلادك في تقويمك كل سنة."
+ ],
+ [
   "Cet agent n'a pas d'adresse e-mail",
   "This agent has no e-mail address",
   "هذا العون ليس له عنوان بريد إلكتروني"
@@ -2080,6 +2085,11 @@
   "تغيير البريد الإلكتروني وكلمة مرور مسيّر هذه المؤسسة"
  ],
  [
+  "Changer la photo",
+  "Change photo",
+  "تغيير الصورة"
+ ],
+ [
   "Changer mon mot de passe",
   "Change my password",
   "تغيير كلمة المرور"
@@ -2143,6 +2153,11 @@
   "Choisir une image",
   "Choose an image",
   "اختر صورة"
+ ],
+ [
+  "Choisir une photo",
+  "Choose a photo",
+  "اختيار صورة"
  ],
  [
   "Choisissez ",
@@ -4545,6 +4560,16 @@
   "يسجّلون حضور فريقهم؛ وتمنحونهم الصلاحيات (التصدير، وثائق الموارد البشرية)."
  ],
  [
+  "Image illisible",
+  "Unreadable image",
+  "صورة غير قابلة للقراءة"
+ ],
+ [
+  "Image trop lourde",
+  "Image too large",
+  "الصورة كبيرة جدًا"
+ ],
+ [
   "Immatriculation / identifiant",
   "Registration / identifier",
   "رقم التسجيل / المعرّف"
@@ -5555,6 +5580,11 @@
   "الشهر التالي"
  ],
  [
+  "Mon anniversaire",
+  "My birthday",
+  "عيد ميلادي"
+ ],
+ [
   "Mon calendrier",
   "My calendar",
   "تقويمي"
@@ -5603,6 +5633,11 @@
   "Mon pointage",
   "My attendance",
   "حضوري"
+ ],
+ [
+  "Mon profil",
+  "My profile",
+  "ملفي الشخصي"
  ],
  [
   "Monsieur",
@@ -6755,6 +6790,11 @@
   "المتبقّي"
  ],
  [
+  "Reliquat de départ : jours restants dans cette période",
+  "Starting balance: days left in this period",
+  "الرصيد الابتدائي: الأيام المتبقية في هذه الفترة"
+ ],
+ [
   "Relire",
   "Re-read",
   "إعادة القراءة"
@@ -7033,6 +7073,11 @@
   "Retirer de l’envoi",
   "Withdraw from the batch",
   "سحب من الإرسال"
+ ],
+ [
+  "Retirer la photo",
+  "Remove photo",
+  "إزالة الصورة"
  ],
  [
   "Retirer le logo",
@@ -7468,6 +7513,11 @@
   "Si une liste vous semble périmée ou incohérente, « Actualiser les données » force la relecture du classeur. Rechargez aussi la page (Ctrl+F5) pour récupérer la dernière version de l’application.",
   "If a list looks outdated or inconsistent, \"Refresh data\" forces the workbook to be re-read. Also reload the page (Ctrl+F5) to get the latest version of the app.",
   "إذا بدت قائمة قديمة أو غير متسقة فإن «تحديث البيانات» يفرض إعادة قراءة المصنّف. أعد أيضًا تحميل الصفحة (Ctrl+F5) للحصول على آخر إصدار من التطبيق."
+ ],
+ [
+  "Si vous le renseignez, la date de début est calculée pour vous : aujourd’hui compris.",
+  "If you fill it in, the start date is calculated for you, today included.",
+  "إذا ملأته تُحسب لك تاريخ البداية: اليوم محسوب."
  ],
  [
   "Signature",
@@ -8808,6 +8858,11 @@
   "expirée(s)",
   "expired",
   "منتهية الصلاحية"
+ ],
+ [
+  "facultatif",
+  "optional",
+  "اختياري"
  ],
  [
   "fiche : ",

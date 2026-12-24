@@ -1,4 +1,15 @@
 {
+ "3.86.0": {
+  "fr": [
+   "Sijil Solo : un profil avec photo en pastille, date de naissance et reliquat de départ."
+  ],
+  "en": [
+   "Sijil Solo: a profile with a photo badge, date of birth and starting balance."
+  ],
+  "ar": [
+   "Sijil Solo: ملف شخصي بصورة دائرية وتاريخ الميلاد والرصيد الابتدائي."
+  ]
+ },
  "3.85.0": {
   "fr": [
    "Connexion plus claire : selon l'adresse e-mail saisie, seuls les champs utiles restent affichés."

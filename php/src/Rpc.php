@@ -38,6 +38,7 @@ final class Rpc {
             'soloVerifier' => ['pub' => true, 'fn' => fn($u, $a) => SoloAcces::verifier($a[0] ?? '')],
             // ----- Sijil Solo : espace d'une personne seule (rôle « solo », session propre ; aucun appel d'entreprise ne lui est ouvert) -----
             'soloMoi' => ['roles' => ['solo'], 'solo' => true, 'fn' => fn($u) => SoloEspace::moi($u)],
+            'soloProfilSave' => ['roles' => ['solo'], 'solo' => true, 'write' => true, 'fn' => fn($u, $a) => SoloEspace::profilEnregistrer($u, $a[0] ?? [])],
             'soloRotationSave' => ['roles' => ['solo'], 'solo' => true, 'write' => true, 'fn' => fn($u, $a) => SoloEspace::rotationEnregistrer($u, $a[0] ?? [])],
             'soloCalendrier' => ['roles' => ['solo'], 'solo' => true, 'fn' => fn($u, $a) => SoloEspace::calendrier($u, $a[0] ?? '')],
             'soloAgenda' => ['roles' => ['solo'], 'solo' => true, 'fn' => fn($u) => SoloEspace::agenda($u)],
@@ -45,7 +46,7 @@ final class Rpc {
             'soloEvenementDelete' => ['roles' => ['solo'], 'solo' => true, 'write' => true, 'fn' => fn($u, $a) => SoloEspace::evenementSupprimer($u, $a[0] ?? '')],
             'soloCongeSave' => ['roles' => ['solo'], 'solo' => true, 'write' => true, 'fn' => fn($u, $a) => SoloEspace::congeEnregistrer($u, $a[0] ?? [])],
             'soloCongeDelete' => ['roles' => ['solo'], 'solo' => true, 'write' => true, 'fn' => fn($u, $a) => SoloEspace::congeSupprimer($u, $a[0] ?? '')],
-            'soloExport' => ['roles' => ['solo'], 'solo' => true, 'fn' => fn($u) => SoloEspace::exporter($u)],
+            'soloExport' => ['roles' => ['solo'], 'solo' => true, 'fn' => fn($u) => SoloEspace::exporter(SoloEspace::moi($u))],
             'soloSupprimer' => ['roles' => ['solo'], 'solo' => true, 'write' => true, 'fn' => fn($u, $a) => SoloEspace::supprimer($u, $a[0] ?? '')],
             // NB : ces quatre appels ne sont volontairement pas « write » : le verrou d'écriture annule en cas d'erreur, ce qui effacerait aussi les compteurs d'essais (cache).
             // Sijil Solo : récupérer son espace personnel une fois rattaché à une entreprise (code reçu par e-mail), et passage d'un compte solo au payant (éditeur)
