@@ -2,6 +2,10 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.85.0 — 2026-12-24 — Connexion plus claire
+
+- Écran de connexion : dès que l'adresse e-mail est saisie, le champ « Code entreprise » est grisé quand l'entreprise est reconnue, et masqué (avec le mot de passe) quand l'adresse n'appartient à aucune entreprise : il ne reste que ce qui est utile.
+
 ## 3.83.0 — 2026-12-23 — Assistant Naïm
 
 - Un bouton rond en bas à gauche ouvre Naïm, l'assistant automatique de JawlaDev : posez une question sur l'utilisation de Sijil, il répond avec les textes de l'aide (français, anglais, arabe). N'y écrivez pas de données personnelles.

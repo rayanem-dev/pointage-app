@@ -2000,6 +2000,11 @@
   "لا يمكن التراجع عن هذا الإجراء. المتابعة؟"
  ],
  [
+  "Cette adresse est enregistrée chez",
+  "This address is registered with",
+  "هذا العنوان مسجَّل لدى"
+ ],
+ [
   "Cette demande a été transmise à la direction : elle ne peut plus être annulée",
   "This request has been sent to management: it can no longer be cancelled",
   "أُرسل هذا الطلب إلى الإدارة: لا يمكن إلغاؤه بعد الآن"
@@ -2483,6 +2488,21 @@
   "Connectez-vous à votre espace",
   "Sign in to your space",
   "سجّل الدخول إلى فضائك"
+ ],
+ [
+  "Connexion Google activée pour Sijil Solo.",
+  "Google sign-in enabled for Sijil Solo.",
+  "تم تفعيل الدخول عبر Google في Sijil Solo."
+ ],
+ [
+  "Connexion Google désactivée.",
+  "Google sign-in disabled.",
+  "تم إيقاف الدخول عبر Google."
+ ],
+ [
+  "Connexion avec Google (facultatif) : identifiant client",
+  "Sign in with Google (optional): client ID",
+  "الدخول عبر Google (اختياري): معرّف العميل"
  ],
  [
   "Connexion par utilisateur et carte Version",
@@ -4493,6 +4513,16 @@
   "Identifiant ",
   "Username ",
   "المعرّف "
+ ],
+ [
+  "Identifiant client Google",
+  "Google client ID",
+  "معرّف عميل Google"
+ ],
+ [
+  "Identifiant client OAuth « Application Web » créé dans Google Cloud (origine autorisée : https://sijil.jawladev.com). Vide = pas de bouton Google ; le lien par e-mail reste proposé.",
+  "OAuth “Web application” client ID created in Google Cloud (authorised origin: https://sijil.jawladev.com). Empty = no Google button; the e-mail link is still offered.",
+  "معرّف عميل OAuth «تطبيق ويب» أُنشئ في Google Cloud (المصدر المسموح: https://sijil.jawladev.com). فارغ = بلا زر Google؛ يبقى الرابط بالبريد متاحًا."
  ],
  [
   "Il faut au moins un administrateur",
@@ -8598,6 +8628,11 @@
   "confidentielle",
   "confidential",
   "سرّية"
+ ],
+ [
+  "connectez-vous avec votre code entreprise et votre mot de passe.",
+  "sign in with your company code and password.",
+  "سجّل الدخول برمز مؤسستك وكلمة المرور."
  ],
  [
   "consultation seule : vous pouvez tout voir et exporter, rien modifier.",

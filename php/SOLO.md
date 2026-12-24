@@ -14,6 +14,12 @@ Console de l'éditeur → **Vitrine → Abonnés → carte « Sijil Solo »** : 
 
 Dès l'ouverture : l'écran de connexion propose le solo aux adresses qu'aucune entreprise ne connaît ; la démonstration est à l'adresse `https://sijil.jawladev.com/?solo=demo` (à envoyer après inscription sur la vitrine, jamais affichée sur la page publique).
 
+## Connexion avec Google (facultative)
+Sans elle, l'espace solo s'ouvre par un lien envoyé à l'adresse. Avec elle, un bouton « Continuer avec Google » apparaît pour les adresses qu'aucune entreprise ne connaît (le script de Google n'est chargé qu'à ce moment, jamais sur la connexion d'une entreprise).
+1. Google Cloud Console → **APIs et services → Identifiants → Créer des identifiants → ID client OAuth → Application Web**. Origine JavaScript autorisée : `https://sijil.jawladev.com` (pas d'URI de redirection). Écran de consentement : type externe, portées par défaut (e-mail, profil), à publier.
+2. Copier l'**ID client** (`123456789-abc.apps.googleusercontent.com`) dans la carte « Sijil Solo » de la console (champ « Connexion avec Google ») → Enregistrer. Vide = pas de bouton.
+3. Le serveur vérifie le jeton (signature avec les certificats publics de Google, audience, expiration, adresse vérifiée, nonce à usage unique) : l'hébergement doit pouvoir joindre `https://www.googleapis.com/oauth2/v1/certs` (sinon message « Connexion Google momentanément indisponible » et le lien par e-mail reste proposé). Une adresse d'entreprise ne reçoit jamais de session solo, même avec Google.
+
 ## Fermer (retour arrière)
 Même carte → **Fermer Sijil Solo**. Les sessions solo s'arrêtent, plus aucun lien n'est envoyé ; **les comptes et leurs données restent** ; rouvrir les rétablit. Rien n'est supprimé par la fermeture.
 

@@ -77,7 +77,7 @@ final class SoloAcces {
     }
     public static function reglage(array $u): array {
         Tenants::requireOwner($u); $dedans = (bool)conf('solo_actif', false);
-        $r = ['ouvert' => self::actif(), 'par_config' => $dedans, 'controles' => self::controles(), 'demo' => rtrim(Mail::shell(), '/') . '/?solo=demo'];
+        $r = ['ouvert' => self::actif(), 'par_config' => $dedans, 'controles' => self::controles(), 'demo' => rtrim(Mail::shell(), '/') . '/?solo=demo', 'google_client_id' => SoloGoogle::clientId()];
         if ($r['ouvert']) $r['chiffres'] = SoloEspace::compteurs();
         return $r;
     }

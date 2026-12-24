@@ -219,30 +219,60 @@ function detecterEntreprise(input, onFound) {
 // Sijil Solo : dès que l'adresse e-mail est saisie, on sait où elle est enregistrée (une entreprise active : elle est affichée et son code complété ; plusieurs : erreur ;
 // seulement suspendue ou échue : message ; nulle part : proposition du solo gratuit quand il est ouvert).
 var RAISON_ENTREPRISE = { suspendue: 'est suspendue', echue: 'a une licence échue (consultation seule)', bloquee: 'a une licence expirée' };
-function resoudreEmail(email, code, titre, trouve, zone, info) {
+function resoudreEmail(email, code, titre, trouve, zone, info, blocs) {
   var dernier = '';
   function vider() { zone.replaceChildren(); }
+  // montre / cache les champs de connexion d'entreprise : « grise » = code lu seul, cache = rien à saisir pour cette adresse
+  function champs(mode) {
+    var cache = mode === 'cache';
+    [blocs.code, blocs.mdp, blocs.opts, blocs.btn].forEach(function (b) { if (b) { b.hidden = cache; b.style.display = cache ? 'none' : ''; } }); // style.display : un `display` du CSS l'emporterait sur l'attribut hidden
+    code.readOnly = mode === 'grise'; code.style.opacity = mode === 'grise' ? '.6' : ''; code.style.cursor = mode === 'grise' ? 'not-allowed' : ''; code.tabIndex = mode === 'grise' ? -1 : 0;
+    if (blocs.code) blocs.code.style.opacity = '';
+  }
   function verifier() {
     var v = email.value.trim().toLowerCase();
-    if (v === dernier) return; dernier = v; vider();
+    if (v === dernier) return; dernier = v; vider(); champs('normal'); titre.textContent = info.prestataire || 'Sijil'; trouve.textContent = '';
     if (!/^\S+@\S+\.\S+$/.test(v)) return;
     call('emailResoudre', v).then(function (r) {
       if (!r || email.value.trim().toLowerCase() !== v) return;
-      if (r.etat === 'entreprise') { code.value = r.code; titre.textContent = r.nom || 'Sijil'; trouve.textContent = '✓ ' + tr('Entreprise détectée') + ' : ' + r.nom; return; }
-      if (r.etat === 'conflit') { code.value = ''; zone.appendChild(h('p', { class: 'msg err' }, tr('E-mail déjà enregistré chez') + ' ' + r.entreprises.map(function (e) { return e.nom; }).join(', ') + '.')); return; }
+      if (r.etat === 'entreprise') { code.value = r.code; titre.textContent = r.nom || 'Sijil'; trouve.textContent = '✓ ' + tr('Entreprise détectée') + ' : ' + r.nom; champs('grise'); return; }
+      if (r.etat === 'conflit') { code.value = ''; champs('cache'); zone.appendChild(h('p', { class: 'msg err' }, tr('E-mail déjà enregistré chez') + ' ' + r.entreprises.map(function (e) { return e.nom; }).join(', ') + '.')); return; }
       if (r.etat === 'inactive') {
-        var e0 = r.entreprises[0]; if (r.entreprises.length === 1) { code.value = e0.code; titre.textContent = e0.nom || 'Sijil'; }
+        var e0 = r.entreprises[0]; if (r.entreprises.length === 1) { code.value = e0.code; titre.textContent = e0.nom || 'Sijil'; champs('grise'); }
         zone.appendChild(h('p', { class: 'msg warn' }, tr('Votre entreprise') + ' ' + e0.nom + ' ' + tr(RAISON_ENTREPRISE[e0.raison] || 'est suspendue') + ' — ' + tr('contactez-la.')));
         return;
       }
-      if (r.etat === 'solo' && info.solo) {
-        var b = h('button', { type: 'button' }, 'Recevoir mon lien de confirmation'); var m = msgBox();
-        b.onclick = function () { act(b, m, function () { return call('soloLien', v); }).then(function (x) { if (x) m.show(tr('Si l’adresse est valide, un lien de confirmation vient d’être envoyé. Il est valable 15 minutes.'), true); }); };
-        zone.appendChild(h('div', { class: 'msg' }, h('p', null, h('b', null, 'Sijil Solo'), ' — ', tr('aucune entreprise ne connaît cette adresse. Utilisez Sijil gratuitement pour suivre votre propre rotation.')), b, m));
-      }
+      if (r.etat === 'solo' && info.solo) { champs('cache'); code.value = ''; zone.appendChild(soloBloc(v, info)); }
     }).catch(function (e) { /* silencieux : la saisie reste libre */ if (/Trop/.test(e.message || '')) zone.appendChild(h('p', { class: 'msg warn' }, e.message)); });
   }
   email.addEventListener('change', verifier); email.addEventListener('blur', verifier);
+  email.addEventListener('input', function () { if (blocs && (blocs.mdp.hidden || code.readOnly) && email.value.trim().toLowerCase() !== dernier) { vider(); champs('normal'); titre.textContent = info.prestataire || 'Sijil'; trouve.textContent = ''; } });
+}
+// Adresse qu'aucune entreprise ne connaît : Sijil Solo. Connexion avec Google (si l'éditeur l'a réglée) ou lien de confirmation envoyé par e-mail.
+function soloBloc(v, info) {
+  var m = msgBox(); var boite = h('div', { class: 'msg' }); var gz = h('div', { style: 'display:flex;justify-content:center;margin:8px 0;min-height:0' });
+  var b = h('button', { type: 'button' }, 'Recevoir mon lien de confirmation');
+  b.onclick = function () { act(b, m, function () { return call('soloLien', v); }).then(function (x) { if (x) m.show(tr('Si l’adresse est valide, un lien de confirmation vient d’être envoyé. Il est valable 15 minutes.'), true); }); };
+  boite.append(h('p', null, h('b', null, 'Sijil Solo'), ' — ', tr('aucune entreprise ne connaît cette adresse. Utilisez Sijil gratuitement pour suivre votre propre rotation.')), gz, b, m);
+  // Google : script chargé seulement ici (jamais sur la page de connexion d'une entreprise), jeton vérifié par le serveur
+  call('soloGoogleDebut').then(function (g) {
+    if (!g || !g.client_id) return;
+    var mg = msgBox(); boite.insertBefore(mg, b);
+    function pret() {
+      try {
+        google.accounts.id.initialize({ client_id: g.client_id, nonce: g.nonce, ux_mode: 'popup', auto_select: false, callback: function (rep) {
+          call('soloGoogle', rep.credential, g.nonce).then(function (r) {
+            if (r.etat === 'solo') { S.token = r.token; try { sessionStorage.setItem('tk', r.token); sessionStorage.setItem('solo', '1'); } catch (e) { /* ignore */ } S.path = null; boot(); return; }
+            mg.show(r.etat === 'entreprise' ? tr('Cette adresse est enregistrée chez') + ' ' + r.nom + ' : ' + tr('connectez-vous avec votre code entreprise et votre mot de passe.') : r.etat === 'conflit' ? tr('E-mail déjà enregistré chez') + ' ' + r.entreprises.map(function (e) { return e.nom; }).join(', ') + '.' : tr('Votre entreprise') + ' ' + r.entreprises[0].nom + ' ' + tr(RAISON_ENTREPRISE[r.entreprises[0].raison] || 'est suspendue') + ' — ' + tr('contactez-la.'), 'warn');
+          }).catch(function (e) { mg.show(e.message, false); });
+        } });
+        google.accounts.id.renderButton(gz, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', locale: LANG, width: 260 });
+      } catch (e) { /* Google indisponible : le lien par e-mail reste proposé */ }
+    }
+    if (window.google && window.google.accounts) { pret(); return; }
+    var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = pret; sc.onerror = function () { /* ignore */ }; document.head.appendChild(sc);
+  }).catch(function () { /* silencieux */ });
+  return boite;
 }
 // Lien de confirmation reçu par e-mail (?solo=…) : l'adresse est confirmée une seule fois, puis l'espace Sijil Solo s'ouvre.
 function soloConfirmation(info) {
@@ -268,8 +298,14 @@ function loginView() {
   var trouve = h('small', { class: 'muted', style: 'display:block;min-height:1.2em' }); var zoneEmail = h('div');
   var soloMsg = soloConfirmation(info);
   code.addEventListener('change', function () { call('appInfo', code.value).then(function (i) { titre.textContent = i.prestataire || 'Sijil'; }).catch(function () { titre.textContent = 'Sijil'; }); });
-  if (info.multi) resoudreEmail(email, code, titre, trouve, zoneEmail, info);
   if (info.multi) detecterEntreprise(code, function (r) { titre.textContent = r.nom || 'Sijil'; trouve.textContent = '✓ ' + tr('Entreprise détectée') + ' : ' + r.nom; });
+  // blocs masquables selon ce que l'adresse e-mail révèle (entreprise reconnue : code grisé ; adresse libre ou en conflit : seul le solo ou le message reste)
+  var blocs = {
+    code: info.multi ? h('div', null, field('Code entreprise', code), trouve) : null,
+    mdp: field('Mot de passe', pw),
+    opts: h('div', { class: 'loginopts' }, h('label', { class: 'inline' }, remember, ' Rester connecté'), h('a', { href: '#', onclick: function (ev) { ev.preventDefault(); S.loginMode = 'forgot'; S.forgotStep = 1; S.forgotEmail = email.value; S.forgotCode = code.value; render(); } }, 'Mot de passe oublié ?'))
+  };
+  if (info.multi) resoudreEmail(email, code, titre, trouve, zoneEmail, info, { code: blocs.code, mdp: blocs.mdp, opts: blocs.opts, btn: btn });
   var form = h('form', { class: 'card', onsubmit: function (ev) {
     ev.preventDefault();
     var demoId = /^demo(-chef|-agent|-client)?$/.test(email.value.trim().toLowerCase()) && !code.value.trim(); // « demo » ouvre l'entreprise de démonstration sans code
@@ -285,8 +321,7 @@ function loginView() {
     h('img', { src: LOGO, alt: 'Sijil', width: 72, height: 72, style: 'display:block;margin:0 auto 0' }), h('div', { class: 'sijil-ar', lang: 'ar', dir: 'rtl', 'aria-label': 'Sijil' }, h('span', { class: 'mot', 'aria-hidden': 'true' }, 'سجل'), h('span', { class: 'orn', 'aria-hidden': 'true' }, '❦')), titre, h('p', { style: 'text-align:center;margin:-4px 0 4px;color:var(--accent);font-weight:600' }, 'Gestion du temps de travail'), h('p', { class: 'muted' }, 'Connectez-vous à votre espace'),
     S.flash ? h('p', { class: 'msg err' }, S.flash) : null, S.notice ? h('p', { class: 'msg ok' }, S.notice) : null,
     info.installed === false ? h('p', { class: 'msg warn' }, "Application non installée : le propriétaire du classeur doit lancer le menu « Sijil → Installer / mettre à jour la structure ».") : null,
-    soloMsg, field('Email', email), zoneEmail, info.multi ? [field('Code entreprise', code), trouve] : null, field('Mot de passe', pw),
-    h('div', { class: 'loginopts' }, h('label', { class: 'inline' }, remember, ' Rester connecté'), h('a', { href: '#', onclick: function (ev) { ev.preventDefault(); S.loginMode = 'forgot'; S.forgotStep = 1; S.forgotEmail = email.value; S.forgotCode = code.value; render(); } }, 'Mot de passe oublié ?')), box, btn);
+    soloMsg, field('Email', email), zoneEmail, blocs.code, blocs.mdp, blocs.opts, box, btn);
   return h('div', { class: 'login' }, form, h('p', { class: 'copyright' }, copyrightNodes(info.copyright), ' · ', h('a', { href: '#/confidentialite', onclick: function (ev) { ev.preventDefault(); S.charte = true; render(); } }, 'Confidentialité'),
     info.multi && info.shell ? [' · ', h('a', { href: info.shell + '?change', target: '_top', rel: 'noopener' }, "Changer d'entreprise")] : null));
 }
@@ -388,6 +423,9 @@ function SoloReglageCard(onChange) {
       h('p', null, h('b', { style: 'color:' + (r.ouvert ? col.ok : col.alerte) }, r.ouvert ? '● ' + tr('Ouvert') : '○ ' + tr('Fermé')), r.par_config ? h('small', { class: 'muted' }, ' · ' + tr('ouvert par config.php')) : null),
       h('ul', { class: 'solo-liste' }, r.controles.map(function (c) { return h('li', null, h('b', { style: 'color:' + col[c.etat] }, ico[c.etat]), ' ' + c.texte); }))];
     if (r.chiffres) kids.push(h('p', { class: 'muted' }, tr('Comptes') + ' : ' + r.chiffres.comptes + ' / ' + r.chiffres.plafond + ' · ' + tr('actifs ces 30 jours') + ' : ' + r.chiffres.actifs_30_jours));
+    var gid = h('input', { value: r.google_client_id || '', placeholder: '123456789-abc.apps.googleusercontent.com', style: 'min-width:260px', 'aria-label': tr('Identifiant client Google') }); var gm = msgBox(); var gb = h('button', { type: 'button' }, 'Enregistrer');
+    gb.onclick = function () { act(gb, gm, function () { return call('soloGoogleSave', gid.value); }).then(function (x) { if (x) { gm.show(x.google_client_id ? '✓ ' + tr('Connexion Google activée pour Sijil Solo.') : '✓ ' + tr('Connexion Google désactivée.'), true); } }); };
+    kids.push(h('div', { class: 'row' }, field('Connexion avec Google (facultatif) : identifiant client', gid, 'grow2', tr('Identifiant client OAuth « Application Web » créé dans Google Cloud (origine autorisée : https://sijil.jawladev.com). Vide = pas de bouton Google ; le lien par e-mail reste proposé.')), gb), gm);
     kids.push(h('p', { class: 'muted' }, tr('Lien de la démonstration (à envoyer après inscription)') + ' : ', h('a', { href: r.demo, target: '_blank', rel: 'noopener' }, r.demo)), m, b);
     box.replaceChildren.apply(box, kids);
   }

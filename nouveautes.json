@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.85.0",
+   "date": "2026-12-24",
+   "fr": [
+    "Connexion plus claire : selon l'adresse e-mail saisie, seuls les champs utiles restent affichés."
+   ],
+   "en": [
+    "Clearer sign-in: depending on the e-mail address you type, only the useful fields remain."
+   ],
+   "ar": [
+    "دخول أوضح: بحسب البريد المُدخَل لا تبقى سوى الحقول المفيدة."
+   ]
+  },
+  {
    "version": "3.84.0",
    "date": "2026-12-23",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "تظهر الزينة الموسمية سطر تهنئة بعد الدخول، ويُنقل زر «تثبيت» إلى أسفل اليسار."
-   ]
-  },
-  {
-   "version": "3.74.4",
-   "date": "2026-12-20",
-   "fr": [
-    "Un décor de saison discret accompagne les fêtes (guirlande, neige légère, croissant et étoiles, vœux)."
-   ],
-   "en": [
-    "A discreet seasonal decor follows the holidays (garland, light snow, crescent and stars, greetings)."
-   ],
-   "ar": [
-    "زينة موسمية هادئة ترافق المناسبات (إكليل أضواء، ثلج خفيف، هلال ونجوم، تهاني)."
    ]
   }
  ]
