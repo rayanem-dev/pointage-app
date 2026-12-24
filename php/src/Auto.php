@@ -21,10 +21,19 @@ final class Auto {
         if ($s['on'] && !$res['declencheur']) $res['avertissement'] = "La tâche planifiée n'a pas encore tourné : ajoutez cron.php au planificateur de votre hébergeur (cron toutes les 30 minutes).";
         return $res;
     }
-    /** Appelée par cron.php. */
-    public static function run(?string $now = null): array {
+    /** Sans tâche planifiée sur l'hébergement : le premier appel authentifié de la demi-heure déclenche le même travail (pointage automatique à l'heure choisie, comptes solo dormants, sauvegarde « SOLO »). Ne fait rien si cron.php tourne, et ne marque jamais le déclencheur comme installé. */
+    public static function opportuniste(): void {
+        try {
+            if (self::hasTrigger()) return;
+            $der = (int)(Props::get('AUTO_OPPORTUNISTE') ?? 0); if (time() - $der < 1800) return;
+            Props::set('AUTO_OPPORTUNISTE', (string)time());   // posé avant : deux appels simultanés ne lancent pas deux fois
+            self::run(null, true);
+        } catch (Throwable $e) { error_log('Tâche opportuniste : ' . $e->getMessage()); }
+    }
+    /** Appelée par cron.php (ou, à défaut, par `opportuniste`). */
+    public static function run(?string $now = null, bool $opportuniste = false): array {
         $heureNow = $now ?: date('H:i'); $faits = [];
-        Props::set('CRON_LAST', (string)time());
+        if (!$opportuniste) Props::set('CRON_LAST', (string)time());
         self::soloQuotidien();
         foreach (Props::prefix('AUTO_MAIN_') as $k => $raw) {
             $userId = substr($k, strlen('AUTO_MAIN_')); $s = json_decode($raw, true);

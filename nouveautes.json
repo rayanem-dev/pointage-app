@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.91.0",
+   "date": "2026-12-24",
+   "fr": [
+    "Sijil Solo : vues 3 et 6 mois en frise, Ramadan et jours fériés en évidence, modification de votre pointage, simulation, et impression en PDF ou Word."
+   ],
+   "en": [
+    "Sijil Solo: 3 and 6 month timeline views, Ramadan and public holidays highlighted, editable attendance, simulation, and printing to PDF or Word."
+   ],
+   "ar": [
+    "Sijil Solo: عرض زمني لـ 3 و6 أشهر، إبراز رمضان والأعياد الرسمية، تعديل الحضور، محاكاة، وطباعة بصيغة PDF أو Word."
+   ]
+  },
+  {
    "version": "3.90.0",
    "date": "2026-12-24",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "تمهيد لـ Sijil Solo: شاشات المساحة الشخصية (التقويم والإجازات والأحداث) جاهزة."
-   ]
-  },
-  {
-   "version": "3.77.0",
-   "date": "2026-12-22",
-   "fr": [
-    "Préparation de Sijil Solo : un espace personnel séparé des entreprises (rotation, congés, événements) se met en place."
-   ],
-   "en": [
-    "Getting ready for Sijil Solo: a personal space, separate from companies (rotation, leave, events), is being set up."
-   ],
-   "ar": [
-    "تمهيد لـ Sijil Solo: مساحة شخصية منفصلة عن المؤسسات (المناوبة، الإجازات، الأحداث) قيد الإعداد."
    ]
   }
  ]

@@ -2,6 +2,14 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.91.0 — 2026-12-24 — Sijil Solo : frise 3 et 6 mois, Ramadan, simulation, impression
+
+- Sijil Solo : les vues 3 et 6 mois reprennent la frise de Sijil (un jour par colonne, défilement sur téléphone, démarrage sur aujourd'hui).
+- Le mois de Ramadan est signalé (trait doré et bandeau) et les jours fériés nationaux (violet) et religieux (turquoise) sont mis en évidence, avec leur nom.
+- Touchez un jour pour modifier votre pointage (travail, repos, absence) ou revenir à la rotation prévue ; le calendrier se met à jour tout seul chaque jour, sans rien programmer.
+- Mode Simulation : essayez des changements sans rien enregistrer, les totaux se recalculent.
+- Imprimer / PDF et Word : document sans en-tête d'entreprise ; votre entreprise et votre département (facultatifs, dans Mon profil) y figurent si vous les renseignez.
+
 ## 3.90.0 — 2026-12-24 — Sijil Solo : mot de passe facultatif
 
 - Sijil Solo : vous pouvez définir un code secret personnel dans « Mon compte » pour entrer plus vite. Il reste facultatif : le lien de confirmation reçu par e-mail fonctionne toujours, et permet d'en choisir un nouveau si vous l'oubliez.

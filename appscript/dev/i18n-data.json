@@ -945,9 +945,19 @@
   "المشتركون ("
  ],
  [
+  "Absence",
+  "Absence",
+  "غياب"
+ ],
+ [
   "Absence pointée.",
   "Absence recorded.",
   "تم تسجيل الغياب."
+ ],
+ [
+  "Absences",
+  "Absences",
+  "غيابات"
  ],
  [
   "Absent",
@@ -2535,6 +2545,11 @@
   "العطلة المطلوبة"
  ],
  [
+  "Congé ou événement…",
+  "Leave or event…",
+  "عطلة أو حدث…"
+ ],
+ [
   "Congés et événements",
   "Leave and events",
   "الإجازات والأحداث"
@@ -2988,6 +3003,11 @@
   "Dates",
   "Dates",
   "التواريخ"
+ ],
+ [
+  "Dates des fêtes religieuses estimées selon la lune (±1 jour).",
+  "Religious holiday dates are estimated from the moon (±1 day).",
+  "تواريخ الأعياد الدينية تقديرية حسب القمر (±1 يوم)."
  ],
  [
   "Dates invalides",
@@ -3545,6 +3565,11 @@
   "بداية الإجازة في "
  ],
  [
+  "Département (facultatif)",
+  "Department (optional)",
+  "القسم (اختياري)"
+ ],
+ [
   "Déplier",
   "Expand",
   "توسيع"
@@ -3960,6 +3985,11 @@
   "الشركة"
  ],
  [
+  "Entreprise (facultatif)",
+  "Company (optional)",
+  "المؤسسة (اختياري)"
+ ],
+ [
   "Entreprise créée",
   "Company created",
   "تم إنشاء المؤسسة"
@@ -4168,6 +4198,11 @@
   "Essai « ",
   "Trial « ",
   "تجربة « "
+ ],
+ [
+  "Essayer des changements sans rien enregistrer",
+  "Try changes without saving anything",
+  "جرّب تغييرات دون حفظ أي شيء"
  ],
  [
   "Essayer gratuitement",
@@ -4485,6 +4520,16 @@
   "التنسيق غير مدعوم (PNG أو JPG أو GIF)"
  ],
  [
+  "Férié national",
+  "National holiday",
+  "عطلة وطنية"
+ ],
+ [
+  "Férié religieux",
+  "Religious holiday",
+  "عطلة دينية"
+ ],
+ [
   "Février",
   "February",
   "فيفري"
@@ -4670,6 +4715,11 @@
   "تعذّرت قراءة إصدار الموقع."
  ],
  [
+  "Imprimer / PDF",
+  "Print / PDF",
+  "طباعة / PDF"
+ ],
+ [
   "Inclure les documents et les logos (fichier plus volumineux)",
   "Include documents and logos (larger file)",
   "تضمين الوثائق والشعارات (ملف أكبر)"
@@ -4743,6 +4793,16 @@
   "Jour férié",
   "Public holiday",
   "يوم عطلة"
+ ],
+ [
+  "Jour férié national",
+  "National public holiday",
+  "عطلة رسمية وطنية"
+ ],
+ [
+  "Jour férié religieux",
+  "Religious public holiday",
+  "عطلة رسمية دينية"
  ],
  [
   "Journal des accès au dossier",
@@ -5615,6 +5675,11 @@
   "تعديل المركبة"
  ],
  [
+  "Modifier mon pointage",
+  "Edit my attendance",
+  "تعديل حضوري"
+ ],
+ [
   "Modifié",
   "Modified",
   "معدَّل"
@@ -5628,6 +5693,11 @@
   "Modèles de rotation",
   "Rotation presets",
   "نماذج المناوبة"
+ ],
+ [
+  "Moi",
+  "Me",
+  "أنا"
  ],
  [
   "Moi-même",
@@ -6540,6 +6610,11 @@
   "الحضور العام"
  ],
  [
+  "Pointage modifié",
+  "Attendance edited",
+  "حضور معدّل"
+ ],
+ [
   "Pointer",
   "Record",
   "تسجيل"
@@ -6850,9 +6925,19 @@
   "R — راحة / إجازة"
  ],
  [
+  "R — Repos / maison",
+  "R — Rest / home",
+  "R — راحة / بيت"
+ ],
+ [
   "RIB / relevé CCP",
   "Bank / CCP details",
   "كشف الهوية البنكية / الحساب الجاري البريدي"
+ ],
+ [
+  "Ramadan",
+  "Ramadan",
+  "رمضان"
  ],
  [
   "Rattaché à votre groupe.",
@@ -7095,6 +7180,11 @@
   "تُستعمل في وثائق الموارد البشرية (شهادة العمل، الشهادة)."
  ],
  [
+  "Reprise sur vos impressions et exports.",
+  "Shown on your printouts and exports.",
+  "تظهر في مطبوعاتك وتصديراتك."
+ ],
+ [
   "Représentant client",
   "Client representative",
   "ممثل الزبون"
@@ -7258,6 +7348,11 @@
   "Retour à la connexion",
   "Back to sign in",
   "العودة إلى تسجيل الدخول"
+ ],
+ [
+  "Revenir à la rotation prévue",
+  "Back to the planned rotation",
+  "العودة إلى الدوران المخطط"
  ],
  [
   "Reçue",
@@ -7500,6 +7595,11 @@
   "دور غير صالح"
  ],
  [
+  "SIMULATION",
+  "SIMULATION",
+  "محاكاة"
+ ],
+ [
   "SUSPENDU",
   "SUSPENDED",
   "معلَّق"
@@ -7733,6 +7833,16 @@
   "Sijil Solo est gratuit et personnel : personne d’autre, pas même une entreprise, ne voit votre rotation, vos congés ni vos événements.",
   "Sijil Solo is free and personal: nobody else, not even a company, can see your rotation, leave or events.",
   "Sijil Solo مجاني وشخصي: لا يرى أحد غيرك، ولا حتى مؤسسة، مناوبتك أو إجازاتك أو أحداثك."
+ ],
+ [
+  "Simulation",
+  "Simulation",
+  "محاكاة"
+ ],
+ [
+  "Simulation : rien n’est enregistré",
+  "Simulation: nothing is saved",
+  "محاكاة: لا يتم حفظ أي شيء"
  ],
  [
   "Site : ",
@@ -8025,6 +8135,11 @@
   "مجموع الحق"
  ],
  [
+  "Touchez un jour pour le changer ; les totaux se recalculent.",
+  "Tap a day to change it; totals are recalculated.",
+  "المس يومًا لتغييره؛ تُعاد حسابات المجاميع."
+ ],
+ [
   "Tous les agents",
   "All agents",
   "جميع الأعوان"
@@ -8073,6 +8188,11 @@
   "Tout retirer",
   "Remove all",
   "إزالة الكل"
+ ],
+ [
+  "Tout réinitialiser",
+  "Reset everything",
+  "إعادة تعيين الكل"
  ],
  [
   "Tout sélectionner",
@@ -8920,6 +9040,11 @@
   "يُرجى التواصل معها."
  ],
  [
+  "contour pointillé = pointage modifié",
+  "dotted outline = edited attendance",
+  "إطار منقّط = حضور معدّل"
+ ],
+ [
   "contrat",
   "contract",
   "عقد"
@@ -9398,6 +9523,11 @@
   "tout le monde est pointé",
   "everyone is recorded",
   "الجميع مسجَّل"
+ ],
+ [
+  "trait doré",
+  "gold bar",
+  "شريط ذهبي"
  ],
  [
   "type choisi par vous",

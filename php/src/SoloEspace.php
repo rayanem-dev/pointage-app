@@ -31,9 +31,12 @@ final class SoloEspace {
             `id` CHAR(16) NOT NULL PRIMARY KEY, `solo_id` CHAR(16) NOT NULL, `du` DATE NOT NULL, `au` DATE NOT NULL, `libelle` VARCHAR(80) NOT NULL DEFAULT "",
             KEY `k_solo` (`solo_id`, `du`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+        $pdo->exec('CREATE TABLE IF NOT EXISTS `solo_jours` (
+            `solo_id` CHAR(16) NOT NULL, `jour` DATE NOT NULL, `statut` VARCHAR(3) NOT NULL, PRIMARY KEY (`solo_id`, `jour`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
         $col = $pdo->query("SHOW COLUMNS FROM `solos` LIKE 'avert_le'")->fetch();
         if (!$col) $pdo->exec('ALTER TABLE `solos` ADD COLUMN `avert_le` DATETIME NULL');
-        foreach (['transfere_le' => 'DATETIME NULL', 'rattache_a' => 'VARCHAR(20) NULL', 'naissance' => 'DATE NULL', 'photo' => 'MEDIUMTEXT NULL', 'mdp' => 'VARCHAR(100) NULL'] as $c => $def) if (!$pdo->query("SHOW COLUMNS FROM `solos` LIKE '$c'")->fetch()) $pdo->exec('ALTER TABLE `solos` ADD COLUMN `' . $c . '` ' . $def);
+        foreach (['transfere_le' => 'DATETIME NULL', 'rattache_a' => 'VARCHAR(20) NULL', 'naissance' => 'DATE NULL', 'photo' => 'MEDIUMTEXT NULL', 'mdp' => 'VARCHAR(100) NULL', 'entreprise' => 'VARCHAR(80) NULL', 'departement' => 'VARCHAR(80) NULL'] as $c => $def) if (!$pdo->query("SHOW COLUMNS FROM `solos` LIKE '$c'")->fetch()) $pdo->exec('ALTER TABLE `solos` ADD COLUMN `' . $c . '` ' . $def);
         self::$pret = true;
     }
     private static function maintenant(): string { return gmdate('Y-m-d H:i:s'); }
@@ -86,7 +89,7 @@ final class SoloEspace {
         $nowT = self::maintenant();
         if (!$s) { $id = bin2hex(random_bytes(8)); $pdo->prepare('INSERT INTO `solos` (id, email, nom, cree_le, derniere_connexion, verifie_le) VALUES (?,?,?,?,?,?)')->execute([$id, self::DEMO_EMAIL, 'Démo', $nowT, $nowT, $nowT]); $s = self::ligne($id); }
         if (substr((string)$s['derniere_connexion'], 0, 10) !== $auj || $s['rotation'] === '') {   // remise en place du jeu d'essai (une fois par jour)
-            foreach (['solo_evenements', 'solo_conges'] as $t) $pdo->prepare('DELETE FROM `' . $t . '` WHERE solo_id = ?')->execute([$s['id']]);
+            foreach (['solo_evenements', 'solo_conges', 'solo_jours'] as $t) $pdo->prepare('DELETE FROM `' . $t . '` WHERE solo_id = ?')->execute([$s['id']]);
             $pdo->prepare('UPDATE `solos` SET nom = ?, rotation = ?, depuis = ?, statut = ?, langue = ?, etat = ?, derniere_connexion = ?, verifie_le = ? WHERE id = ?')->execute(['Démo', '14/14', Dates::addDays($auj, -5), 'T', 'fr', 'actif', $nowT, $nowT, $s['id']]);
             $ev = $pdo->prepare('INSERT INTO `solo_evenements` (id, solo_id, jour, libelle, type, annuel) VALUES (?,?,?,?,?,?)');
             foreach ([[3, 'Dîner de famille', 'autre', '0'], [9, 'Anniversaire de Sara', 'anniversaire', '1'], [20, 'Aïd', 'fete', '0']] as [$j, $l, $t, $a]) $ev->execute([bin2hex(random_bytes(8)), $s['id'], Dates::addDays($auj, $j), $l, $t, $a]);
@@ -128,9 +131,9 @@ final class SoloEspace {
         return ['mdp' => true];
     }
 
-    private static function ligne(string $id): ?array { $st = Store::pdo()->prepare('SELECT id, email, nom, rotation, depuis, statut, langue, etat, cree_le, derniere_connexion, verifie_le, avert_le, transfere_le, rattache_a, naissance FROM `solos` WHERE id = ?'); $st->execute([$id]); $r = $st->fetch(); return $r ?: null; } // jamais la photo : elle n'est lue que par soloMoi
+    private static function ligne(string $id): ?array { $st = Store::pdo()->prepare('SELECT id, email, nom, rotation, depuis, statut, langue, etat, cree_le, derniere_connexion, verifie_le, avert_le, transfere_le, rattache_a, naissance, entreprise, departement FROM `solos` WHERE id = ?'); $st->execute([$id]); $r = $st->fetch(); return $r ?: null; } // jamais la photo : elle n'est lue que par soloMoi
     private static function utilisateur(array $s): array {
-        return ['id' => $s['id'], 'role' => 'solo', 'email' => $s['email'], 'nom' => $s['nom'], 'langue' => $s['langue'], 'rotation' => $s['rotation'], 'depuis' => $s['depuis'] ?? '', 'statut' => $s['statut'], 'configure' => $s['rotation'] !== '' && !empty($s['depuis']), 'naissance' => (string)($s['naissance'] ?? ''), 'demo' => $s['email'] === self::DEMO_EMAIL];
+        return ['id' => $s['id'], 'role' => 'solo', 'email' => $s['email'], 'nom' => $s['nom'], 'langue' => $s['langue'], 'rotation' => $s['rotation'], 'depuis' => $s['depuis'] ?? '', 'statut' => $s['statut'], 'configure' => $s['rotation'] !== '' && !empty($s['depuis']), 'naissance' => (string)($s['naissance'] ?? ''), 'entreprise' => (string)($s['entreprise'] ?? ''), 'departement' => (string)($s['departement'] ?? ''), 'demo' => $s['email'] === self::DEMO_EMAIL];
     }
 
     // ----- profil et rotation -----
@@ -147,6 +150,7 @@ final class SoloEspace {
             if ($n !== '' && (!Dates::isDate($n) || $n < '1900-01-01' || $n > Dates::today())) throw httpErr('Date de naissance invalide');
             $set[] = 'naissance = ?'; $val[] = $n === '' ? null : $n;
         }
+        foreach (['entreprise', 'departement'] as $c) if (array_key_exists($c, $d)) { $v = self::nettoyer($d[$c], 80); $set[] = $c . ' = ?'; $val[] = $v === '' ? null : $v; }
         if (array_key_exists('photo', $d)) {
             $p = (string)$d['photo'];
             if ($p !== '') {
@@ -205,7 +209,9 @@ final class SoloEspace {
     public static function calendrier(array $u, $mois): array {
         if (!Dates::isMonthKey($mois)) throw httpErr('Mois invalide');
         $debut = $mois . '-01'; $fin = Dates::monthEnd($mois); $pdo = Store::pdo();
-        $feries = []; foreach (Holidays::between($debut, $fin, '') as $h) $feries[$h['date']][] = $h['nom'];
+        $feries = []; $ferieType = []; foreach (Holidays::between($debut, $fin, '') as $h) { $feries[$h['date']][] = $h['nom']; $ferieType[$h['date']] = ($ferieType[$h['date']] ?? '') === 'religieuse' ? 'religieuse' : $h['type']; }
+        $ram = Holidays::ramadan($debut, $fin);
+        $ov = $pdo->prepare('SELECT DATE_FORMAT(jour, "%Y-%m-%d") AS jour, statut FROM `solo_jours` WHERE solo_id = ? AND jour BETWEEN ? AND ?'); $ov->execute([$u['id'], $debut, $fin]); $modifs = []; foreach ($ov->fetchAll() as $o) $modifs[$o['jour']] = $o['statut'];
         $ev = $pdo->prepare('SELECT id, DATE_FORMAT(jour, "%Y-%m-%d") AS jour, libelle, type, annuel FROM `solo_evenements` WHERE solo_id = ? AND ((annuel = "0" AND jour BETWEEN ? AND ?) OR (annuel = "1" AND MONTH(jour) = ?))');
         $ev->execute([$u['id'], $debut, $fin, (int)substr($mois, 5, 2)]);
         $evs = []; foreach ($ev->fetchAll() as $e) { $j = $e['annuel'] === '1' ? $mois . '-' . substr($e['jour'], 8, 2) : $e['jour']; if ($j < $debut || $j > $fin) continue; $evs[$j][] = ['id' => $e['id'], 'libelle' => $e['libelle'], 'type' => $e['type'], 'annuel' => $e['annuel'] === '1']; }
@@ -217,14 +223,32 @@ final class SoloEspace {
         }
         $jours = []; $n = Dates::daysInMonth((int)substr($mois, 0, 4), (int)substr($mois, 5, 2));
         for ($i = 1; $i <= $n; $i++) {
-            $d = $mois . '-' . Dates::pad($i); $st = $u['configure'] ? self::statutLe($u, $d) : '';
+            $d = $mois . '-' . Dates::pad($i); $prevu = $u['configure'] ? self::statutLe($u, $d) : ''; $st = $prevu !== '' && isset($modifs[$d]) ? $modifs[$d] : $prevu;
+            $enRamadan = false; foreach ($ram as $r) if ($d >= $r[0] && $d <= $r[1]) $enRamadan = true;
             $conge = false; foreach ($conges as $c) if ($d >= $c['du'] && $d <= $c['au']) $conge = true;
             $e = $evs[$d] ?? [];
             foreach ($e as &$x) $x['presence'] = $conge ? 'conge' : ($st === 'T' ? 'travail' : ($st === 'R' ? 'maison' : ''));
             unset($x);
-            $jours[] = ['date' => $d, 'statut' => $st, 'conge' => $conge, 'ferie' => $feries[$d] ?? [], 'evenements' => $e];
+            $jours[] = ['date' => $d, 'statut' => $st, 'prevu' => $prevu, 'modifie' => isset($modifs[$d]) && $prevu !== '', 'conge' => $conge, 'ferie' => $feries[$d] ?? [], 'ferie_type' => $ferieType[$d] ?? '', 'ramadan' => $enRamadan, 'evenements' => $e];
         }
         return ['mois' => $mois, 'jours' => $jours, 'compteur' => self::compteur($u, Dates::today()), 'rotation' => $u['rotation'], 'depuis' => $u['depuis'], 'statut' => $u['statut']];
+    }
+
+    /** Modifie le pointage de quelques jours (T travail, R repos, ABS absence) ; '' rétablit la rotation prévue. Au plus 366 jours à la fois. */
+    public static function jourEnregistrer(array $u, $d): array {
+        self::schema(); $d = is_array($d) ? $d : [];
+        $du = (string)($d['du'] ?? ''); $au = (string)($d['au'] ?? $du); $st = strtoupper(trim((string)($d['statut'] ?? '')));
+        if (!Dates::isDate($du) || !Dates::isDate($au) || $au < $du) throw httpErr('Dates invalides');
+        if (Dates::diffDays($du, $au) > 365) throw httpErr('Période trop longue (366 jours au plus)');
+        if (!in_array($st, ['', 'T', 'R', 'ABS'], true)) throw httpErr('Statut inconnu');
+        if (!$u['configure']) throw httpErr("Réglez d'abord votre rotation");
+        $pdo = Store::pdo(); $n = 0;
+        for ($j = $du; $j <= $au; $j = Dates::addDays($j, 1)) {
+            if ($st === '' || $st === self::statutLe($u, $j)) $pdo->prepare('DELETE FROM `solo_jours` WHERE solo_id = ? AND jour = ?')->execute([$u['id'], $j]); // identique au prévu : rien à retenir
+            else $pdo->prepare('REPLACE INTO `solo_jours` (solo_id, jour, statut) VALUES (?,?,?)')->execute([$u['id'], $j, $st]);
+            $n++;
+        }
+        return ['jours' => $n];
     }
 
     // ----- événements et congés -----
@@ -276,7 +300,7 @@ final class SoloEspace {
 
     // ----- export et suppression -----
     public static function exporter(array $u): array {
-        return ['application' => 'sijil-solo', 'date' => gmdate('Y-m-d\TH:i:s\Z'), 'profil' => ['email' => $u['email'], 'nom' => $u['nom'], 'naissance' => (string)($u['naissance'] ?? ''), 'photo' => (string)($u['photo'] ?? ''), 'rotation' => $u['rotation'], 'depuis' => $u['depuis'], 'statut' => $u['statut'], 'langue' => $u['langue']]] + self::agenda($u);
+        return ['application' => 'sijil-solo', 'date' => gmdate('Y-m-d\TH:i:s\Z'), 'profil' => ['email' => $u['email'], 'nom' => $u['nom'], 'naissance' => (string)($u['naissance'] ?? ''), 'entreprise' => (string)($u['entreprise'] ?? ''), 'departement' => (string)($u['departement'] ?? ''), 'photo' => (string)($u['photo'] ?? ''), 'rotation' => $u['rotation'], 'depuis' => $u['depuis'], 'statut' => $u['statut'], 'langue' => $u['langue']]] + self::agenda($u);
     }
     /** Suppression définitive du compte et de toutes ses données, sur demande de la personne (elle retape « SUPPRIMER »). */
     public static function supprimer(array $u, $confirme): array {
@@ -286,7 +310,7 @@ final class SoloEspace {
     }
     public static function supprimerCompte(string $id): void {
         $pdo = Store::pdo();
-        foreach (['solo_evenements', 'solo_conges'] as $t) $pdo->prepare('DELETE FROM `' . $t . '` WHERE solo_id = ?')->execute([$id]);
+        foreach (['solo_evenements', 'solo_conges', 'solo_jours'] as $t) $pdo->prepare('DELETE FROM `' . $t . '` WHERE solo_id = ?')->execute([$id]);
         $pdo->prepare('DELETE FROM `solos` WHERE id = ?')->execute([$id]);
     }
 
@@ -315,7 +339,8 @@ final class SoloEspace {
     }
 
     // ----- sauvegarde, restauration et chiffres pour la console -----
-    const TABLES_SAUVEGARDE = ['solos', 'solo_evenements', 'solo_conges'];
+    const TABLES_SAUVEGARDE = ['solos', 'solo_evenements', 'solo_conges', 'solo_jours'];
+    const TABLES_ANCIENNES = ['solos', 'solo_evenements', 'solo_conges']; // une sauvegarde faite avant « solo_jours » reste restaurable
     public static function exporterTout(): array {
         self::schema(); $pdo = Store::pdo(); $out = [];
         foreach (self::TABLES_SAUVEGARDE as $t) $out[$t] = $pdo->query('SELECT * FROM `' . $t . '`')->fetchAll(PDO::FETCH_ASSOC);
@@ -324,12 +349,12 @@ final class SoloEspace {
     /** Remplace tous les comptes solo par ceux d'une sauvegarde (appelée après la sauvegarde « avant restauration »). Renvoie le nombre de tables rétablies. */
     public static function importerTout($d): int {
         self::schema(); $pdo = Store::pdo(); $d = is_array($d) ? $d : [];
-        foreach (self::TABLES_SAUVEGARDE as $t) if (!isset($d[$t]) || !is_array($d[$t])) throw httpErr('Contenu de la sauvegarde solo incomplet : restauration refusée', 'ALTEREE');
+        foreach (self::TABLES_ANCIENNES as $t) if (!isset($d[$t]) || !is_array($d[$t])) throw httpErr('Contenu de la sauvegarde solo incomplet : restauration refusée', 'ALTEREE');
         $n = 0;
         Store::withLock(function () use ($pdo, $d, &$n) {
             foreach (self::TABLES_SAUVEGARDE as $t) {
                 $pdo->exec('DELETE FROM `' . $t . '`');
-                foreach ($d[$t] as $r) {
+                foreach (($d[$t] ?? []) as $r) {
                     if (!is_array($r) || !$r) continue;
                     $cols = array_keys($r); foreach ($cols as $c) if (!preg_match('/^[a-z_]+$/', (string)$c)) throw httpErr('Contenu de la sauvegarde solo invalide : restauration refusée', 'ALTEREE');
                     $pdo->prepare('INSERT INTO `' . $t . '` (`' . implode('`,`', $cols) . '`) VALUES (' . implode(',', array_fill(0, count($cols), '?')) . ')')->execute(array_values($r));

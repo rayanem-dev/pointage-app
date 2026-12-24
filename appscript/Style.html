@@ -249,6 +249,23 @@ select.langsel { width: auto; padding: 3px 6px; font-size: .8rem; }
 .solo-tuile { display: flex; flex-direction: column; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); } .solo-tuile b { font-size: 1.5rem; line-height: 1.1; }
 .solo-multi { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
 .solo-grille.compact { gap: 2px; } .solo-grille.compact .solo-jour { min-height: 38px; padding: 2px 1px; } .solo-grille.compact .solo-jour b { font-size: .8rem; } .solo-grille.compact .solo-jour small { font-size: .6rem; } .solo-grille.compact .solo-pts { font-size: .5rem; }
+:root { --ramadan: #d4a017; }
+.solo-jour.fer-n { border-color: var(--fer-n); box-shadow: inset 0 0 0 1px var(--fer-n); } .solo-jour.fer-r { border-color: var(--fer-r); box-shadow: inset 0 0 0 1px var(--fer-r); } .solo-jour.fer-p { border-color: var(--fer-p); }
+.solo-jour.fer-n b { color: var(--fer-n); } .solo-jour.fer-r b { color: var(--fer-r); } .solo-jour.ferie b { color: inherit; }
+.solo-jour.ramadan::before { content: ''; position: absolute; inset-inline: 3px; bottom: 2px; height: 4px; border-radius: 2px; background: var(--ramadan); }
+.solo-jour.st-ABS { background: color-mix(in srgb, var(--c-ABS) 22%, var(--card)); border-color: var(--c-ABS); }
+.solo-jour.modifie, .grid td.d.modifie { outline: 2px dotted var(--ink, #222); outline-offset: -3px; }
+.grid th.ramadan, .grid td.d.ramadan { box-shadow: inset 0 -4px 0 var(--ramadan); } .grid th.dn.fer-n, .grid th.dn.fer-r { color: #fff; }
+.ramadan-bandeau { margin: 0 0 10px; padding: 5px 12px; border-radius: 8px; background: color-mix(in srgb, var(--ramadan) 25%, var(--card)); border: 1px solid var(--ramadan); font-weight: 600; }
+.ramadan-chip { background: var(--ramadan); color: #222; padding: 2px 9px; border-radius: 10px; }
+.solo-vues { align-items: center; } .solo-vues .grow { flex: 1; }
+.solo-menu { position: absolute; z-index: 200; display: flex; flex-direction: column; gap: 6px; min-width: 220px; max-width: calc(100vw - 16px); padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); box-shadow: 0 8px 28px rgba(0,0,0,.28); }
+.solo-menu button { text-align: start; } .solo-menu .st-T { background: var(--c-T); color: #fff; } .solo-menu .st-R { background: var(--c-R); color: #fff; } .solo-menu .st-ABS { background: var(--c-ABS); color: #fff; }
+.solo-frise td.d { height: 38px; cursor: pointer; text-align: center; font-weight: 700; } .solo-frise-wrap { max-height: none; position: static; } .gridwrap.solo-frise-wrap:has(.grid) { position: static; }
+@media (max-width: 480px) { .solo-vues button { min-width: 0; flex: 1; padding-inline: 6px; } .solo-actions { margin-top: -4px; }
+  .grid.tl.solo-frise th.sticky, .grid.tl.solo-frise td.sticky { width: 84px; min-width: 84px; max-width: 84px; font-size: .7rem; padding: 2px 4px; } .solo-nomcol { overflow: hidden; text-overflow: ellipsis; } .grid.tl.solo-frise td.name small { display: none; } }
+.solo-actions button { white-space: nowrap; }
+@media print { .solo-menu { display: none; } }
 @media (max-width: 480px) { .solo-jour { min-height: 46px; } .solo-hero-n { font-size: 2.8rem; min-width: 64px; } }
 .helpflash { animation: helpflash 2s ease-out 1; } @keyframes helpflash { from { background: var(--accent-soft, rgba(22,89,141,.18)); } to { background: transparent; } }
 </style>

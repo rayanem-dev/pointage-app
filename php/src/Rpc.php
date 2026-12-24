@@ -39,11 +39,12 @@ final class Rpc {
             'soloDemo' => ['pub' => true, 'fn' => fn() => SoloAcces::demo()],
             'soloVerifier' => ['pub' => true, 'fn' => fn($u, $a) => SoloAcces::verifier($a[0] ?? '')],
             // ----- Sijil Solo : espace d'une personne seule (rôle « solo », session propre ; aucun appel d'entreprise ne lui est ouvert) -----
-            'soloMoi' => ['roles' => ['solo'], 'solo' => true, 'fn' => fn($u) => SoloEspace::moi($u)],
+            'soloMoi' => ['roles' => ['solo'], 'solo' => true, 'fn' => fn($u) => Auto::opportuniste() ?? SoloEspace::moi($u)],
             'soloProfilSave' => ['roles' => ['solo'], 'solo' => true, 'write' => true, 'fn' => fn($u, $a) => SoloEspace::profilEnregistrer($u, $a[0] ?? [])],
             'soloRotationSave' => ['roles' => ['solo'], 'solo' => true, 'write' => true, 'fn' => fn($u, $a) => SoloEspace::rotationEnregistrer($u, $a[0] ?? [])],
             'soloCalendrier' => ['roles' => ['solo'], 'solo' => true, 'fn' => fn($u, $a) => SoloEspace::calendrier($u, $a[0] ?? '')],
             'soloAgenda' => ['roles' => ['solo'], 'solo' => true, 'fn' => fn($u) => SoloEspace::agenda($u)],
+            'soloJourSave' => ['roles' => ['solo'], 'solo' => true, 'write' => true, 'fn' => fn($u, $a) => SoloEspace::jourEnregistrer($u, $a[0] ?? [])],
             'soloEvenementSave' => ['roles' => ['solo'], 'solo' => true, 'write' => true, 'fn' => fn($u, $a) => SoloEspace::evenementEnregistrer($u, $a[0] ?? [])],
             'soloEvenementDelete' => ['roles' => ['solo'], 'solo' => true, 'write' => true, 'fn' => fn($u, $a) => SoloEspace::evenementSupprimer($u, $a[0] ?? '')],
             'soloCongeSave' => ['roles' => ['solo'], 'solo' => true, 'write' => true, 'fn' => fn($u, $a) => SoloEspace::congeEnregistrer($u, $a[0] ?? [])],
@@ -67,7 +68,7 @@ final class Rpc {
             'passwordReset' => ['pub' => true, 'write' => true, 'fn' => fn($u, $a) => Auth::resetPassword($a[0] ?? '', $a[1] ?? '', $a[2] ?? '', $a[3] ?? '')],
             // ----- tout utilisateur connecté -----
             'logout' => ['solo' => true, 'fn' => function ($u, $a, $token) { Auth::logout($token); SoloEspace::deconnecter($token); return true; }],
-            'me' => ['fn' => fn($u) => ['owner' => Tenants::isOwner($u), 'code' => Tenants::code(), 'espace' => Sauvegarde::espace(), 'user' => Agents::publicAgent($u), 'canSetup' => Auth::canSetup($u), 'params' => Params::pub(Params::get()), 'rotations' => CFG()['ROTATIONS'], 'demo' => Demo::info($u), 'licence' => Tenants::licence(), 'photo' => Profil::photo($u['id'])]],
+            'me' => ['fn' => fn($u) => Auto::opportuniste() ?? ['owner' => Tenants::isOwner($u), 'code' => Tenants::code(), 'espace' => Sauvegarde::espace(), 'user' => Agents::publicAgent($u), 'canSetup' => Auth::canSetup($u), 'params' => Params::pub(Params::get()), 'rotations' => CFG()['ROTATIONS'], 'demo' => Demo::info($u), 'licence' => Tenants::licence(), 'photo' => Profil::photo($u['id'])]],
             'remarqueAdd' => ['roles' => ['client', 'agent'], 'write' => true, 'fn' => fn($u, $a) => Remarques::add($u, $a[0] ?? [])],
             'remarqueTraiter' => ['roles' => $S, 'write' => true, 'fn' => fn($u, $a) => Remarques::traiter($u, $a[0] ?? '', $a[1] ?? [])],
             'badges' => ['fn' => fn($u) => ['now' => nowIso(), 'documents' => Documents::nouveaux($u), 'demandes' => $u['role'] === 'agent' ? 0 : Demandes::counts($u)['a_traiter'], 'remarques' => Remarques::countNew($u)]],

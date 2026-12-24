@@ -27,6 +27,15 @@ final class Holidays {
         }
         return $out;
     }
+    /** Périodes de Ramadan (mois hégirien 9, du 1er jusqu'à la veille de l'Aïd el-Fitr) qui touchent l'intervalle : liste de [début, fin]. Estimation civile, à ±1 jour de l'observation. */
+    public static function ramadan(string $from, string $to): array {
+        $out = []; $h = (int)floor(((int)substr($from, 0, 4) - 622) * 33 / 32);
+        for ($hy = $h - 1; $hy <= $h + 3; $hy++) {
+            $debut = self::jdToIso(self::hijriToJd($hy, 9, 1)); $fin = self::jdToIso(self::hijriToJd($hy, 10, 1) - 1);
+            if ($fin >= $from && $debut <= $to) $out[] = [$debut, $fin];
+        }
+        return $out;
+    }
     public static function parsePerso($text): array {
         $add = []; $del = [];
         foreach (preg_split('/\r?\n/', (string)$text) as $line) {
