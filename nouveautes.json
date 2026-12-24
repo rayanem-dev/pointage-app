@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.94.0",
+   "date": "2026-12-24",
+   "fr": [
+    "Nouvelle présentation en barres : tout le planning tient dans la largeur de l'écran, sans défilement sur le côté. Au choix, avec les calendriers et la vue détaillée."
+   ],
+   "en": [
+    "New bar layout: the whole planning fits the screen width, with no sideways scrolling. Your choice, alongside the calendars and the detailed view."
+   ],
+   "ar": [
+    "عرض جديد بالأشرطة: يتسع التخطيط كله لعرض الشاشة دون تمرير جانبي. اختياري إلى جانب التقاويم والعرض التفصيلي."
+   ]
+  },
+  {
    "version": "3.93.1",
    "date": "2026-12-24",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "تفتح المساعدة مباشرة على المدخل المطلوب عبر رابط، مثلًا من مساعد Naïm."
-   ]
-  },
-  {
-   "version": "3.81.0",
-   "date": "2026-12-22",
-   "fr": [
-    "Préparation de Sijil Solo : une démonstration en lecture seule de l'espace personnel est prête."
-   ],
-   "en": [
-    "Getting ready for Sijil Solo: a read-only demo of the personal space is ready."
-   ],
-   "ar": [
-    "تمهيد لـ Sijil Solo: نسخة تجريبية للقراءة فقط من المساحة الشخصية جاهزة."
    ]
   }
  ]

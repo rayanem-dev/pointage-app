@@ -1,4 +1,15 @@
 {
+ "3.94.0": {
+  "fr": [
+   "Nouvelle présentation en barres : tout le planning tient dans la largeur de l'écran, sans défilement sur le côté. Au choix, avec les calendriers et la vue détaillée."
+  ],
+  "en": [
+   "New bar layout: the whole planning fits the screen width, with no sideways scrolling. Your choice, alongside the calendars and the detailed view."
+  ],
+  "ar": [
+   "عرض جديد بالأشرطة: يتسع التخطيط كله لعرض الشاشة دون تمرير جانبي. اختياري إلى جانب التقاويم والعرض التفصيلي."
+  ]
+ },
  "3.93.1": {
   "fr": [
    "Sijil Solo : la vue 6 mois montre six petits calendriers côte à côte, sans défilement sur le côté."

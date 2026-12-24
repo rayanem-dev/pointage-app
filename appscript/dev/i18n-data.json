@@ -1860,6 +1860,11 @@
   "عيد الفطر (اليوم 2)"
  ],
  [
+  "Barres",
+  "Bars",
+  "أشرطة"
+ ],
+ [
   "Base de l'attachement",
   "Basis of the statement",
   "أساس الكشف"
@@ -1918,6 +1923,11 @@
   "Cache vidé : les données sont relues depuis le classeur.",
   "Cache cleared: data is re-read from the workbook.",
   "تم مسح الذاكرة المؤقتة: تُقرأ البيانات من جديد من المصنّف."
+ ],
+ [
+  "Calendriers",
+  "Calendars",
+  "تقاويم"
  ],
  [
   "Carte CNAS / Chifa",
@@ -4520,6 +4530,11 @@
   "التنسيق غير مدعوم (PNG أو JPG أو GIF)"
  ],
  [
+  "Frise détaillée",
+  "Detailed timeline",
+  "جدول تفصيلي"
+ ],
+ [
   "Férié national",
   "National holiday",
   "عطلة وطنية"
@@ -6813,6 +6828,16 @@
   "Présence des 14 derniers jours",
   "Attendance over the last 14 days",
   "الحضور خلال آخر 14 يومًا"
+ ],
+ [
+  "Présentation",
+  "Layout",
+  "العرض"
+ ],
+ [
+  "Présentation en barres, sans défilement horizontal",
+  "Bar layout, no horizontal scrolling",
+  "عرض بالأشرطة دون تمرير أفقي"
  ],
  [
   "Prévisions",

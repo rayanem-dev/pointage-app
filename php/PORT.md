@@ -164,3 +164,5 @@ Nouvelles colonnes `contrat_debut` et `contrat_fin` dans la table `agents` (pré
 - `php/public/.well-known/assetlinks.json` (liste d'empreintes vide jusqu'à ce que le propriétaire donne la sienne) + exception `.htaccess` pour `assetlinks.json`.
 - Essayé en local : projet généré par `bubblewrap update` sans erreur ; la compilation Gradle a échoué ici (Maven Central répond 429 depuis le proxy du bac à sable) : à faire par le workflow.
 - 3.93 : Word = vrai .docx (`soloDocx`, ZIP sans compression + XML, sans bibliothèque) ; l'ancien .doc HTML est supprimé.
+
+### 3.94 — Vue « barres » (Solo et pointage global) : `barresEntete` / `barresPiste` (segments en %, sans défilement horizontal), choix mémorisé (`soloStyle`, `planningBarres`). Interface seulement.

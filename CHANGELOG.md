@@ -2,6 +2,11 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.94.0 — 2026-12-24 — Vue en barres
+
+- Nouvelle présentation « Barres » : le planning s'étale sur toute la largeur de l'écran, sans défilement horizontal, avec les mois et les jours fériés en haut et la ligne d'aujourd'hui. Elle est disponible dans Sijil Solo (3 et 6 mois, avec les jours restants) et dans le pointage global (3 mois, 6 mois, 1 an), à côté des calendriers et de la frise détaillée.
+- Sijil Solo : on choisit entre « Calendriers », « Barres » et « Frise détaillée » ; le choix est mémorisé.
+
 ## 3.93.1 — 2026-12-24 — Sijil Solo : vue 6 mois sans défilement
 
 - Sijil Solo : la vue 6 mois affiche six petits calendriers côte à côte (deux colonnes sur téléphone, trois sur écran large), sans défilement horizontal.
