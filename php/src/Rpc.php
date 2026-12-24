@@ -34,6 +34,8 @@ final class Rpc {
             'soloGoogle' => ['pub' => true, 'fn' => fn($u, $a) => SoloGoogle::connexion($a[0] ?? '', $a[1] ?? '')],
             'soloGoogleSave' => ['roles' => ['admin'], 'fn' => fn($u, $a) => SoloGoogle::enregistrer($u, $a[0] ?? '')],
             'soloLien' => ['pub' => true, 'fn' => fn($u, $a) => SoloAcces::demander($a[0] ?? '')],
+            'soloConnexion' => ['pub' => true, 'fn' => fn($u, $a) => SoloEspace::connexionMotDePasse($a[0] ?? '', $a[1] ?? '')],
+            'soloMotDePasseSave' => ['roles' => ['solo'], 'solo' => true, 'fn' => fn($u, $a, $token) => SoloEspace::motDePasseEnregistrer($u, $a[0] ?? '', $a[1] ?? '', $token)],
             'soloDemo' => ['pub' => true, 'fn' => fn() => SoloAcces::demo()],
             'soloVerifier' => ['pub' => true, 'fn' => fn($u, $a) => SoloAcces::verifier($a[0] ?? '')],
             // ----- Sijil Solo : espace d'une personne seule (rôle « solo », session propre ; aucun appel d'entreprise ne lui est ouvert) -----

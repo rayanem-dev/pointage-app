@@ -147,3 +147,7 @@ Nouvelles colonnes `contrat_debut` et `contrat_fin` dans la table `agents` (pré
 
 ### 3.88 — Sijil Solo : vue 1 / 3 / 6 mois, jauges, statistiques
 - Interface seulement (`soloCalendrier` appelé une fois par mois affiché, en parallèle) : anneau d'avancement de la période, barre de progression, anneau « part au travail », tuiles (travail / maison / congé / fériés), graphique en barres par mois, rappel du prochain congé et du prochain événement. Choix de la vue mémorisé dans `localStorage` (`soloVue`).
+
+### 3.90 — Sijil Solo : mot de passe facultatif
+- `solos.mdp` (bcrypt, ajoutée à la volée) ; `soloConnexion` (publique, non `write` pour que les compteurs d'essais survivent aux échecs : 10/h/adresse, 30/h/IP ; message identique pour compte inconnu, sans mot de passe ou mauvais mot de passe ; calcul bcrypt factice si le compte n'existe pas ; refusée si l'adresse est devenue celle d'une entreprise ou si c'est la démo) ; `soloMotDePasseSave` (8 à 72 caractères, vide = retirer ; l'ancien n'est exigé que si la session a été ouverte avec un mot de passe : clé de cache `SP_<hash du jeton>`, effacée à la déconnexion ; démo refusée).
+- Écran : champ mot de passe + bouton dans le bloc Solo de la connexion (le lien et Google restent), carte « Mot de passe (facultatif) » dans « Mon compte ». Test : `php tests/solo_mdp.php` (22).

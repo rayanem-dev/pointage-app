@@ -2,6 +2,10 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.90.0 — 2026-12-24 — Sijil Solo : mot de passe facultatif
+
+- Sijil Solo : vous pouvez définir un code secret personnel dans « Mon compte » pour entrer plus vite. Il reste facultatif : le lien de confirmation reçu par e-mail fonctionne toujours, et permet d'en choisir un nouveau si vous l'oubliez.
+
 ## 3.89.0 — 2026-12-24 — Accueil de l'agent : bilan en graphiques
 
 - L'accueil de l'agent affiche un bilan du mois : anneau de répartition (travail, congé, absence, non pointés), tuiles de chiffres, solde coloré et barre cumulée travail / congé depuis le début.

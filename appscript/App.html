@@ -253,7 +253,11 @@ function soloBloc(v, info) {
   var m = msgBox(); var boite = h('div', { class: 'msg' }); var gz = h('div', { style: 'display:flex;justify-content:center;margin:8px 0;min-height:0' });
   var b = h('button', { type: 'button' }, 'Recevoir mon lien de confirmation');
   b.onclick = function () { act(b, m, function () { return call('soloLien', v); }).then(function (x) { if (x) m.show(tr('Si l’adresse est valide, un lien de confirmation vient d’être envoyé. Il est valable 15 minutes.'), true); }); };
-  boite.append(h('p', null, h('b', null, 'Sijil Solo'), ' — ', tr('aucune entreprise ne connaît cette adresse. Utilisez Sijil gratuitement pour suivre votre propre rotation.')), gz, b, m);
+  // Mot de passe facultatif : seulement si la personne en a défini un dans « Mon profil »
+  var mp = h('input', { type: 'password', autocomplete: 'current-password', placeholder: tr('Mot de passe (si vous en avez défini un)') }); var bm = h('button', { type: 'button', class: 'primary' }, 'Se connecter avec mon mot de passe'); var mm = msgBox();
+  function entrer() { if (!mp.value) { mm.show(tr('Saisissez votre mot de passe, ou utilisez le lien de confirmation.'), false); return; } act(bm, mm, function () { return call('soloConnexion', v, mp.value); }).then(function (r) { if (r) { S.token = r.token; try { sessionStorage.setItem('tk', r.token); sessionStorage.setItem('solo', '1'); } catch (e) { /* ignore */ } S.path = null; boot(); } }); }
+  bm.onclick = entrer; mp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); entrer(); } });
+  boite.append(h('p', null, h('b', null, 'Sijil Solo'), ' — ', tr('aucune entreprise ne connaît cette adresse. Utilisez Sijil gratuitement pour suivre votre propre rotation.')), mp, bm, mm, h('p', { class: 'muted', style: 'text-align:center;margin:8px 0' }, tr('ou')), gz, b, m);
   // Google : script chargé seulement ici (jamais sur la page de connexion d'une entreprise), jeton vérifié par le serveur
   call('soloGoogleDebut').then(function (g) {
     if (!g || !g.client_id) return;
@@ -722,6 +726,20 @@ function ProfilPage() {
   }).catch(function (e) { zone.replaceChildren(h('p', { class: 'muted' }, e.message)); });
   return zone;
 }
+// Mot de passe facultatif de Sijil Solo : sans lui, le lien de confirmation par e-mail (ou Google) reste possible
+function SoloMotDePasseCard(u0) {
+  var box = msgBox(); var card = h('section', { class: 'card' }); var a = !!u0.mdp;
+  function dessiner() {
+    var ancien = h('input', { type: 'password', autocomplete: 'current-password' }); var nouveau = h('input', { type: 'password', autocomplete: 'new-password', minlength: 8, maxlength: 72, required: true }); var conf = h('input', { type: 'password', autocomplete: 'new-password', minlength: 8, maxlength: 72, required: true });
+    var btn = h('button', { class: 'primary' }, a ? 'Changer le mot de passe' : 'Définir un mot de passe'); var retirer = h('button', { type: 'button', class: 'danger', style: a ? '' : 'display:none' }, 'Retirer le mot de passe');
+    function envoyer(n) { return act(btn, box, function () { return call('soloMotDePasseSave', ancien.value, n); }).then(function (r) { if (r) { a = r.mdp; S.user = Object.assign({}, S.user, { mdp: a }); box.show(a ? '✓ Mot de passe enregistré' : '✓ Mot de passe retiré', true); dessiner(); } }); }
+    retirer.onclick = function () { envoyer(''); };
+    card.replaceChildren(h('h2', null, 'Mot de passe (facultatif)'), h('p', { class: 'muted' }, a ? 'Un mot de passe est défini : vous pouvez vous connecter avec lui, ou toujours avec le lien de confirmation envoyé par e-mail.' : 'Sans mot de passe, vous vous connectez avec un lien de confirmation envoyé par e-mail (ou avec Google). Vous pouvez en définir un pour entrer plus vite.'),
+      h('form', { onsubmit: function (ev) { ev.preventDefault(); if (nouveau.value !== conf.value) { box.show(tr('Les deux mots de passe sont différents.'), false); return; } envoyer(nouveau.value); } },
+        a ? field('Mot de passe actuel (laissez vide si vous venez de vous connecter par lien)', ancien) : null, h('div', { class: 'row' }, field('Nouveau mot de passe (8 caractères au moins)', nouveau), field('Confirmer', conf)), box, h('div', { class: 'sendbar' }, btn, retirer)));
+  }
+  dessiner(); return card;
+}
 function SoloComptePage() {
   var u = S.user; var boxX = msgBox(), boxS = msgBox();
   var bx = h('button', { type: 'button' }, 'Télécharger mes données');
@@ -731,6 +749,7 @@ function SoloComptePage() {
   return h('div', { style: 'display:grid;gap:16px' }, SoloProfilCard(u), SoloRotationForm(u, function (r) { soloRafraichir(r); }),
     h('section', { class: 'card' }, h('h2', null, 'Mon compte'), h('p', null, tr('Adresse e-mail') + ' : ', h('b', null, u.email)),
       h('p', { class: 'muted' }, 'Sijil Solo est gratuit et personnel : personne d’autre, pas même une entreprise, ne voit votre rotation, vos congés ni vos événements.'), bx, boxX),
+    SoloMotDePasseCard(u),
     h('section', { class: 'card' }, h('h2', null, 'Supprimer mon compte'), h('p', { class: 'muted' }, 'Efface définitivement votre rotation, vos congés et vos événements. Tapez SUPPRIMER pour confirmer.'), field('Confirmation', conf), boxS, bs));
 }
 var SOLO_NAV = [['#/', 'Mon calendrier'], ['#/agenda', 'Congés et événements'], ['#/compte', 'Mon profil']];

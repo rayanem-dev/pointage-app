@@ -2110,6 +2110,11 @@
   "تغيير الصورة"
  ],
  [
+  "Changer le mot de passe",
+  "Change the password",
+  "تغيير كلمة المرور"
+ ],
+ [
   "Changer mon mot de passe",
   "Change my password",
   "تغيير كلمة المرور"
@@ -2503,6 +2508,11 @@
   "Confirmation incorrecte : tapez le code du client (",
   "Incorrect confirmation: type the client's code (",
   "تأكيد غير صحيح: اكتب رمز الزبون ("
+ ],
+ [
+  "Confirmer",
+  "Confirm",
+  "تأكيد"
  ],
  [
   "Confirmer ?",
@@ -3483,6 +3493,11 @@
   "Déconnexion",
   "Log out",
   "تسجيل الخروج"
+ ],
+ [
+  "Définir un mot de passe",
+  "Set a password",
+  "تحديد كلمة مرور"
  ],
  [
   "Déjà connectés",
@@ -5215,6 +5230,11 @@
   "كلمتا المرور مختلفتان"
  ],
  [
+  "Les deux mots de passe sont différents.",
+  "The two passwords are different.",
+  "كلمتا المرور مختلفتان."
+ ],
+ [
   "Les documents des agents sont reconnus, renommés et rangés automatiquement.",
   "Agents' documents are recognised, renamed and filed automatically.",
   "يتم التعرّف على وثائق الأعوان وإعادة تسميتها وحفظها تلقائيًا."
@@ -5760,6 +5780,16 @@
   "كلمة المرور"
  ],
  [
+  "Mot de passe (facultatif)",
+  "Password (optional)",
+  "كلمة المرور (اختيارية)"
+ ],
+ [
+  "Mot de passe (si vous en avez défini un)",
+  "Password (if you set one)",
+  "كلمة المرور (إن حدّدتها)"
+ ],
+ [
   "Mot de passe : 6 caractères minimum",
   "Password: 6 characters minimum",
   "كلمة المرور: 6 أحرف على الأقل"
@@ -5768,6 +5798,11 @@
   "Mot de passe actuel",
   "Current password",
   "كلمة المرور الحالية"
+ ],
+ [
+  "Mot de passe actuel (laissez vide si vous venez de vous connecter par lien)",
+  "Current password (leave empty if you just signed in with a link)",
+  "كلمة المرور الحالية (اتركها فارغة إن دخلت للتو برابط)"
  ],
  [
   "Mot de passe actuel incorrect",
@@ -6033,6 +6068,11 @@
   "Nouveau mot de passe (6 caractères min.)",
   "New password (6 characters min.)",
   "كلمة مرور جديدة (6 أحرف على الأقل)"
+ ],
+ [
+  "Nouveau mot de passe (8 caractères au moins)",
+  "New password (at least 8 characters)",
+  "كلمة مرور جديدة (8 أحرف على الأقل)"
  ],
  [
   "Nouveau mot de passe pour ",
@@ -7200,6 +7240,11 @@
   "إزالة الشعار"
  ],
  [
+  "Retirer le mot de passe",
+  "Remove the password",
+  "إزالة كلمة المرور"
+ ],
+ [
   "Retirer les documents cochés",
   "Remove the ticked documents",
   "إزالة المستندات المحدّدة"
@@ -7475,9 +7520,19 @@
   "أدخل عنوان بريدك الإلكتروني: يُرسل إليك رمز من 6 أرقام صالح لمدة 30 دقيقة."
  ],
  [
+  "Saisissez votre mot de passe, ou utilisez le lien de confirmation.",
+  "Enter your password, or use the confirmation link.",
+  "أدخل كلمة المرور أو استعمل رابط التأكيد."
+ ],
+ [
   "Sans date de fin",
   "No end date",
   "بدون تاريخ انتهاء"
+ ],
+ [
+  "Sans mot de passe, vous vous connectez avec un lien de confirmation envoyé par e-mail (ou avec Google). Vous pouvez en définir un pour entrer plus vite.",
+  "Without a password, you sign in with a confirmation link sent by e-mail (or with Google). You can set one to get in faster.",
+  "بدون كلمة مرور تدخل برابط تأكيد يُرسل بالبريد (أو عبر Google). يمكنك تحديد واحدة للدخول أسرع."
  ],
  [
   "Sauvegarde",
@@ -7558,6 +7613,11 @@
   "Se connecter",
   "Sign in",
   "تسجيل الدخول"
+ ],
+ [
+  "Se connecter avec mon mot de passe",
+  "Sign in with my password",
+  "الدخول بكلمة المرور"
  ],
  [
   "Se connecter comme cet utilisateur",
@@ -8263,6 +8323,11 @@
   "Un mode sombre est disponible, avec une petite bascule soleil / lune en bas à droite.",
   "A dark mode is available, with a small sun / moon switch at the bottom right.",
   "يتوفر وضع داكن مع مفتاح صغير شمس / قمر أسفل اليمين."
+ ],
+ [
+  "Un mot de passe est défini : vous pouvez vous connecter avec lui, ou toujours avec le lien de confirmation envoyé par e-mail.",
+  "A password is set: you can sign in with it, or still with the confirmation link sent by e-mail.",
+  "تم تحديد كلمة مرور: يمكنك الدخول بها أو برابط التأكيد المرسل بالبريد."
  ],
  [
   "Un même fichier déposé deux fois est signalé : « Doublon » (déjà classé chez l'agent, ou déjà dans la liste). Son envoi demande une confirmation.",
@@ -9185,6 +9250,11 @@
   "ورقة"
  ],
  [
+  "ou",
+  "or",
+  "أو"
+ ],
+ [
   "ou RESTAURER pour une très ancienne sauvegarde",
   "or RESTAURER for a very old backup",
   "أو RESTAURER لنسخة قديمة جدًا"
@@ -9753,6 +9823,16 @@
   "✓ Message envoyé à ",
   "✓ Message sent to ",
   "✓ تم إرسال الرسالة إلى "
+ ],
+ [
+  "✓ Mot de passe enregistré",
+  "✓ Password saved",
+  "✓ تم حفظ كلمة المرور"
+ ],
+ [
+  "✓ Mot de passe retiré",
+  "✓ Password removed",
+  "✓ تمت إزالة كلمة المرور"
  ],
  [
   "✓ Prêt",

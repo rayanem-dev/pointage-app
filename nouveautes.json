@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.90.0",
+   "date": "2026-12-24",
+   "fr": [
+    "Sijil Solo : vous pouvez maintenant choisir un code secret personnel pour entrer plus vite. C'est facultatif, le lien reçu par e-mail marche toujours."
+   ],
+   "en": [
+    "Sijil Solo: you can now choose a personal secret code to get in faster. It is optional, the link sent by e-mail still works."
+   ],
+   "ar": [
+    "Sijil Solo: يمكنك الآن اختيار رمز سري شخصي للدخول أسرع. إنه اختياري ورابط البريد الإلكتروني ما زال يعمل."
+   ]
+  },
+  {
    "version": "3.89.0",
    "date": "2026-12-24",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "تمهيد لـ Sijil Solo: مساحة شخصية منفصلة عن المؤسسات (المناوبة، الإجازات، الأحداث) قيد الإعداد."
-   ]
-  },
-  {
-   "version": "3.76.0",
-   "date": "2026-12-22",
-   "fr": [
-    "Connexion : l'adresse e-mail saisie permet de reconnaître l'entreprise et d'afficher un message clair en cas de problème."
-   ],
-   "en": [
-    "Sign-in: the e-mail address you type identifies your company and shows a clear message if there is a problem."
-   ],
-   "ar": [
-    "تسجيل الدخول: البريد الإلكتروني المُدخَل يحدّد المؤسسة ويعرض رسالة واضحة عند وجود مشكلة."
    ]
   }
  ]

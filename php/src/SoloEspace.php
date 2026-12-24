@@ -33,7 +33,7 @@ final class SoloEspace {
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
         $col = $pdo->query("SHOW COLUMNS FROM `solos` LIKE 'avert_le'")->fetch();
         if (!$col) $pdo->exec('ALTER TABLE `solos` ADD COLUMN `avert_le` DATETIME NULL');
-        foreach (['transfere_le' => 'DATETIME NULL', 'rattache_a' => 'VARCHAR(20) NULL', 'naissance' => 'DATE NULL', 'photo' => 'MEDIUMTEXT NULL'] as $c => $def) if (!$pdo->query("SHOW COLUMNS FROM `solos` LIKE '$c'")->fetch()) $pdo->exec('ALTER TABLE `solos` ADD COLUMN `' . $c . '` ' . $def);
+        foreach (['transfere_le' => 'DATETIME NULL', 'rattache_a' => 'VARCHAR(20) NULL', 'naissance' => 'DATE NULL', 'photo' => 'MEDIUMTEXT NULL', 'mdp' => 'VARCHAR(100) NULL'] as $c => $def) if (!$pdo->query("SHOW COLUMNS FROM `solos` LIKE '$c'")->fetch()) $pdo->exec('ALTER TABLE `solos` ADD COLUMN `' . $c . '` ' . $def);
         self::$pret = true;
     }
     private static function maintenant(): string { return gmdate('Y-m-d H:i:s'); }
@@ -96,7 +96,37 @@ final class SoloEspace {
         $token = bin2hex(random_bytes(32)); Cache::put(self::cleSession($token), 'SOLO|' . $s['id'], 7200);
         return ['token' => $token, 'user' => self::utilisateur($s)];
     }
-    public static function deconnecter($token): void { if ($token) Cache::remove(self::cleSession((string)$token)); }
+    public static function deconnecter($token): void { if ($token) { Cache::remove(self::cleSession((string)$token)); Cache::remove(self::cleMdp((string)$token)); } }
+
+    // ----- mot de passe facultatif (le lien de confirmation par e-mail et Google restent possibles) -----
+    private static function cleMdp(string $token): string { return 'SP_' . hash('sha256', $token); }
+    /** Connexion par e-mail + mot de passe. Réponse volontairement identique que le compte existe ou non (aucune fuite) ; limites : 10 essais / heure / adresse, 30 / heure / IP. */
+    public static function connexionMotDePasse($email, $mdp): array {
+        self::schema(); $email = mb_strtolower(trim((string)$email)); $mdp = (string)$mdp;
+        if (!Format::allow('SLM_' . md5($email), 10, 3600) || !Format::allow('SLMI_' . md5((string)($_SERVER['REMOTE_ADDR'] ?? 'local')), 30, 3600)) throw httpErr('Trop de tentatives, réessayez plus tard');
+        $st = Store::pdo()->prepare('SELECT id, mdp, etat FROM `solos` WHERE email = ?'); $st->execute([$email]); $s = $st->fetch();
+        $hash = ($s && !empty($s['mdp'])) ? $s['mdp'] : '$2y$10$gFuyUKP79.1pcOF5qMDyyOu2nlaSw4z14uFMDpm41j7Uey3YN8Zei'; // calcul factice : même durée
+        $ok = password_verify($mdp, $hash) && $s && !empty($s['mdp']) && $s['etat'] === 'actif' && $email !== self::DEMO_EMAIL;
+        if (!$ok || EmailEspaces::calculer($email)['etat'] !== 'solo') throw httpErr('E-mail ou mot de passe incorrect, ou aucun mot de passe défini : utilisez le lien de confirmation');
+        $r = self::ouvrirSession($email);
+        Cache::put(self::cleMdp($r['token']), '1', self::SESSION_SECONDS);
+        return $r;
+    }
+    /** Définit, change ou retire (nouveau vide) le mot de passe. Si un mot de passe existe et que la session est ouverte avec lui, l'ancien est exigé ; ouverte par lien ou Google (adresse prouvée à l'instant), il peut être réinitialisé sans l'ancien. */
+    public static function motDePasseEnregistrer(array $u, $ancien, $nouveau, $token): array {
+        if (!empty($u['demo'])) throw httpErr('Indisponible dans la démonstration', 'DEMO');
+        self::schema(); $nouveau = (string)$nouveau; $pdo = Store::pdo();
+        $st = $pdo->prepare('SELECT mdp FROM `solos` WHERE id = ?'); $st->execute([$u['id']]); $actuel = (string)($st->fetchColumn() ?: '');
+        if ($actuel !== '' && Cache::get(self::cleMdp((string)$token)) !== null) {
+            if (!Format::allow('SLA_' . $u['id'], 10, 3600)) throw httpErr('Trop de tentatives, réessayez plus tard');
+            if (!password_verify((string)$ancien, $actuel)) throw httpErr('Mot de passe actuel incorrect');
+        }
+        if ($nouveau === '') { $pdo->prepare('UPDATE `solos` SET mdp = NULL WHERE id = ?')->execute([$u['id']]); return ['mdp' => false]; }
+        if (mb_strlen($nouveau) < 8) throw httpErr('Le mot de passe doit faire au moins 8 caractères');
+        if (strlen($nouveau) > 72) throw httpErr('Mot de passe trop long (72 caractères au plus)');
+        $pdo->prepare('UPDATE `solos` SET mdp = ? WHERE id = ?')->execute([password_hash($nouveau, PASSWORD_DEFAULT), $u['id']]);
+        return ['mdp' => true];
+    }
 
     private static function ligne(string $id): ?array { $st = Store::pdo()->prepare('SELECT id, email, nom, rotation, depuis, statut, langue, etat, cree_le, derniere_connexion, verifie_le, avert_le, transfere_le, rattache_a, naissance FROM `solos` WHERE id = ?'); $st->execute([$id]); $r = $st->fetch(); return $r ?: null; } // jamais la photo : elle n'est lue que par soloMoi
     private static function utilisateur(array $s): array {
@@ -105,8 +135,8 @@ final class SoloEspace {
 
     // ----- profil et rotation -----
     public static function moi(array $u): array {
-        $st = Store::pdo()->prepare('SELECT photo FROM `solos` WHERE id = ?'); $st->execute([$u['id']]);
-        return $u + ['photo' => (string)($st->fetchColumn() ?: '')];
+        $st = Store::pdo()->prepare('SELECT photo, (mdp IS NOT NULL AND mdp <> "") AS a_mdp FROM `solos` WHERE id = ?'); $st->execute([$u['id']]); $r = $st->fetch();
+        return $u + ['photo' => (string)($r['photo'] ?? ''), 'mdp' => !empty($r['a_mdp'])];
     }
     /** Profil minimal : prénom, date de naissance, photo en pastille (image ≤ 60 Ko, JPEG / PNG / WebP, 600 px au plus ; '' la retire ; absent = inchangée). */
     public static function profilEnregistrer(array $u, $d): array {
