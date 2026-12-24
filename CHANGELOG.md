@@ -2,6 +2,10 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.89.0 — 2026-12-24 — Accueil de l'agent : bilan en graphiques
+
+- L'accueil de l'agent affiche un bilan du mois : anneau de répartition (travail, congé, absence, non pointés), tuiles de chiffres, solde coloré et barre cumulée travail / congé depuis le début.
+
 ## 3.88.1 — 2026-12-24 — Sijil Solo : rotation 28/28 par défaut
 
 - Sijil Solo : la rotation proposée au départ est 28 jours de travail / 28 jours de repos (modifiable).

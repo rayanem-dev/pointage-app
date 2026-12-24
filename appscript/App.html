@@ -902,6 +902,21 @@ function todayHero(o, a) {
       h('div', { class: 'bar' }, h('div', { class: travail ? 'st-T' : 'st-R', style: 'width:' + pct + '%' })),
       a.change ? h('div', { class: 'muted' }, 'Du ' + frDate(debut) + ' → prochain changement le ' + frDate(a.change)) : null, bas));
 }
+// Bilan du mois de l'agent : anneau de répartition, tuiles, barre cumulée travail / congé et solde
+function bilanMois(o) {
+  var jours = o.grid.days.length, m = o.mois, point = m.T + m.R + m.ABS, vide = Math.max(0, jours - point);
+  var COUL = { T: 'var(--c-T)', R: 'var(--c-R)', ABS: 'var(--c-ABS)', vide: 'var(--line)' }, LIB = { T: 'T ce mois', R: 'CR ce mois', ABS: 'ABS ce mois', vide: 'Non pointés' };
+  var R = 42, C = 2 * Math.PI * R, off = 0, segs = '';
+  [['T', m.T], ['R', m.R], ['ABS', m.ABS], ['vide', vide]].forEach(function (q) { if (!q[1]) return; var len = q[1] / jours * C, vis = Math.max(0, len - (q[1] < jours ? 2 : 0)); segs += '<circle cx="50" cy="50" r="' + R + '" fill="none" stroke="' + COUL[q[0]] + '" stroke-width="11" stroke-dasharray="' + vis.toFixed(2) + ' ' + (C - vis).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '"><title>' + tr(LIB[q[0]]) + ' : ' + q[1] + '</title></circle>'; off += len; });
+  var ring = document.createElement('div'); ring.style.cssText = 'position:relative;width:118px;height:118px;flex:none';
+  ring.innerHTML = '<svg viewBox="0 0 100 100" width="118" height="118" role="img" aria-label="' + tr('Répartition du mois') + '"><circle cx="50" cy="50" r="' + R + '" fill="none" stroke="var(--line)" stroke-width="11" opacity=".4"/><g transform="rotate(-90 50 50)">' + segs + '</g></svg>';
+  ring.appendChild(h('div', { style: 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;text-align:center' }, h('b', { style: 'font-size:1.5rem' }, String(point)), h('small', { class: 'muted', style: 'font-size:.7rem' }, tr('pointés') + ' / ' + jours)));
+  var cT = o.cumul.T, cR = o.cumul.R, ct = Math.max(1, cT + cR), solde = o.cumul.reliquat;
+  return h('section', { class: 'card' }, h('h3', { style: 'margin-top:0' }, tr('Bilan du mois')),
+    h('div', { class: 'solo-stats' }, ring, h('div', { class: 'solo-tuiles' }, soloTuile(m.T, tr('T ce mois'), 'var(--c-T)'), soloTuile(m.R, tr('CR ce mois'), 'var(--c-R)'), soloTuile(m.ABS, tr('ABS ce mois'), 'var(--c-ABS)'), soloTuile(signed(solde), tr('Solde (T − CR)'), solde < 0 ? 'var(--c-ABS)' : 'var(--c-T)'))),
+    h('p', { class: 'muted', style: 'margin:12px 0 4px' }, tr('Depuis le début') + ' : ' + tr('Total T') + ' ' + cT + ' · ' + tr('Total CR') + ' ' + cR),
+    h('div', { class: 'solo-barre', role: 'img', 'aria-label': tr('Total T') + ' ' + cT + ', ' + tr('Total CR') + ' ' + cR, style: 'display:flex;height:14px' }, h('i', { style: 'width:' + (cT / ct * 100) + '%;background:var(--c-T);border-radius:6px 0 0 6px' }), h('i', { style: 'width:' + (cR / ct * 100) + '%;background:var(--c-R);border-radius:0 6px 6px 0' })));
+}
 // ---------- accueil de l'agent ----------
 function HomePage() {
   var month = thisMonth();
@@ -931,7 +946,7 @@ function HomePage() {
     return [
       h('section', { class: 'card' }, h('h2', null, 'Bonjour ' + o.agent.nom), h('p', { class: 'muted' }, [o.agent.fonction, o.agent.affectation, o.agent.contrat && 'Contrat ' + o.agent.contrat, o.chef && 'Responsable d’équipe : ' + o.chef.nom].filter(Boolean).join(' · ')), o.contrat && (o.contrat.date_debut || o.contrat.duree_mois) ? h('p', null, contratPeriode(o.contrat)) : null),
       todayCard,
-      h('div', { class: 'stats' }, stat('T ce mois', o.mois.T, 'st-T'), stat('CR ce mois', o.mois.R, 'st-R'), stat('ABS ce mois', o.mois.ABS, 'st-ABS'), stat('Total T', o.cumul.T), stat('Total CR', o.cumul.R), stat('Solde (T − CR)', signed(o.cumul.reliquat), o.cumul.reliquat < 0 ? 'neg' : 'pos')),
+      bilanMois(o),
       h('section', { class: 'card' }, h('div', { class: 'toolbar' }, h('h3', null, o.label), monthNav(month, function (mk) { month = mk; load(); })), cal,
         h('p', { class: 'legend' }, chip('T'), ' travail ', chip('R'), ' congé / repos ', chip('ABS'), ' absence ', chip('T', true), chip('R', true), ' prévus')),
       h('div', { class: 'stats' },

@@ -1860,6 +1860,11 @@
   "مرحبًا بك في Sijil Solo"
  ],
  [
+  "Bilan du mois",
+  "Month summary",
+  "حصيلة الشهر"
+ ],
+ [
   "Bonjour ",
   "Hello ",
   "مرحبًا "
@@ -7315,6 +7320,11 @@
   "التوزيع"
  ],
  [
+  "Répartition du mois",
+  "Month breakdown",
+  "توزيع الشهر"
+ ],
+ [
   "Répartition du personnel",
   "Staff breakdown",
   "توزيع الأفراد"
@@ -9223,6 +9233,11 @@
   "plusieurs à la fois : fiches de paie, titres de congé, contrats, attestations… (10 Mo maximum chacun)",
   "several at once: payslips, leave tickets, contracts, certificates… (10 MB maximum each)",
   "عدة ملفات دفعة واحدة: كشوف الراتب، سندات العطلة، العقود، الشهادات… (10 ميغابايت كحد أقصى لكل ملف)"
+ ],
+ [
+  "pointés",
+  "recorded",
+  "مسجّلة"
  ],
  [
   "poste",

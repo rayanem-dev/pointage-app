@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.89.0",
+   "date": "2026-12-24",
+   "fr": [
+    "Votre accueil montre maintenant le bilan du mois en graphiques : anneau de répartition, chiffres clés, solde et barre travail / congé."
+   ],
+   "en": [
+    "Your home page now shows the month summary as charts: breakdown ring, key figures, balance and a work / leave bar."
+   ],
+   "ar": [
+    "تعرض صفحتك الرئيسية الآن حصيلة الشهر برسوم بيانية: حلقة التوزيع والأرقام الرئيسية والرصيد وشريط العمل / العطلة."
+   ]
+  },
+  {
    "version": "3.88.1",
    "date": "2026-12-24",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "تسجيل الدخول: البريد الإلكتروني المُدخَل يحدّد المؤسسة ويعرض رسالة واضحة عند وجود مشكلة."
-   ]
-  },
-  {
-   "version": "3.75.2",
-   "date": "2026-12-22",
-   "fr": [
-    "Les demandes d'essai passent par un seul point d'entrée, la fiche de Sijil sur la vitrine."
-   ],
-   "en": [
-    "Trial requests now go through a single entry point, the Sijil page on the showcase site."
-   ],
-   "ar": [
-    "تمرّ طلبات التجربة عبر نقطة دخول واحدة هي صفحة Sijil على الموقع التعريفي."
    ]
   }
  ]
