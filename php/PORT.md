@@ -166,3 +166,5 @@ Nouvelles colonnes `contrat_debut` et `contrat_fin` dans la table `agents` (pré
 - 3.93 : Word = vrai .docx (`soloDocx`, ZIP sans compression + XML, sans bibliothèque) ; l'ancien .doc HTML est supprimé.
 
 ### 3.94 — Vue « barres » (Solo et pointage global) : `barresEntete` / `barresPiste` (segments en %, sans défilement horizontal), choix mémorisé (`soloStyle`, `planningBarres`). Interface seulement.
+
+### 3.95 — Connexion : code entreprise masqué (lu depuis l'e-mail, lien « Entreprise non reconnue ? » en secours, révélé aussi si l'envoi échoue sans code), bouton Google dès l'ouverture (`googleBouton`, seulement si l'identifiant client est réglé). Interface seulement.

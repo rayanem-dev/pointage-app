@@ -1,4 +1,15 @@
 {
+ "3.95.0": {
+  "fr": [
+   "Connexion plus simple : plus de code entreprise à saisir, votre entreprise est reconnue à partir de votre adresse e-mail."
+  ],
+  "en": [
+   "Simpler sign-in: no company code to type, your company is recognised from your e-mail address."
+  ],
+  "ar": [
+   "تسجيل دخول أبسط: لا حاجة لإدخال رمز المؤسسة، يتم التعرف على مؤسستك من بريدك الإلكتروني."
+  ]
+ },
  "3.94.0": {
   "fr": [
    "Nouvelle présentation en barres : tout le planning tient dans la largeur de l'écran, sans défilement sur le côté. Au choix, avec les calendriers et la vue détaillée."

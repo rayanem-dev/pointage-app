@@ -4015,6 +4015,16 @@
   "شركة وهمية: يمكن تجربة كل شيء."
  ],
  [
+  "Entreprise non reconnue : saisissez votre code entreprise.",
+  "Company not recognised: enter your company code.",
+  "المؤسسة غير معروفة: أدخل رمز المؤسسة."
+ ],
+ [
+  "Entreprise non reconnue ? Saisir un code entreprise",
+  "Company not recognised? Enter a company code",
+  "المؤسسة غير معروفة؟ أدخل رمز المؤسسة"
+ ],
+ [
   "Entreprises retrouvées dans la base",
   "Companies found in the database",
   "مؤسسات عُثر عليها في قاعدة البيانات"
@@ -9053,6 +9063,11 @@
   "connectez-vous avec votre code entreprise et votre mot de passe.",
   "sign in with your company code and password.",
   "سجّل الدخول برمز مؤسستك وكلمة المرور."
+ ],
+ [
+  "connectez-vous avec votre e-mail et votre mot de passe.",
+  "sign in with your e-mail and password.",
+  "سجّل الدخول ببريدك الإلكتروني وكلمة المرور."
  ],
  [
   "consultation seule : vous pouvez tout voir et exporter, rien modifier.",

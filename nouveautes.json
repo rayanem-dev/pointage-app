@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.95.0",
+   "date": "2026-12-24",
+   "fr": [
+    "Connexion plus simple : plus de code entreprise à saisir, votre entreprise est reconnue à partir de votre adresse e-mail."
+   ],
+   "en": [
+    "Simpler sign-in: no company code to type, your company is recognised from your e-mail address."
+   ],
+   "ar": [
+    "تسجيل دخول أبسط: لا حاجة لإدخال رمز المؤسسة، يتم التعرف على مؤسستك من بريدك الإلكتروني."
+   ]
+  },
+  {
    "version": "3.94.0",
    "date": "2026-12-24",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "يجيب نعيم، المساعد الآلي، عن أسئلتك حول Sijil بنصوص المساعدة (الزر الدائري أسفل اليسار)."
-   ]
-  },
-  {
-   "version": "3.82.0",
-   "date": "2026-12-22",
-   "fr": [
-    "L'aide s'ouvre directement sur l'entrée voulue grâce à un lien, par exemple depuis l'assistant Naïm."
-   ],
-   "en": [
-    "Help now opens straight on the requested entry through a link, for example from the Naïm assistant."
-   ],
-   "ar": [
-    "تفتح المساعدة مباشرة على المدخل المطلوب عبر رابط، مثلًا من مساعد Naïm."
    ]
   }
  ]

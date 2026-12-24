@@ -2,6 +2,11 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.95.0 — 2026-12-24 — Connexion simplifiée
+
+- Écran de connexion : plus de code entreprise à saisir, l'entreprise est reconnue à partir de l'adresse e-mail ; le champ n'apparaît qu'en cas de besoin (lien « Entreprise non reconnue ? »).
+- Le bouton de connexion rapide est visible dès l'ouverture de l'écran, sans saisir d'adresse (quand il est activé).
+
 ## 3.94.0 — 2026-12-24 — Vue en barres
 
 - Nouvelle présentation « Barres » : le planning s'étale sur toute la largeur de l'écran, sans défilement horizontal, avec les mois et les jours fériés en haut et la ligne d'aujourd'hui. Elle est disponible dans Sijil Solo (3 et 6 mois, avec les jours restants) et dans le pointage global (3 mois, 6 mois, 1 an), à côté des calendriers et de la frise détaillée.
