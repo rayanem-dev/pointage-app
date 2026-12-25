@@ -24,6 +24,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: android-actions/setup-android@v3
+        with: { packages: '' }   # le paquet « tools » n'existe plus : rien par défaut, Gradle télécharge ce qu'il lui faut
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
       - name: Bubblewrap
