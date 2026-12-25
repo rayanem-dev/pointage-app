@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.99.0",
+   "date": "2026-12-25",
+   "fr": [
+    "Sijil Solo s'ouvre sur le mois en cours (avec 3 mois, 6 mois et 1 an au choix), et la simulation garde la frise en haut avec les dates de chaque période."
+   ],
+   "en": [
+    "Sijil Solo opens on the current month (with 3 months, 6 months and 1 year to choose from), and the simulation keeps the timeline on top with the dates of each period."
+   ],
+   "ar": [
+    "يفتح Sijil Solo على الشهر الحالي (مع اختيار 3 أشهر أو 6 أشهر أو سنة)، وتبقي المحاكاة الجدول الزمني في الأعلى مع تواريخ كل فترة."
+   ]
+  },
+  {
    "version": "3.98.0",
    "date": "2026-12-25",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "دائرة بصورتك أعلى الشاشة تفتح «ملفي»: اطّلع على معلوماتك واطلب من مسؤولك تصحيحها."
-   ]
-  },
-  {
-   "version": "3.86.0",
-   "date": "2026-12-24",
-   "fr": [
-    "Sijil Solo : un profil avec photo en pastille, date de naissance et reliquat de départ."
-   ],
-   "en": [
-    "Sijil Solo: a profile with a photo badge, date of birth and starting balance."
-   ],
-   "ar": [
-    "Sijil Solo: ملف شخصي بصورة دائرية وتاريخ الميلاد والرصيد الابتدائي."
    ]
   }
  ]

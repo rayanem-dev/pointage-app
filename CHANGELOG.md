@@ -2,6 +2,11 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.99.0 — 2026-12-25 — Solo : mois en cours et simulation plus lisible
+
+- Sijil Solo s'ouvre sur le mois en cours, avec les flèches pour avancer ou reculer, le bouton Aujourd'hui et le choix 1 mois, 3 mois, 6 mois ou 1 an.
+- Simulation : la frise prévu / modifié est placée en haut et reste visible pendant qu'on règle les durées en dessous ; les dates de début de chaque période sont écrites sous la frise, en rouge quand elles changent.
+
 ## 3.98.0 — 2026-12-25 — Solo : demande de modification au format du modèle
 
 - Sijil Solo : la demande de modification de planning (impression et Word .docx) suit le modèle : en-tête de l'organisme en haut à gauche, ville et date à droite, titre encadré, nom, prénom, matricule, fonction, division, motif, tableaux « planning actuel » et « planning modifié » (écart et reprise de la rotation), signatures. Tout ce qui n'est pas renseigné reste vierge.

@@ -298,6 +298,9 @@ select.langsel { width: auto; padding: 3px 6px; font-size: .8rem; }
 .sim-pm { padding: 2px 6px; font-size: .72rem; margin-inline: 2px; } .sim-tab td.n { white-space: nowrap; }
 .sim-fen { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 10px; } .sim-fen button { min-width: 34px; } .sim-sep { flex: 0 0 14px; }
 .sim-fer { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 4px; font-size: .78rem; }
+.bp-dates { position: relative; height: 16px; margin-top: 1px; } .bp-dt { position: absolute; font-size: .66rem; color: var(--muted); border-inline-start: 1px solid var(--line); padding-inline-start: 2px; white-space: nowrap; } .bp-dt.chg { color: #c62828; font-weight: 800; border-inline-start-color: #c62828; }
+@media (min-width: 900px) { .sim-haut { position: sticky; top: var(--navh, 0px); z-index: 8; box-shadow: 0 6px 16px rgba(0,0,0,.14); } }
+.solo-nav .solo-auj { font-size: .8rem; padding: 4px 10px; }
 @media (max-width: 480px) { .solo-jour { min-height: 46px; } .solo-hero-n { font-size: 2.8rem; min-width: 64px; } }
 .helpflash { animation: helpflash 2s ease-out 1; } @keyframes helpflash { from { background: var(--accent-soft, rgba(22,89,141,.18)); } to { background: transparent; } }
 </style>
