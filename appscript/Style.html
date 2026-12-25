@@ -281,6 +281,10 @@ select.langsel { width: auto; padding: 3px 6px; font-size: .8rem; }
 .bp-nom { min-width: 0; overflow: hidden; } .bp-nom b, .bp-nom small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bp-tot { display: flex; gap: 6px; align-items: center; font-size: .78rem; min-width: 128px; justify-content: flex-end; } .bp-tot span { min-width: 22px; text-align: center; padding: 1px 3px; border-radius: 4px; } .bp-tot span.st-T, .bp-tot span.st-R, .bp-tot span.st-ABS { color: #fff; }
 @media (max-width: 640px) { .bp-planning .bp-ligne { grid-template-columns: 84px minmax(0, 1fr); } .bp-planning .bp-tot { display: none; } .bp-planning .bp-nom small { display: none; } }
+.sim-deux { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; } .sim-tab { width: 100%; border-collapse: collapse; font-size: .9rem; } .sim-tab td { padding: 5px 6px; border-bottom: 1px solid var(--line); } .sim-tab td.d { font-variant-numeric: tabular-nums; font-weight: 700; } .sim-tab td.n { text-align: end; white-space: nowrap; }
+.sim-tab td.n input { width: 74px; text-align: end; font-weight: 700; padding: 5px 7px; } .sim-tab .lt td:first-child { color: var(--c-T); font-weight: 600; } .sim-tab .lr td:first-child { color: var(--c-R); font-weight: 600; } .sim-tab tr.verrou td { opacity: .55; } .sim-tab tr.chg td.n input { border-color: var(--c-R); background: var(--c-R_prevu); }
+.sim-min { margin-inline-start: 6px; font-size: .7rem; padding: 2px 8px; } .sim-decal { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; } .sim-pas { width: 64px; text-align: center; }
+.sim-lig { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px; align-items: center; padding: 3px 0; } .bp-chg { position: absolute; top: 0; height: 5px; background: #c62828; }
 @media (max-width: 480px) { .solo-jour { min-height: 46px; } .solo-hero-n { font-size: 2.8rem; min-width: 64px; } }
 .helpflash { animation: helpflash 2s ease-out 1; } @keyframes helpflash { from { background: var(--accent-soft, rgba(22,89,141,.18)); } to { background: transparent; } }
 </style>

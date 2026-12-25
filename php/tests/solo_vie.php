@@ -63,7 +63,7 @@ $GLOBALS['SIJIL_CONFIG']['solo_actif'] = false; verif(!isset(Sauvegardes::espace
 $b = Sauvegardes::creer('SOLO', 'auto', 'test'); verif($b['espace'] === 'SOLO' && $b['portee'] === 'solo', 'sauvegarde SOLO créée');
 $rf = new ReflectionMethod('Sauvegardes', 'dechiffrer'); $rf->setAccessible(true);
 $contenu = json_decode(json_decode($rf->invoke(null, (string)file_get_contents(Sauvegardes::racine() . '/SOLO/' . $b['id'] . '.sbk')), true)['contenu'], true);
-verif(array_keys($contenu) === ['solo'] && array_keys($contenu['solo']) === ['solos', 'solo_evenements', 'solo_conges', 'solo_jours'], 'le fichier contient les quatre tables solo et rien d\'autre (aucune donnée d\'entreprise)');
+verif(array_keys($contenu) === ['solo'] && array_keys($contenu['solo']) === ['solos', 'solo_evenements', 'solo_conges', 'solo_jours', 'solo_segments', 'solo_modifs'], 'le fichier contient les six tables solo et rien d\'autre (aucune donnée d\'entreprise)');
 verif(count($contenu['solo']['solos']) === (int)$pdo->query('SELECT COUNT(*) FROM solos')->fetchColumn(), 'tous les comptes sont dans la sauvegarde');
 verif(strpos(file_get_contents(Sauvegardes::racine() . '/SOLO/' . $b['id'] . '.sbk'), 'recent@solo.fr') === false, 'le fichier est chiffré (aucune adresse lisible)');
 // rotation : 7 jours seulement, pas de conservation mensuelle

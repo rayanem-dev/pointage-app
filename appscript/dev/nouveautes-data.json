@@ -1,4 +1,15 @@
 {
+ "3.96.0": {
+  "fr": [
+   "Sijil Solo : nouvel onglet Simulation pour décaler votre rotation (d'une semaine ou à votre mesure) et voir le résultat avant d'appliquer, avec impression de la demande. Reliquat de départ dans Mon profil."
+  ],
+  "en": [
+   "Sijil Solo: a new Simulation tab to shift your rotation (by a week or as you like) and see the result before applying, with the request printable. Starting balance in My profile."
+  ],
+  "ar": [
+   "Sijil Solo: تبويب جديد للمحاكاة لإزاحة دورانك (بأسبوع أو حسب رغبتك) ورؤية النتيجة قبل التطبيق مع طباعة الطلب. الرصيد الابتدائي في ملفي."
+  ]
+ },
  "3.95.0": {
   "fr": [
    "Connexion plus simple : plus de code entreprise à saisir, votre entreprise est reconnue à partir de votre adresse e-mail."

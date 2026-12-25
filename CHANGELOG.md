@@ -2,6 +2,13 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.96.0 — 2026-12-25 — Sijil Solo : onglet Simulation
+
+- Sijil Solo : nouvel onglet « Simulation » (moteur de DashBoard-Infra) : on choisit où commence le changement (cette rotation, la prochaine, une date), on change la durée des rotations ou on décale la relève d'une semaine, les dates se recalculent, le solde et le retour à la rotation habituelle sont indiqués, et le planning prévu est comparé au planning modifié.
+- La demande de modification s'imprime comme dans DashBoard-Infra (planning actuel / modifié, écart, signatures) ; on peut aussi appliquer la modification à son planning et annuler la dernière.
+- Mon profil : reliquat de départ (jours travaillés moins jours de congé au départ) ; le solde (T − CR) s'affiche dans le calendrier.
+- L'affichage par défaut est la frise détaillée ; l'impression et le Word reprennent la fiche de pointage de Sijil (T, CR, ABS, ΣT, ΣCR, ΣABS, solde), sans en-tête d'entreprise.
+
 ## 3.95.0 — 2026-12-24 — Connexion simplifiée
 
 - Écran de connexion : plus de code entreprise à saisir, l'entreprise est reconnue à partir de l'adresse e-mail ; le champ n'apparaît qu'en cas de besoin (lien « Entreprise non reconnue ? »).

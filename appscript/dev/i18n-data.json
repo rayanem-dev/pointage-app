@@ -1320,6 +1320,11 @@
   "إلغاء الإغلاق؟ لم يعد المستند مرتبطًا بالطلب (يبقى ضمن مستندات العون)."
  ],
  [
+  "Annuler la dernière modification",
+  "Cancel the last change",
+  "إلغاء آخر تعديل"
+ ],
+ [
   "Annuler la décision",
   "Cancel the decision",
   "إلغاء القرار"
@@ -1328,6 +1333,11 @@
   "Annuler la décision ? La demande repasse « en attente » : vous pourrez la modifier, la transmettre à la direction ou la supprimer.",
   "Cancel the decision? The request goes back to \"pending\": you can edit it, send it to management or delete it.",
   "إلغاء القرار؟ يعود الطلب إلى «قيد الانتظار»: يمكنك تعديله أو إرساله إلى الإدارة أو حذفه."
+ ],
+ [
+  "Annuler la modification",
+  "Cancel the change",
+  "إلغاء التعديل"
  ],
  [
   "Annuler l’envoi",
@@ -1368,6 +1378,16 @@
   "Application non installée : le propriétaire du classeur doit lancer le menu « Sijil → Installer / mettre à jour la structure ».",
   "Application not installed: the workbook owner must run the menu \"Sijil → Install / update the structure\".",
   "التطبيق غير مثبّت: على مالك المصنّف تشغيل القائمة «Sijil ← تثبيت / تحديث الهيكل»."
+ ],
+ [
+  "Appliquer cette modification à votre planning ? Vous pourrez l’annuler tant qu’une autre n’a pas été faite.",
+  "Apply this change to your planning? You can cancel it as long as no other one has been made.",
+  "تطبيق هذا التعديل على تخطيطك؟ يمكنك إلغاؤه ما دام لم يُجرَ تعديل آخر."
+ ],
+ [
+  "Appliquer à mon planning",
+  "Apply to my planning",
+  "تطبيق على تخطيطي"
  ],
  [
   "Après une restauration ou une fausse manœuvre, retrouvez les entreprises qui n’apparaissent plus dans la liste. Cette opération ajoute seulement ce qui manque : elle ne supprime et ne modifie jamais une entreprise existante.",
@@ -1558,6 +1578,11 @@
   "Aucun attachement validé pour le moment.",
   "No validated statement yet.",
   "لا يوجد كشف معتمد حتى الآن."
+ ],
+ [
+  "Aucun changement par rapport à votre planning actuel.",
+  "No change compared with your current planning.",
+  "لا تغيير مقارنة بتخطيطك الحالي."
  ],
  [
   "Aucun compte pour cette adresse : enregistrez d'abord la page (le compte est créé à l'enregistrement)",
@@ -2098,6 +2123,11 @@
   "Cette facture n'est pas encore établie",
   "This invoice has not been issued yet",
   "هذه الفاتورة لم تصدر بعد"
+ ],
+ [
+  "Cette rotation (début du bloc en cours)",
+  "This rotation (start of the current block)",
+  "هذا الدوران (بداية الفترة الحالية)"
  ],
  [
   "Cette sauvegarde n'appartient pas à l'espace",
@@ -2910,6 +2940,11 @@
   "تم."
  ],
  [
+  "DEMANDE DE MODIFICATION DE PLANNING",
+  "PLANNING CHANGE REQUEST",
+  "طلب تعديل التخطيط"
+ ],
+ [
   "Dans Setup, les onglets sont dans un nouvel ordre : Prestataire (mon entreprise), Client, Contrat, Rotation.",
   "In Setup, the tabs have a new order: Provider (my company), Client, Contract, Rotation.",
   "في الإعدادات، ترتيب جديد للعلامات: المزوّد (شركتي)، العميل، العقد، المناوبة."
@@ -2953,6 +2988,11 @@
   "Date d'expiration invalide",
   "Invalid expiry date",
   "تاريخ انتهاء الصلاحية غير صالح"
+ ],
+ [
+  "Date de début",
+  "Start date",
+  "تاريخ البداية"
  ],
  [
   "Date de début du contrat invalide (AAAA-MM-JJ)",
@@ -3048,6 +3088,11 @@
   "Demande d'emploi manuscrite",
   "Handwritten job application",
   "طلب عمل مكتوب بخط اليد"
+ ],
+ [
+  "Demande de modification de planning",
+  "Planning change request",
+  "طلب تعديل التخطيط"
  ],
  [
   "Demande envoyée ",
@@ -3455,6 +3500,11 @@
   "المدة: "
  ],
  [
+  "Durée affichée",
+  "Period shown",
+  "المدة المعروضة"
+ ],
+ [
   "Durée du contrat (mois)",
   "Contract duration (months)",
   "مدة العقد (أشهر)"
@@ -3498,6 +3548,11 @@
   "Début du contrat de l’agent",
   "Agent's contract start",
   "بداية عقد العون"
+ ],
+ [
+  "Décaler la relève :",
+  "Shift the changeover:",
+  "إزاحة المناوبة:"
  ],
  [
   "Décembre",
@@ -4230,6 +4285,11 @@
   "جرّبوه مجانًا"
  ],
  [
+  "Essayez un décalage sans rien enregistrer : changez la durée de la rotation en cours et des suivantes, les dates se recalculent et la rotation habituelle reprend ensuite. Appliquez seulement si le résultat vous convient.",
+  "Try a shift without saving anything: change the length of the current and following rotations, dates are recalculated and the usual rotation resumes afterwards. Apply only if you are happy with the result.",
+  "جرّب إزاحة دون حفظ أي شيء: غيّر مدة الدوران الحالي والتالي، تُحسب التواريخ من جديد ثم يستأنف الدوران المعتاد. طبّق فقط إذا أعجبتك النتيجة."
+ ],
+ [
   "Est « en ligne » toute personne dont l’application est ouverte (activité des 3 dernières minutes). La liste se met à jour toute seule.",
   "Anyone with the app open is \"online\" (activity in the last 3 minutes). The list updates by itself.",
   "يُعتبر «متصلًا» كل من تطبيقه مفتوح (نشاط خلال آخر 3 دقائق). تتحدّث القائمة تلقائيًا."
@@ -4318,6 +4378,11 @@
   "Extrait du casier judiciaire (bulletin n° 3, moins de 3 mois)",
   "Criminal record extract (bulletin no. 3, under 3 months old)",
   "مستخرج من صحيفة السوابق العدلية (القسيمة رقم 3، أقل من 3 أشهر)"
+ ],
+ [
+  "FICHE DE POINTAGE",
+  "ATTENDANCE SHEET",
+  "ورقة الحضور"
  ],
  [
   "Facture",
@@ -5105,14 +5170,29 @@
   "قائمة كشوف الإنجاز والفواتير المعتمدة مع ملفات PDF للتنزيل."
  ],
  [
+  "La modification ne peut pas commencer avant le début de la rotation",
+  "The change cannot start before the beginning of the rotation",
+  "لا يمكن أن يبدأ التعديل قبل بداية الدوران"
+ ],
+ [
   "La photo apparaît seulement dans la pastille en haut de l’écran.",
   "The photo only appears in the round badge at the top of the screen.",
   "تظهر الصورة فقط في الدائرة أعلى الشاشة."
  ],
  [
+  "La prochaine rotation (prochaine relève)",
+  "The next rotation (next changeover)",
+  "الدوران القادم (المناوبة القادمة)"
+ ],
+ [
   "La quantité de l'attachement reprend les jours de travail réellement pointés.",
   "The statement quantity uses the work days actually recorded.",
   "تعتمد كمية كشف الإنجاز على أيام العمل المسجَّلة فعليًا."
+ ],
+ [
+  "La rotation habituelle reprend le",
+  "The usual rotation resumes on",
+  "يستأنف الدوران المعتاد في"
  ],
  [
   "La réponse est arrivée : remettez le document à l’agent et clôturez la demande. L’agent voit l’avancement, la clôture et le document.",
@@ -5138,6 +5218,11 @@
   "Le cadre « Détail calcul du droit de congé » n’apparaît que si vous remplissez les jours de présence, le droit ou le reliquat ; le total et le reste sont calculés.",
   "The \"Leave entitlement calculation\" box only appears if you fill in days present, entitlement or carry-over; total and balance are calculated.",
   "لا يظهر إطار «تفصيل حساب الحق في العطلة» إلا إذا ملأت أيام الحضور أو الحق أو المتبقّي؛ يُحسب المجموع والباقي."
+ ],
+ [
+  "Le changement commence",
+  "The change starts",
+  "يبدأ التغيير"
  ],
  [
   "Le classeur principal (annuaire, éditeur) ne peut pas être supprimé",
@@ -5173,6 +5258,11 @@
   "Le contrat indique maintenant sa date de début, sa durée et sa date de fin. Tout le monde peut les voir.",
   "The contract now shows its start date, duration and end date. Everyone can see them.",
   "يعرض العقد الآن تاريخ بدايته ومدته وتاريخ نهايته. يمكن للجميع الاطلاع عليها."
+ ],
+ [
+  "Le demandeur",
+  "The applicant",
+  "صاحب الطلب"
  ],
  [
   "Le document est reconnu (fiche de paie, titre de congé, attestation, ATS…), renommé — ex. TC_Mahdi_01.03.2026, FDP_Mahdi_mars2026 — et rangé dans Google Drive : « Documents / nom de l'agent » (à côté du classeur).",
@@ -5233,6 +5323,11 @@
   "Le prestataire, qui est aussi l’employeur de ses agents, est la société qui utilise l'application : son nom apparaît dans l'en-tête, les documents et les e-mails. Les champs vides sont remplis automatiquement à la lecture du bordereau.",
   "The provider, who is also the employer of its agents, is the company using the application: its name appears in the header, documents and e-mails. Empty fields are filled in automatically when the price schedule is read.",
   "المؤدّي هو الشركة التي تستخدم التطبيق: يظهر اسمه في الترويسة والوثائق والرسائل. تُملأ الحقول الفارغة تلقائيًا عند قراءة جدول الأسعار."
+ ],
+ [
+  "Le responsable",
+  "The manager",
+  "المسؤول"
  ],
  [
   "Le responsable d’équipe a un nouvel onglet « Exports » : il extrait en Excel ou PDF la fiche de pointage, l'attachement et la facture déjà établie. Il consulte seulement ; la validation reste à l'administrateur.",
@@ -5360,6 +5455,11 @@
   "تُحسب الأيام المتوقّعة تلقائيًا منذ أول تسجيل T أو R"
  ],
  [
+  "Les jours à venir (teinte claire) ne sont pas comptés. Fêtes religieuses estimées selon la lune (±1 jour).",
+  "Upcoming days (light colour) are not counted. Religious holidays are estimated from the moon (±1 day).",
+  "الأيام القادمة (لون فاتح) غير محسوبة. الأعياد الدينية تقديرية حسب القمر (±1 يوم)."
+ ],
+ [
   "Les logos du prestataire et du client s'ajoutent maintenant en important une image (PNG, JPG ou GIF) dans Setup, sans rien recopier. Ils apparaissent sur les documents exportés.",
   "Provider and client logos are now added by importing an image (PNG, JPG or GIF) in Setup, with nothing to retype. They appear on exported documents.",
   "تُضاف شعارات المزوّد والعميل الآن باستيراد صورة (PNG أو JPG أو GIF) في الإعدادات دون نسخ أي شيء. تظهر على المستندات المصدّرة."
@@ -5453,6 +5553,11 @@
   "Lieu de naissance",
   "Place of birth",
   "مكان الميلاد"
+ ],
+ [
+  "Ligne",
+  "Line",
+  "السطر"
  ],
  [
   "Lire et renommer les fichiers sur mon PC avant l’envoi (rien n’est envoyé tant que vous n’avez pas validé)",
@@ -5625,6 +5730,11 @@
   "رسالة فارغة أو طويلة جدًا"
  ],
  [
+  "Mettre le minimum (jours déjà écoulés)",
+  "Set the minimum (days already elapsed)",
+  "ضبط الحد الأدنى (الأيام المنقضية)"
+ ],
+ [
   "Mise en route",
   "Getting started",
   "البدء"
@@ -5668,6 +5778,16 @@
   "Modification",
   "Modified",
   "تعديل"
+ ],
+ [
+  "Modification n°",
+  "Change no.",
+  "التعديل رقم"
+ ],
+ [
+  "Modifications enregistrées",
+  "Saved changes",
+  "التعديلات المسجّلة"
  ],
  [
   "Modifier",
@@ -5738,6 +5858,11 @@
   "Mois affiché",
   "Displayed month",
   "الشهر المعروض"
+ ],
+ [
+  "Mois de",
+  "Month of",
+  "شهر"
  ],
  [
   "Mois de début invalide (AAAA-MM)",
@@ -5940,6 +6065,21 @@
   "كلمة مرور مؤقتة"
  ],
  [
+  "Motif",
+  "Reason",
+  "السبب"
+ ],
+ [
+  "Motif (facultatif)",
+  "Reason (optional)",
+  "السبب (اختياري)"
+ ],
+ [
+  "Motif de la modification",
+  "Reason for the change",
+  "سبب التعديل"
+ ],
+ [
   "Motif du refus",
   "Reason for rejection",
   "سبب الرفض"
@@ -5993,6 +6133,11 @@
   "Nom (arabe)",
   "Surname (Arabic)",
   "اللقب (بالعربية)"
+ ],
+ [
+  "Nom Et Prenom",
+  "Full name",
+  "الاسم واللقب"
  ],
  [
   "Nom dans le fichier",
@@ -6075,9 +6220,19 @@
   "العدد (المناصب) / الكمية"
  ],
  [
+  "Nombre de jours",
+  "Number of days",
+  "عدد الأيام"
+ ],
+ [
   "Nombre de jours de congé",
   "Number of leave days",
   "عدد أيام العطلة"
+ ],
+ [
+  "Nombre de jours du décalage",
+  "Shift length in days",
+  "عدد أيام الإزاحة"
  ],
  [
   "Non",
@@ -6620,6 +6775,16 @@
   "نطاق أشهر…"
  ],
  [
+  "Planning actuel",
+  "Current planning",
+  "التخطيط الحالي"
+ ],
+ [
+  "Planning modifié",
+  "Modified planning",
+  "التخطيط المعدّل"
+ ],
+ [
   "Plusieurs types de rotation au choix (28/28, 14/14, 21/21…), et une rotation propre à chaque agent.",
   "Several rotation types to choose from (28/28, 14/14, 21/21…), and a rotation specific to each agent.",
   "عدة أنواع تناوب للاختيار (28/28، 14/14، 21/21…) وتناوب خاص بكل عون."
@@ -6853,6 +7018,11 @@
   "Prévisions",
   "Forecasts",
   "التوقعات"
+ ],
+ [
+  "Prévu",
+  "Planned",
+  "المخطط"
  ],
  [
   "Père",
@@ -7195,6 +7365,11 @@
   "طي"
  ],
  [
+  "Repos / congé",
+  "Rest / leave",
+  "راحة / عطلة"
+ ],
+ [
   "Reprendre ma rotation (jours de travail et de repos)",
   "Take over my rotation (work and rest days)",
   "اعتماد مناوبتي (أيام العمل والراحة)"
@@ -7385,6 +7560,11 @@
   "العودة إلى تسجيل الدخول"
  ],
  [
+  "Retour à votre rotation habituelle",
+  "Back to your usual rotation",
+  "العودة إلى دورانك المعتاد"
+ ],
+ [
   "Revenir à la rotation prévue",
   "Back to the planned rotation",
   "العودة إلى الدوران المخطط"
@@ -7468,6 +7648,11 @@
   "Réactiver",
   "Reactivate",
   "إعادة التفعيل"
+ ],
+ [
+  "Récupération du",
+  "Rest from",
+  "راحة من"
  ],
  [
   "Récupérer",
@@ -7880,6 +8065,11 @@
   "محاكاة: لا يتم حفظ أي شيء"
  ],
  [
+  "Simulation du planning",
+  "Planning simulation",
+  "محاكاة التخطيط"
+ ],
+ [
   "Site : ",
   "Site: ",
   "الموقع: "
@@ -7923,6 +8113,11 @@
   "Solde au départ et pointage de l'agent",
   "Balance at departure and agent attendance",
   "الرصيد عند المغادرة وحضور العون"
+ ],
+ [
+  "Solde de départ : jours travaillés moins jours de congé au début de votre rotation, comme dans Sijil. Le calendrier et la simulation continuent le calcul à partir de là.",
+  "Starting balance: days worked minus leave days at the start of your rotation, as in Sijil. The calendar and the simulation carry on the calculation from there.",
+  "الرصيد الابتدائي: أيام العمل ناقص أيام العطلة عند بداية دورانك كما في Sijil. يواصل التقويم والمحاكاة الحساب من هنا."
  ],
  [
   "Solde de départ : jours travaillés moins jours de congé pris avant Sijil. Sijil continue le calcul à partir de là. Vide = 0.",
@@ -8278,6 +8473,11 @@
   "Travail",
   "Work",
   "عمل"
+ ],
+ [
+  "Travail du",
+  "Work from",
+  "عمل من"
  ],
  [
   "Trois langues et mode sombre",
@@ -8790,6 +8990,11 @@
   "تبدأ مناوبتك في"
  ],
  [
+  "Votre rotation est décalée : elle ne retrouve pas le calendrier d’avant (dernier écart le",
+  "Your rotation is shifted: it does not return to the previous calendar (last difference on",
+  "تم إزاحة دورانك: لا يعود إلى التقويم السابق (آخر فرق في"
+ ],
+ [
   "Votre rotation est maintenant",
   "Your rotation is now",
   "مناوبتك الآن"
@@ -8838,6 +9043,11 @@
   "Vous n’avez pas accès au dossier de cet agent.",
   "You do not have access to this agent’s file.",
   "ليس لديك صلاحية الاطلاع على ملف هذا العون."
+ ],
+ [
+  "Vous n’êtes pas rentré dans votre rotation à la fin de ces changements",
+  "You are not back in your rotation at the end of these changes",
+  "لم تعد إلى دورانك في نهاية هذه التغييرات"
  ],
  [
   "Vous vérifiez et corrigez la liste, puis vous l'envoyez : rien n'arrive chez les agents avant votre accord, et chacun reçoit un seul e-mail.",
@@ -8970,6 +9180,16 @@
   "أعوان"
  ],
  [
+  "annulée",
+  "cancelled",
+  "ملغاة"
+ ],
+ [
+  "appliquée",
+  "applied",
+  "مطبّق"
+ ],
+ [
   "attachement et facture",
   "statement and invoice",
   "الكشف والفاتورة"
@@ -8980,9 +9200,19 @@
   "إلى"
  ],
  [
+  "au lieu de",
+  "instead of",
+  "بدل"
+ ],
+ [
   "au travail",
   "at work",
   "في العمل"
+ ],
+ [
+  "aucun jour de plus ni de moins",
+  "no day more or less",
+  "لا زيادة ولا نقصان في الأيام"
  ],
  [
   "aucune entreprise ne connaît cette adresse. Utilisez Sijil gratuitement pour suivre votre propre rotation.",
@@ -9048,6 +9278,11 @@
   "code, ex. HORIZON",
   "code, e.g. HORIZON",
   "الرمز، مثال: HORIZON"
+ ],
+ [
+  "comme prévu",
+  "as planned",
+  "كما هو مخطط"
  ],
  [
   "compte supprimé",
@@ -9125,6 +9360,11 @@
   "تاريخ الميلاد"
  ],
  [
+  "de 1 à 120 jours",
+  "from 1 to 120 days",
+  "من 1 إلى 120 يومًا"
+ ],
+ [
   "de l’effectif",
   "of the workforce",
   "من التعداد"
@@ -9133,6 +9373,11 @@
   "de votre équipe · envoyé par",
   "of your team · sent by",
   "من فريقك · أرسلها"
+ ],
+ [
+  "dernier écart le",
+  "last difference on",
+  "آخر فرق في"
  ],
  [
   "document(s) dans l’espace des agents ?\n\n",
@@ -9168,6 +9413,16 @@
   "durée de l'essai (jours)",
   "trial length (days)",
   "مدة التجربة (أيام)"
+ ],
+ [
+  "dès le",
+  "from",
+  "اعتبارًا من"
+ ],
+ [
+  "début",
+  "start",
+  "البداية"
  ],
  [
   "défaut",
@@ -9330,9 +9585,19 @@
   "أيام"
  ],
  [
+  "jours (7 = 1 semaine)",
+  "days (7 = 1 week)",
+  "أيام (7 = أسبوع)"
+ ],
+ [
   "jours de pointage",
   "days of attendance",
   "أيام الحضور"
+ ],
+ [
+  "jours de repos en plus",
+  "extra rest days",
+  "أيام راحة إضافية"
  ],
  [
   "jours en service",
@@ -9340,9 +9605,24 @@
   "أيام في الخدمة"
  ],
  [
+  "jours travaillés en plus, à récupérer",
+  "extra days worked, to be recovered",
+  "أيام عمل إضافية يجب تعويضها"
+ ],
+ [
+  "jours écoulés",
+  "days elapsed",
+  "يومًا"
+ ],
+ [
   "jusqu’au",
   "until",
   "إلى غاية"
+ ],
+ [
+  "la période en cours a déjà",
+  "the current period already has",
+  "الفترة الحالية مضى منها"
  ],
  [
   "lieu de naissance",
@@ -9445,6 +9725,11 @@
   "بواسطة "
  ],
  [
+  "part en repos",
+  "goes to rest",
+  "يذهب في راحة"
+ ],
+ [
   "personne d’affecté pour le moment",
   "no one assigned for now",
   "لا أحد معيَّن حاليًا"
@@ -9453,6 +9738,11 @@
   "personne(s)",
   "person(s)",
   "شخص(أشخاص)"
+ ],
+ [
+  "pic pendant la transition",
+  "peak during the transition",
+  "الذروة أثناء الانتقال"
  ],
  [
   "pièce(s) expirée(s)",
@@ -9495,6 +9785,11 @@
   "مناصب"
  ],
  [
+  "prolonge",
+  "extends",
+  "يمدّد"
+ ],
+ [
   "prévu",
   "planned",
   "متوقّع"
@@ -9505,9 +9800,19 @@
   "متوقَّع"
  ],
  [
+  "puis rotation habituelle",
+  "then the usual rotation",
+  "ثم الدوران المعتاد"
+ ],
+ [
   "rejeté",
   "rejected",
   "مرفوض"
+ ],
+ [
+  "repos",
+  "rest",
+  "راحة"
  ],
  [
   "responsable d’équipe",
@@ -9565,6 +9870,11 @@
   "جداول"
  ],
  [
+  "teintes claires = à venir",
+  "light colours = upcoming",
+  "ألوان فاتحة = قادم"
+ ],
+ [
   "tout le monde est pointé",
   "everyone is recorded",
   "الجميع مسجَّل"
@@ -9573,6 +9883,21 @@
   "trait doré",
   "gold bar",
   "شريط ذهبي"
+ ],
+ [
+  "trait rouge = jour modifié",
+  "red bar = modified day",
+  "شريط أحمر = يوم معدّل"
+ ],
+ [
+  "travail",
+  "work",
+  "عمل"
+ ],
+ [
+  "travaille",
+  "works",
+  "يعمل"
  ],
  [
   "type choisi par vous",
@@ -9680,6 +10005,11 @@
   "ابتداءً من (فارغ: اليوم الموالي لآخر تسجيل لكل عون)"
  ],
  [
+  "À partir d’une date",
+  "From a date",
+  "ابتداءً من تاريخ"
+ ],
+ [
   "À propos",
   "About",
   "حول"
@@ -9703,6 +10033,11 @@
   "ÉDITEUR",
   "PUBLISHER",
   "الناشر"
+ ],
+ [
+  "Écart",
+  "Difference",
+  "الفرق"
  ],
  [
   "Échec",
@@ -9770,6 +10105,16 @@
   "الآن"
  ],
  [
+  "à modifier dans Mon profil",
+  "change it in My profile",
+  "يُعدَّل في ملفي"
+ ],
+ [
+  "à partir du",
+  "from",
+  "ابتداءً من"
+ ],
+ [
   "à renouveler bientôt",
   "to renew soon",
   "للتجديد قريبًا"
@@ -9783,6 +10128,11 @@
   "à votre responsable d’équipe",
   "to your team manager",
   "إلى رئيس فريقك"
+ ],
+ [
+  "écourte",
+  "shortens",
+  "يقصّر"
  ],
  [
   "éditeur",
@@ -9833,6 +10183,11 @@
   "‹ Retour à l'administration",
   "‹ Back to administration",
   "‹ العودة إلى الإدارة"
+ ],
+ [
+  "↺ Tout remettre comme prévu",
+  "↺ Reset everything",
+  "↺ إعادة كل شيء كما كان"
  ],
  [
   "↻ Actualiser",
@@ -10048,5 +10403,10 @@
   "➕ Nouveau contrat",
   "➕ New contract",
   "➕ عقد جديد"
+ ],
+ [
+  "🖨 Imprimer la demande",
+  "🖨 Print the request",
+  "🖨 طباعة الطلب"
  ]
 ]

@@ -34,9 +34,16 @@ final class SoloEspace {
         $pdo->exec('CREATE TABLE IF NOT EXISTS `solo_jours` (
             `solo_id` CHAR(16) NOT NULL, `jour` DATE NOT NULL, `statut` VARCHAR(3) NOT NULL, PRIMARY KEY (`solo_id`, `jour`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+        $pdo->exec('CREATE TABLE IF NOT EXISTS `solo_segments` (
+            `solo_id` CHAR(16) NOT NULL, `depuis` DATE NOT NULL, `statut` CHAR(1) NOT NULL, PRIMARY KEY (`solo_id`, `depuis`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+        $pdo->exec('CREATE TABLE IF NOT EXISTS `solo_modifs` (
+            `id` INT AUTO_INCREMENT PRIMARY KEY, `solo_id` CHAR(16) NOT NULL, `numero` INT NOT NULL, `cree_le` DATETIME NOT NULL, `debut` DATE NOT NULL, `reprise_le` DATE NOT NULL, `reprise` CHAR(1) NOT NULL,
+            `periodes` TEXT NOT NULL, `motif` VARCHAR(120) NOT NULL DEFAULT "", `avant` MEDIUMTEXT NOT NULL, `statut` VARCHAR(10) NOT NULL DEFAULT "appliquee", KEY `k_solo` (`solo_id`, `numero`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
         $col = $pdo->query("SHOW COLUMNS FROM `solos` LIKE 'avert_le'")->fetch();
         if (!$col) $pdo->exec('ALTER TABLE `solos` ADD COLUMN `avert_le` DATETIME NULL');
-        foreach (['transfere_le' => 'DATETIME NULL', 'rattache_a' => 'VARCHAR(20) NULL', 'naissance' => 'DATE NULL', 'photo' => 'MEDIUMTEXT NULL', 'mdp' => 'VARCHAR(100) NULL', 'entreprise' => 'VARCHAR(80) NULL', 'departement' => 'VARCHAR(80) NULL'] as $c => $def) if (!$pdo->query("SHOW COLUMNS FROM `solos` LIKE '$c'")->fetch()) $pdo->exec('ALTER TABLE `solos` ADD COLUMN `' . $c . '` ' . $def);
+        foreach (['transfere_le' => 'DATETIME NULL', 'rattache_a' => 'VARCHAR(20) NULL', 'naissance' => 'DATE NULL', 'photo' => 'MEDIUMTEXT NULL', 'mdp' => 'VARCHAR(100) NULL', 'entreprise' => 'VARCHAR(80) NULL', 'departement' => 'VARCHAR(80) NULL', 'reliquat_depart' => 'INT NOT NULL DEFAULT 0'] as $c => $def) if (!$pdo->query("SHOW COLUMNS FROM `solos` LIKE '$c'")->fetch()) $pdo->exec('ALTER TABLE `solos` ADD COLUMN `' . $c . '` ' . $def);
         self::$pret = true;
     }
     private static function maintenant(): string { return gmdate('Y-m-d H:i:s'); }
@@ -89,7 +96,7 @@ final class SoloEspace {
         $nowT = self::maintenant();
         if (!$s) { $id = bin2hex(random_bytes(8)); $pdo->prepare('INSERT INTO `solos` (id, email, nom, cree_le, derniere_connexion, verifie_le) VALUES (?,?,?,?,?,?)')->execute([$id, self::DEMO_EMAIL, 'Démo', $nowT, $nowT, $nowT]); $s = self::ligne($id); }
         if (substr((string)$s['derniere_connexion'], 0, 10) !== $auj || $s['rotation'] === '') {   // remise en place du jeu d'essai (une fois par jour)
-            foreach (['solo_evenements', 'solo_conges', 'solo_jours'] as $t) $pdo->prepare('DELETE FROM `' . $t . '` WHERE solo_id = ?')->execute([$s['id']]);
+            foreach (['solo_evenements', 'solo_conges', 'solo_jours', 'solo_segments', 'solo_modifs'] as $t) $pdo->prepare('DELETE FROM `' . $t . '` WHERE solo_id = ?')->execute([$s['id']]);
             $pdo->prepare('UPDATE `solos` SET nom = ?, rotation = ?, depuis = ?, statut = ?, langue = ?, etat = ?, derniere_connexion = ?, verifie_le = ? WHERE id = ?')->execute(['Démo', '14/14', Dates::addDays($auj, -5), 'T', 'fr', 'actif', $nowT, $nowT, $s['id']]);
             $ev = $pdo->prepare('INSERT INTO `solo_evenements` (id, solo_id, jour, libelle, type, annuel) VALUES (?,?,?,?,?,?)');
             foreach ([[3, 'Dîner de famille', 'autre', '0'], [9, 'Anniversaire de Sara', 'anniversaire', '1'], [20, 'Aïd', 'fete', '0']] as [$j, $l, $t, $a]) $ev->execute([bin2hex(random_bytes(8)), $s['id'], Dates::addDays($auj, $j), $l, $t, $a]);
@@ -131,9 +138,9 @@ final class SoloEspace {
         return ['mdp' => true];
     }
 
-    private static function ligne(string $id): ?array { $st = Store::pdo()->prepare('SELECT id, email, nom, rotation, depuis, statut, langue, etat, cree_le, derniere_connexion, verifie_le, avert_le, transfere_le, rattache_a, naissance, entreprise, departement FROM `solos` WHERE id = ?'); $st->execute([$id]); $r = $st->fetch(); return $r ?: null; } // jamais la photo : elle n'est lue que par soloMoi
+    private static function ligne(string $id): ?array { $st = Store::pdo()->prepare('SELECT id, email, nom, rotation, depuis, statut, langue, etat, cree_le, derniere_connexion, verifie_le, avert_le, transfere_le, rattache_a, naissance, entreprise, departement, reliquat_depart FROM `solos` WHERE id = ?'); $st->execute([$id]); $r = $st->fetch(); return $r ?: null; } // jamais la photo : elle n'est lue que par soloMoi
     private static function utilisateur(array $s): array {
-        return ['id' => $s['id'], 'role' => 'solo', 'email' => $s['email'], 'nom' => $s['nom'], 'langue' => $s['langue'], 'rotation' => $s['rotation'], 'depuis' => $s['depuis'] ?? '', 'statut' => $s['statut'], 'configure' => $s['rotation'] !== '' && !empty($s['depuis']), 'naissance' => (string)($s['naissance'] ?? ''), 'entreprise' => (string)($s['entreprise'] ?? ''), 'departement' => (string)($s['departement'] ?? ''), 'demo' => $s['email'] === self::DEMO_EMAIL];
+        return ['id' => $s['id'], 'role' => 'solo', 'email' => $s['email'], 'nom' => $s['nom'], 'langue' => $s['langue'], 'rotation' => $s['rotation'], 'depuis' => $s['depuis'] ?? '', 'statut' => $s['statut'], 'configure' => $s['rotation'] !== '' && !empty($s['depuis']), 'naissance' => (string)($s['naissance'] ?? ''), 'entreprise' => (string)($s['entreprise'] ?? ''), 'departement' => (string)($s['departement'] ?? ''), 'reliquat_depart' => (int)($s['reliquat_depart'] ?? 0), 'demo' => $s['email'] === self::DEMO_EMAIL];
     }
 
     // ----- profil et rotation -----
@@ -149,6 +156,11 @@ final class SoloEspace {
             $n = trim((string)$d['naissance']);
             if ($n !== '' && (!Dates::isDate($n) || $n < '1900-01-01' || $n > Dates::today())) throw httpErr('Date de naissance invalide');
             $set[] = 'naissance = ?'; $val[] = $n === '' ? null : $n;
+        }
+        if (array_key_exists('reliquat_depart', $d)) {
+            $r = trim((string)$d['reliquat_depart']); $v = $r === '' ? 0 : filter_var($r, FILTER_VALIDATE_INT);
+            if ($v === false || $v < -365 || $v > 365) throw httpErr('Reliquat de départ : un nombre entier de jours, de −365 à 365');
+            $set[] = 'reliquat_depart = ?'; $val[] = $v;
         }
         foreach (['entreprise', 'departement'] as $c) if (array_key_exists($c, $d)) { $v = self::nettoyer($d[$c], 80); $set[] = $c . ' = ?'; $val[] = $v === '' ? null : $v; }
         if (array_key_exists('photo', $d)) {
@@ -179,6 +191,7 @@ final class SoloEspace {
                 $depuis = Dates::addDays(Dates::today(), -($tot - $rel));
             }
             $set[] = 'rotation = ?'; $val[] = (int)$m[1] . '/' . (int)$m[2]; $set[] = 'depuis = ?'; $val[] = $depuis; $set[] = 'statut = ?'; $val[] = $statut;
+            $pdo->prepare('DELETE FROM `solo_segments` WHERE solo_id = ?')->execute([$u['id']]); self::$segCache = []; // une nouvelle rotation de départ efface les décalages
         }
         if (array_key_exists('nom', $d)) { $set[] = 'nom = ?'; $val[] = self::nettoyer($d['nom'], 80); }
         if (array_key_exists('langue', $d)) { if (!in_array($d['langue'], ['fr', 'en', 'ar'], true)) throw httpErr('Langue inconnue'); $set[] = 'langue = ?'; $val[] = $d['langue']; }
@@ -187,25 +200,55 @@ final class SoloEspace {
     }
 
     // ----- calendrier -----
-    /** Statut prévu (T travail, R repos) à une date, d'après la période en cours à `depuis`. */
-    public static function statutLe(array $u, string $date): string {
-        [$jt, $jr] = array_map('intval', explode('/', $u['rotation'])); $c = $jt + $jr;
-        $pos = ((Dates::diffDays($u['depuis'], $date) % $c) + $c) % $c;
-        return $u['statut'] === 'T' ? ($pos < $jt ? 'T' : 'R') : ($pos < $jr ? 'R' : 'T');
+    private static $segCache = [];
+    /** Décalages de rotation (voir `simulation`) : à partir de `depuis`, la rotation repart par `statut`. */
+    private static function segments(string $id): array {
+        if (!isset(self::$segCache[$id])) { $st = Store::pdo()->prepare('SELECT DATE_FORMAT(depuis, "%Y-%m-%d") AS depuis, statut FROM `solo_segments` WHERE solo_id = ? ORDER BY depuis'); $st->execute([$id]); self::$segCache[$id] = $st->fetchAll(); }
+        return self::$segCache[$id];
     }
-    /** Situation du jour : { statut, jour, total, restants, prochain: { statut, date } } (jours restants jour même compris). */
+    /** Statut prévu (T travail, R repos) à une date, d'après la période de rotation en vigueur (début d'origine, puis chaque décalage enregistré). */
+    public static function statutLe(array $u, string $date): string {
+        [$jt, $jr] = array_map('intval', explode('/', $u['rotation'])); $c = $jt + $jr; $depuis = $u['depuis']; $statut = $u['statut'];
+        foreach (($u['id'] ?? '') === '' ? [] : self::segments($u['id']) as $sg) { if ($sg['depuis'] <= $date) { $depuis = $sg['depuis']; $statut = $sg['statut']; } else break; }
+        $pos = ((Dates::diffDays($depuis, $date) % $c) + $c) % $c;
+        return $statut === 'T' ? ($pos < $jt ? 'T' : 'R') : ($pos < $jr ? 'R' : 'T');
+    }
+    /** Modifications de jours (T, R, ABS) entre deux dates : [date => statut]. */
+    private static function modifsJours(string $id, string $du, string $au): array {
+        $st = Store::pdo()->prepare('SELECT DATE_FORMAT(jour, "%Y-%m-%d") AS jour, statut FROM `solo_jours` WHERE solo_id = ? AND jour BETWEEN ? AND ?'); $st->execute([$id, $du, $au]);
+        $m = []; foreach ($st->fetchAll() as $r) $m[$r['jour']] = $r['statut']; return $m;
+    }
+    /** Lettres T / R de `n` jours à partir de `du` : rotation + décalages + jours modifiés en T ou R (une absence ne change pas le rythme). */
+    public static function lettres(array $u, string $du, int $n): string {
+        if (!$u['configure']) return str_repeat('.', $n);
+        $mj = self::modifsJours($u['id'], $du, Dates::addDays($du, $n - 1)); $out = '';
+        for ($i = 0; $i < $n; $i++) { $d = Dates::addDays($du, $i); $x = $mj[$d] ?? ''; $out .= ($x === 'T' || $x === 'R') ? $x : self::statutLe($u, $d); }
+        return $out;
+    }
+    /** Situation du jour : { statut, jour, total, restants, prochain: { statut, date }, solde } (jours restants jour même compris) ; le bloc est lu dans le planning réel (décalages et jours modifiés compris). */
     public static function compteur(array $u, string $aujourdhui): ?array {
         if (!$u['configure']) return null;
         if ($aujourdhui < $u['depuis']) return ['avant' => true, 'debut' => $u['depuis']];
-        [$jt, $jr] = array_map('intval', explode('/', $u['rotation'])); $c = $jt + $jr;
-        $pos = ((Dates::diffDays($u['depuis'], $aujourdhui) % $c) + $c) % $c;
-        $t = $u['statut'] === 'T';
-        $enT = $t ? $pos < $jt : $pos >= $jr;
-        if ($t) { $jour = $pos < $jt ? $pos + 1 : $pos - $jt + 1; $total = $pos < $jt ? $jt : $jr; $reste = $pos < $jt ? $jt - $pos : $c - $pos; }
-        else { $jour = $pos < $jr ? $pos + 1 : $pos - $jr + 1; $total = $pos < $jr ? $jr : $jt; $reste = $pos < $jr ? $jr - $pos : $c - $pos; }
-        $st = $enT ? 'T' : 'R';
-        return ['statut' => $st, 'jour' => $jour, 'total' => $total, 'restants' => $reste, 'prochain' => ['statut' => $st === 'T' ? 'R' : 'T', 'date' => Dates::addDays($aujourdhui, $reste)]];
+        $g = self::lettres($u, Dates::addDays($aujourdhui, -400), 801); $i = 400; $c = $g[$i];
+        $a = $i; while ($a > 0 && $g[$a - 1] === $c) $a--; $b = $i; while ($b < 800 && $g[$b + 1] === $c) $b++;
+        return ['statut' => $c, 'jour' => $i - $a + 1, 'total' => $b - $a + 1, 'restants' => $b - $i + 1, 'prochain' => ['statut' => $c === 'T' ? 'R' : 'T', 'date' => Dates::addDays($aujourdhui, $b - $i + 1)]];
     }
+    /** Totaux depuis le début de la rotation jusqu'à `$jusqua` : jours de travail (T), de repos ou de congé (CR) et d'absence (ABS) ; le solde ajoute le reliquat de départ. */
+    public static function cumul(array $u, ?string $jusqua = null): array {
+        $rel = (int)($u['reliquat_depart'] ?? 0); $fin = $jusqua ?? Dates::today(); $c = ['T' => 0, 'R' => 0, 'ABS' => 0, 'solde' => $rel];
+        if (!$u['configure']) return $c;
+        $deb = max($u['depuis'], Dates::addDays($fin, -3650)); if ($deb > $fin) return $c;
+        $n = Dates::diffDays($deb, $fin) + 1; $mj = self::modifsJours($u['id'], $deb, $fin);
+        $cg = Store::pdo()->prepare('SELECT DATE_FORMAT(du, "%Y-%m-%d") AS du, DATE_FORMAT(au, "%Y-%m-%d") AS au FROM `solo_conges` WHERE solo_id = ? AND du <= ? AND au >= ?'); $cg->execute([$u['id'], $fin, $deb]); $conges = $cg->fetchAll();
+        for ($i = 0; $i < $n; $i++) {
+            $d = Dates::addDays($deb, $i); $x = $mj[$d] ?? self::statutLe($u, $d);
+            foreach ($conges as $g) if ($d >= $g['du'] && $d <= $g['au'] && $x !== 'ABS') { $x = 'R'; break; }
+            $c[$x]++;
+        }
+        $c['solde'] = $rel + $c['T'] - $c['R']; return $c;
+    }
+    /** Solde (T − CR) : reliquat de départ + jours travaillés − jours de repos ou de congé (les absences ne comptent pas). */
+    public static function solde(array $u, ?string $jusqua = null): int { return self::cumul($u, $jusqua)['solde']; }
     public static function calendrier(array $u, $mois): array {
         if (!Dates::isMonthKey($mois)) throw httpErr('Mois invalide');
         $debut = $mois . '-01'; $fin = Dates::monthEnd($mois); $pdo = Store::pdo();
@@ -231,7 +274,7 @@ final class SoloEspace {
             unset($x);
             $jours[] = ['date' => $d, 'statut' => $st, 'prevu' => $prevu, 'modifie' => isset($modifs[$d]) && $prevu !== '', 'conge' => $conge, 'ferie' => $feries[$d] ?? [], 'ferie_type' => $ferieType[$d] ?? '', 'ramadan' => $enRamadan, 'evenements' => $e];
         }
-        return ['mois' => $mois, 'jours' => $jours, 'compteur' => self::compteur($u, Dates::today()), 'rotation' => $u['rotation'], 'depuis' => $u['depuis'], 'statut' => $u['statut']];
+        return ['mois' => $mois, 'jours' => $jours, 'compteur' => self::compteur($u, Dates::today()), 'solde' => self::solde($u), 'cumul' => self::cumul($u, min(Dates::monthEnd($mois), Dates::today())), 'rotation' => $u['rotation'], 'depuis' => $u['depuis'], 'statut' => $u['statut']];
     }
 
     /** Modifie le pointage de quelques jours (T travail, R repos, ABS absence) ; '' rétablit la rotation prévue. Au plus 366 jours à la fois. */
@@ -249,6 +292,68 @@ final class SoloEspace {
             $n++;
         }
         return ['jours' => $n];
+    }
+
+    // ----- simulation et modification du planning (moteur « Simulation » de l'interface) -----
+    /** Données de la simulation : planning réel (370 jours à partir de J−40), rotation normale (sans décalage), réglages, derniers décalages. */
+    public static function simulation(array $u): array {
+        self::schema(); if (!$u['configure']) throw httpErr("Réglez d'abord votre rotation");
+        $auj = Dates::today(); $F = Dates::addDays($auj, -40); $n = 370;
+        [$jt, $jr] = array_map('intval', explode('/', $u['rotation']));
+        // rotation « normale » : celle qui est en vigueur aujourd'hui, prolongée avant et après, sans aucun jour modifié
+        $dep = $u['depuis']; $st = $u['statut']; foreach (self::segments($u['id']) as $sg) if ($sg['depuis'] <= $auj) { $dep = $sg['depuis']; $st = $sg['statut']; }
+        $copie = ['id' => '', 'depuis' => $dep, 'statut' => $st, 'rotation' => $u['rotation'], 'configure' => true]; $norm = '';
+        for ($i = 0; $i < $n; $i++) $norm .= self::statutLe($copie, Dates::addDays($F, $i));
+        $m = Store::pdo()->prepare('SELECT numero, DATE_FORMAT(cree_le, "%Y-%m-%d") AS date, DATE_FORMAT(debut, "%Y-%m-%d") AS debut, DATE_FORMAT(reprise_le, "%Y-%m-%d") AS reprise_le, periodes, motif, statut FROM `solo_modifs` WHERE solo_id = ? ORDER BY numero DESC LIMIT 10'); $m->execute([$u['id']]);
+        $modifs = array_map(fn($r) => ['periodes' => json_decode($r['periodes'], true)] + $r, $m->fetchAll());
+        return ['debut' => $F, 'aujourdhui' => $auj, 'grille' => self::lettres($u, $F, $n), 'grille_normale' => $norm, 'nom' => $u['nom'], 'entreprise' => (string)($u['entreprise'] ?? ''), 'departement' => (string)($u['departement'] ?? ''),
+            'rotation' => ['statut' => $u['statut'], 'depuis' => $u['depuis'], 'jours_travail' => $jt, 'jours_repos' => $jr, 'reliquat' => (int)($u['reliquat_depart'] ?? 0)],
+            'solde' => self::solde($u), 'feries' => Holidays::between($F, Dates::addDays($F, $n), ''), 'ramadan' => Holidays::ramadan($F, Dates::addDays($F, $n)), 'modifs' => $modifs];
+    }
+    /** Enregistre un décalage : jours de `debut` à la veille de la reprise fixés en T / R, puis la rotation habituelle repart par `reprise`. Les anciens décalages et jours modifiés à partir de `debut` sont remplacés (on peut annuler la dernière modification). */
+    public static function simulationAppliquer(array $u, $d): array {
+        self::schema(); $d = is_array($d) ? $d : []; if (!empty($u['demo'])) throw httpErr('Indisponible dans la démonstration', 'DEMO');
+        if (!$u['configure']) throw httpErr("Réglez d'abord votre rotation");
+        $debut = (string)($d['debut'] ?? ''); $ps = $d['periodes'] ?? []; $rep = (string)($d['reprise'] ?? ''); $auj = Dates::today();
+        if (!Dates::isDate($debut)) throw httpErr('Date de début invalide');
+        if ($debut < $u['depuis']) throw httpErr('La modification ne peut pas commencer avant le début de la rotation (' . $u['depuis'] . ')');
+        if ($debut < Dates::addDays($auj, -30)) throw httpErr('La modification ne peut pas commencer plus de 30 jours dans le passé');
+        if ($debut > Dates::addDays($auj, 400)) throw httpErr('La modification est trop lointaine (400 jours maximum)');
+        if (!is_array($ps) || !$ps || count($ps) > 12) throw httpErr('De 1 à 12 périodes');
+        $tot = 0; $liste = [];
+        foreach ($ps as $i => $p) {
+            $t = (string)($p['type'] ?? ''); $j = $p['jours'] ?? null;
+            if ($t !== 'T' && $t !== 'R') throw httpErr('Période ' . ($i + 1) . ' : indiquez travail ou repos');
+            if (!is_int($j) || $j < 1 || $j > 120) throw httpErr('Période ' . ($i + 1) . ' : de 1 à 120 jours');
+            $tot += $j; $liste[] = ['type' => $t, 'jours' => $j];
+        }
+        if ($tot > 400) throw httpErr('Durée totale trop longue (400 jours maximum)');
+        if (($rep !== 'T' && $rep !== 'R') || $rep === $liste[count($liste) - 1]['type']) throw httpErr("La rotation habituelle doit reprendre par l'autre statut que la dernière période");
+        $pdo = Store::pdo(); $reprise = Dates::addDays($debut, $tot);
+        // instantané de ce qui sera remplacé (pour pouvoir annuler)
+        $seg = $pdo->prepare('SELECT DATE_FORMAT(depuis, "%Y-%m-%d") AS depuis, statut FROM `solo_segments` WHERE solo_id = ? AND depuis >= ?'); $seg->execute([$u['id'], $debut]);
+        $jrs = $pdo->prepare('SELECT DATE_FORMAT(jour, "%Y-%m-%d") AS jour, statut FROM `solo_jours` WHERE solo_id = ? AND jour >= ?'); $jrs->execute([$u['id'], $debut]);
+        $avant = json_encode(['segments' => $seg->fetchAll(), 'jours' => $jrs->fetchAll()]);
+        $pdo->prepare('DELETE FROM `solo_segments` WHERE solo_id = ? AND depuis >= ?')->execute([$u['id'], $debut]);
+        $pdo->prepare('DELETE FROM `solo_jours` WHERE solo_id = ? AND jour >= ?')->execute([$u['id'], $debut]); self::$segCache = [];
+        $d1 = $debut;
+        foreach ($liste as $p) for ($k = 0; $k < $p['jours']; $k++) { if (self::statutLe($u, $d1) !== $p['type']) $pdo->prepare('REPLACE INTO `solo_jours` (solo_id, jour, statut) VALUES (?,?,?)')->execute([$u['id'], $d1, $p['type']]); $d1 = Dates::addDays($d1, 1); }
+        $pdo->prepare('REPLACE INTO `solo_segments` (solo_id, depuis, statut) VALUES (?,?,?)')->execute([$u['id'], $reprise, $rep]); self::$segCache = [];
+        $num = 1 + (int)$pdo->query("SELECT COALESCE(MAX(numero), 0) FROM `solo_modifs` WHERE solo_id = '" . $u['id'] . "'")->fetchColumn();
+        $pdo->prepare('INSERT INTO `solo_modifs` (solo_id, numero, cree_le, debut, reprise_le, reprise, periodes, motif, avant) VALUES (?,?,?,?,?,?,?,?,?)')->execute([$u['id'], $num, self::maintenant(), $debut, $reprise, $rep, json_encode($liste), self::nettoyer($d['motif'] ?? '', 120), $avant]);
+        return ['numero' => $num, 'reprise_le' => $reprise];
+    }
+    /** Annule la DERNIÈRE modification appliquée (planning d'avant rétabli). */
+    public static function simulationAnnuler(array $u): array {
+        self::schema(); if (!empty($u['demo'])) throw httpErr('Indisponible dans la démonstration', 'DEMO'); $pdo = Store::pdo();
+        $st = $pdo->prepare('SELECT * FROM `solo_modifs` WHERE solo_id = ? AND statut = "appliquee" ORDER BY numero DESC LIMIT 1'); $st->execute([$u['id']]); $m = $st->fetch();
+        if (!$m) throw httpErr('Aucune modification à annuler');
+        $debut = substr((string)$m['debut'], 0, 10); $avant = json_decode((string)$m['avant'], true) ?: ['segments' => [], 'jours' => []];
+        $pdo->prepare('DELETE FROM `solo_segments` WHERE solo_id = ? AND depuis >= ?')->execute([$u['id'], $debut]); $pdo->prepare('DELETE FROM `solo_jours` WHERE solo_id = ? AND jour >= ?')->execute([$u['id'], $debut]);
+        foreach ($avant['segments'] as $x) $pdo->prepare('REPLACE INTO `solo_segments` (solo_id, depuis, statut) VALUES (?,?,?)')->execute([$u['id'], $x['depuis'], $x['statut']]);
+        foreach ($avant['jours'] as $x) $pdo->prepare('REPLACE INTO `solo_jours` (solo_id, jour, statut) VALUES (?,?,?)')->execute([$u['id'], $x['jour'], $x['statut']]);
+        $pdo->prepare('UPDATE `solo_modifs` SET statut = "annulee" WHERE id = ?')->execute([$m['id']]); self::$segCache = [];
+        return ['annulee' => (int)$m['numero']];
     }
 
     // ----- événements et congés -----
@@ -300,7 +405,7 @@ final class SoloEspace {
 
     // ----- export et suppression -----
     public static function exporter(array $u): array {
-        return ['application' => 'sijil-solo', 'date' => gmdate('Y-m-d\TH:i:s\Z'), 'profil' => ['email' => $u['email'], 'nom' => $u['nom'], 'naissance' => (string)($u['naissance'] ?? ''), 'entreprise' => (string)($u['entreprise'] ?? ''), 'departement' => (string)($u['departement'] ?? ''), 'photo' => (string)($u['photo'] ?? ''), 'rotation' => $u['rotation'], 'depuis' => $u['depuis'], 'statut' => $u['statut'], 'langue' => $u['langue']]] + self::agenda($u);
+        return ['application' => 'sijil-solo', 'date' => gmdate('Y-m-d\TH:i:s\Z'), 'profil' => ['email' => $u['email'], 'nom' => $u['nom'], 'naissance' => (string)($u['naissance'] ?? ''), 'entreprise' => (string)($u['entreprise'] ?? ''), 'departement' => (string)($u['departement'] ?? ''), 'reliquat_depart' => (int)($u['reliquat_depart'] ?? 0), 'photo' => (string)($u['photo'] ?? ''), 'rotation' => $u['rotation'], 'depuis' => $u['depuis'], 'statut' => $u['statut'], 'langue' => $u['langue']]] + self::agenda($u);
     }
     /** Suppression définitive du compte et de toutes ses données, sur demande de la personne (elle retape « SUPPRIMER »). */
     public static function supprimer(array $u, $confirme): array {
@@ -310,7 +415,7 @@ final class SoloEspace {
     }
     public static function supprimerCompte(string $id): void {
         $pdo = Store::pdo();
-        foreach (['solo_evenements', 'solo_conges', 'solo_jours'] as $t) $pdo->prepare('DELETE FROM `' . $t . '` WHERE solo_id = ?')->execute([$id]);
+        foreach (['solo_evenements', 'solo_conges', 'solo_jours', 'solo_segments', 'solo_modifs'] as $t) $pdo->prepare('DELETE FROM `' . $t . '` WHERE solo_id = ?')->execute([$id]);
         $pdo->prepare('DELETE FROM `solos` WHERE id = ?')->execute([$id]);
     }
 
@@ -339,7 +444,7 @@ final class SoloEspace {
     }
 
     // ----- sauvegarde, restauration et chiffres pour la console -----
-    const TABLES_SAUVEGARDE = ['solos', 'solo_evenements', 'solo_conges', 'solo_jours'];
+    const TABLES_SAUVEGARDE = ['solos', 'solo_evenements', 'solo_conges', 'solo_jours', 'solo_segments', 'solo_modifs'];
     const TABLES_ANCIENNES = ['solos', 'solo_evenements', 'solo_conges']; // une sauvegarde faite avant « solo_jours » reste restaurable
     public static function exporterTout(): array {
         self::schema(); $pdo = Store::pdo(); $out = [];
