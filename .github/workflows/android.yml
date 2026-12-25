@@ -57,6 +57,9 @@ jobs:
       - name: Générer le projet et construire
         run: |
           yes "" | bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json || true
+          # jcenter() est fermé : le projet généré doit utiliser mavenCentral()
+          grep -rl "jcenter()" --include=*.gradle . | xargs -r sed -i 's/jcenter()/mavenCentral()/g'
+          ! grep -rn "jcenter" --include=*.gradle . || { echo '::error::jcenter encore présent'; exit 1; }
           for i in 1 2 3 4; do bubblewrap build --skipPwaValidation --manifest=./twa-manifest.json && break; echo "Essai $i échoué (souvent un 429 de Maven Central), nouvel essai dans 60 s"; sleep 60; done; test -f app-release-bundle.aab
           keytool -list -v -keystore sijil-android.keystore -alias "$(grep -o '"alias": "[^"]*"' twa-manifest.json | cut -d'"' -f4)" -storepass "$BUBBLEWRAP_KEYSTORE_PASSWORD" | grep "SHA256:" | sed 's/^ *//' | tee empreinte.txt
       - name: Résumé du paquet (nom, version, minSdk)
