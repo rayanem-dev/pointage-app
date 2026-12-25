@@ -1,2 +1,2 @@
-APK de TEST de Sijil (com.jawladev.sijil, versionName 1.0.1), signée avec une clé jetable : non publiable, non destinée au Play Store.
-SHA-256 : voir Sijil-test.apk.sha256. Corrige le plantage au lancement de la 1.0.0 (« Component class R.u does not exist » : minification R8 désactivée).
+APK de TEST de Sijil (com.jawladev.sijil, versionName 1.0.2), signée avec une clé jetable : non publiable, non destinée au Play Store.
+SHA-256 : voir Sijil-test.apk.sha256. Corrige le plantage au lancement (1.0.0 et 1.0.1) : activité ManageDataLauncherActivity déclarée (enableSiteSettingsShortcut) et minification R8 désactivée.
