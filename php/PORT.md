@@ -176,3 +176,5 @@ Nouvelles colonnes `contrat_debut` et `contrat_fin` dans la table `agents` (pré
 - À faire : porter la simulation à Sijil entreprise (demandes de modification de planning approuvées par le responsable, application par `Cycle.simulate` / corrections).
 
 ### 3.97 — Solo : jours écoulés seuls pointés (les futurs : `prevu`, facultatifs, non comptés), accueil compact (`soloRepartition`), impression du mois en cours par défaut, simulation par semaines (fenêtre 1 avant / 7 après, ±7 par période, fériés et Ramadan sous la frise). Interface seulement.
+
+### 3.98 — Demande de modification au format du modèle (en-tête de l'organisme, ville et date, titre encadré, identité avec matricule, deux tableaux, deux signatures) en HTML (impression) et .docx (`soloDemandeHtml` / `soloDemandeDocx`) ; champs de profil `nom_famille`, `matricule`, `fonction`, `ville`, `entete` (4 lignes), `sign_decision`, `sign_avis`. Un modèle réel de client ne va jamais dans le dépôt : seul un jeu fictif est utilisé pour contrôler le rendu.

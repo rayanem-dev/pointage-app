@@ -1,4 +1,15 @@
 {
+ "3.98.0": {
+  "fr": [
+   "Sijil Solo : la demande de modification de planning (PDF et Word) reprend le modèle officiel, avec votre en-tête, matricule, fonction et signatures saisis dans Mon profil ; le reste reste vierge."
+  ],
+  "en": [
+   "Sijil Solo: the planning change request (PDF and Word) follows the official model, with your header, staff number, role and signatures from My profile; anything else stays blank."
+  ],
+  "ar": [
+   "Sijil Solo: طلب تعديل التخطيط (PDF وWord) يتبع النموذج الرسمي بترويستك ورقم تسجيلك ووظيفتك وتوقيعاتك من ملفي؛ والباقي يبقى فارغًا."
+  ]
+ },
  "3.97.0": {
   "fr": [
    "Sijil Solo : seuls les jours écoulés sont pointés, accueil plus compact, impression du mois en cours par défaut, et simulation par semaines avec jours fériés et Ramadan sous la frise."

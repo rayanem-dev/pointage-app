@@ -2,6 +2,11 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.98.0 — 2026-12-25 — Solo : demande de modification au format du modèle
+
+- Sijil Solo : la demande de modification de planning (impression et Word .docx) suit le modèle : en-tête de l'organisme en haut à gauche, ville et date à droite, titre encadré, nom, prénom, matricule, fonction, division, motif, tableaux « planning actuel » et « planning modifié » (écart et reprise de la rotation), signatures. Tout ce qui n'est pas renseigné reste vierge.
+- Mon profil : nom, matricule, fonction, ville, en-tête de l'organisme (4 lignes) et libellés des deux signatures ; ils se retrouvent aussi en haut de la fiche de pointage.
+
 ## 3.97.0 — 2026-12-25 — Solo : jours pointés, accueil, simulation par semaines
 
 - Sijil Solo suit les règles de Sijil : seuls les jours écoulés sont pointés (couleurs pleines) ; les jours à venir sont prévus (teintes claires, affichage facultatif) et ne sont jamais comptés.

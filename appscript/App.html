@@ -782,14 +782,14 @@ function SoloSimulationVue(d, recharger) {
   }
   function calculer() {
     var cur = debutS; lignes.forEach(function (r, i) { var c = celDates[i], fin = Simulation.addDays(cur, Math.max(1, r.jours) - 1); c.du.textContent = frDate(cur); c.au.textContent = frDate(fin); cur = Simulation.addDays(fin, 1); c.tr.classList.toggle('chg', r.jours !== (actuel[i] ? actuel[i].jours : r.jours)); });
-    etat.replaceChildren(); courant = null; bAppl.disabled = true; bPrint.disabled = true;
+    etat.replaceChildren(); courant = null; bAppl.disabled = true; bPrint.disabled = true; if (typeof bWordD !== 'undefined') bWordD.disabled = true;
     var x = modif(); if (x.erreur) { etat.appendChild(h('div', { class: 'msg warn' }, x.erreur)); dessinerFrise(null); return; }
     var err = Simulation.valider(x.m, rot, auj); if (err) { etat.appendChild(h('div', { class: 'msg warn' }, tr(err))); dessinerFrise(null); return; }
     var mod = Simulation.appliquer(g, F, x.m, rot), ret = Simulation.retour(d.grille_normale, mod, F, cy), rq = Simulation.reliquatDetail(g, mod, F, x.m);
     courant = { m: x.m, mod: mod, retour: ret, rq: rq }; var identique = mod === g;
     if (identique) etat.appendChild(h('div', { class: 'msg' }, tr('Aucun changement par rapport à votre planning actuel.')));
     else {
-      bAppl.disabled = false; bPrint.disabled = false;
+      bAppl.disabled = false; bPrint.disabled = false; if (typeof bWordD !== 'undefined') bWordD.disabled = false;
       etat.appendChild(h('div', { class: 'msg' }, tr('Écart') + ' : ' + (rq.net === 0 ? tr('aucun jour de plus ni de moins') : soloSigne(rq.net) + ' ' + soloJoursMot(rq.net) + ' (' + tr(rq.net > 0 ? 'jours travaillés en plus, à récupérer' : 'jours de repos en plus') + ')') + (rq.pic !== rq.net ? ' — ' + tr('pic pendant la transition') + ' : ' + soloSigne(rq.pic) + ' ' + soloJoursMot(rq.pic) : '') + '. ' + tr('Solde') + ' : ' + soloSigne(d.solde) + ' → ' + soloSigne(d.solde + rq.net) + ' ' + soloJoursMot(d.solde + rq.net) + '.'));
             etat.appendChild(ret.ok ? h('div', { class: 'msg ok' }, '✓ ' + tr('Retour à votre rotation habituelle') + ' (' + rot.jours_travail + '/' + rot.jours_repos + ')' + (ret.reprendLe ? ' ' + tr('à partir du') + ' ' + frDate(ret.reprendLe) : '') + '.') : h('div', { class: 'msg' }, 'ℹ ' + tr('Votre rotation est décalée : elle ne retrouve pas le calendrier d’avant (dernier écart le') + ' ' + frDate(ret.dernierEcart) + ').'));
       etat.appendChild(h('p', { class: 'muted' }, soloPhrase(d, x.m)));
@@ -833,6 +833,7 @@ function SoloSimulationVue(d, recharger) {
   selMode.addEventListener('change', function () { st.mode = selMode.value; zDate.style.display = st.mode === 'date' ? '' : 'none'; init(); }); dDate.addEventListener('change', function () { st.date = dDate.value; init(); });
     bRaz.onclick = function () { init(); box.hide(); };
   bPrint.onclick = function () { if (courant) soloImprimer(soloDemandeHtml(d, courant, actuel, lignes, debutS, motif.value)); };
+  var bWordD = h('button', { type: 'button' }, 'Word (.docx)'); bWordD.onclick = function () { if (courant) soloTelecharger(soloDemandeDocx(d, courant, debutS, motif.value), 'demande-modification-planning-' + debutS + '.docx'); };
   bAppl.onclick = function () {
     if (!courant || !confirm(tr('Appliquer cette modification à votre planning ? Vous pourrez l’annuler tant qu’une autre n’a pas été faite.'))) return;
     act(bAppl, box, function () { return call('soloSimAppliquer', { debut: courant.m.debut, periodes: courant.m.periodes, reprise: courant.m.reprise, motif: motif.value }); }).then(function (r) { if (r) { try { S.soloSimMsg = tr('Modification n°') + ' ' + r.numero + ' ' + tr('appliquée'); } catch (e) { /* ignore */ } recharger(); } });
@@ -845,31 +846,67 @@ function SoloSimulationVue(d, recharger) {
     h('p', null, tr('Rotation') + ' ' + rot.jours_travail + ' / ' + rot.jours_repos + ' · ' + tr('Solde (T − CR)') + ' : ', h('b', null, soloSigne(d.solde)), ' ', soloJoursMot(d.solde), ' · ', tr('Reliquat de départ'), ' : ', h('b', null, soloSigne(rot.reliquat)), ' (', h('a', { href: '#/compte', onclick: navClick('/compte') }, tr('à modifier dans Mon profil')), ')'));
   S.soloSimMsg = null;
   var res = h('section', { class: 'card' }, tables, etat, h('h3', null, tr('Planning prévu et modifié')), friseZone,
-    h('div', { class: 'solo-vues solo-actions' }, h('div', { style: 'flex:1;min-width:220px' }, field('Motif de la modification', motif)), bPrint, bRaz, bAppl, bUndo), box);
+    h('div', { class: 'solo-vues solo-actions' }, h('div', { style: 'flex:1;min-width:220px' }, field('Motif de la modification', motif)), bPrint, bWordD, bRaz, bAppl, bUndo), box);
   init();
   var hist = d.modifs.length ? h('section', { class: 'card' }, h('h3', null, tr('Modifications enregistrées')), h('ul', { class: 'solo-liste' }, d.modifs.map(function (m) { return h('li', null, h('b', null, 'n° ' + m.numero), ' — ' + frDate(m.date) + ' · ' + tr('début') + ' ' + frDate(m.debut) + ' · ' + m.periodes.map(function (p) { return (p.type === 'T' ? tr('travail') : tr('repos')) + ' ' + p.jours + ' ' + tr('j'); }).join(' → ') + (m.motif ? ' — ' + m.motif : ''), m.statut === 'annulee' ? h('small', { class: 'muted' }, ' (' + tr('annulée') + ')') : null); }))) : null;
   return h('div', { style: 'display:grid;gap:16px' }, info, res, hist);
 }
-// Document « Demande de modification de planning » (comme DashBoard-Infra), à imprimer et signer
-function soloDemandeHtml(d, c, actuel, lignes, debutS, motif) {
-  var u = S.user, esc = function (t) { return soloXml(t); };
-  function tableau(titre, rows, base) {
-    var cur = debutS, h2 = '<h3 style="font-size:14px;margin:18px 0 2px">' + esc(titre) + '</h3><table style="width:100%;border:2px solid #444;border-collapse:collapse;font-size:13px">';
-    rows.forEach(function (r, i) { var fin = Simulation.addDays(cur, r.jours - 1), chg = base && r.jours !== base[i].jours; h2 += '<tr style="' + (chg ? 'font-weight:700;background:#fff3e0' : '') + '"><td style="padding:3px 6px;width:130px">' + esc(r.type === 'T' ? tr('Travail du') : tr('Récupération du')) + '</td><td style="width:90px">' + frDate(cur) + '</td><td style="width:26px;text-align:center">' + esc(tr('au')) + '</td><td style="width:90px">' + frDate(fin) + '</td><td style="text-align:right;width:70px;padding-right:8px">' + r.jours + ' ' + esc(tr('j')) + '</td></tr>'; cur = Simulation.addDays(fin, 1); });
-    return h2 + '</table>';
-  }
-  var qui = [u.nom || u.email, u.entreprise, u.departement].filter(Boolean).join(' · ');
-  var rq = c.rq, ml = lignes.slice(0, Math.max(c.m.periodes.length, 1)).map(function (r, i) { return { type: c.m.periodes[i] ? c.m.periodes[i].type : r.type, jours: c.m.periodes[i] ? c.m.periodes[i].jours : r.jours }; });
-  var act2 = actuel.slice(0, ml.length);
-  return '<!doctype html><html lang="' + LANG + '" dir="' + (LANG === 'ar' ? 'rtl' : 'ltr') + '"><head><meta charset="utf-8"><title>' + esc(tr('Demande de modification de planning')) + '</title><style>@page{size:A4;margin:16mm}body{font-family:Arial,sans-serif;color:#000;font-size:14px;line-height:1.5}</style></' + 'head><body>' +
-    '<div style="display:flex;justify-content:space-between"><div><b>' + esc(qui) + '</b></div><div style="font-weight:700">' + esc(tr('Le')) + ' ' + frDate(d.aujourdhui) + '</div></div>' +
-    '<div style="border:2px solid #333;outline:1px solid #333;outline-offset:3px;text-align:center;font-weight:700;font-size:15px;padding:16px 8px;margin:34px 6px 30px">' + esc(tr('DEMANDE DE MODIFICATION DE PLANNING')) + '</div>' +
-    '<p><b>' + esc(tr('Nom et prénom')) + ' :</b> ' + esc(u.nom || u.email) + '<br><b>' + esc(tr('Rotation')) + ' :</b> ' + d.rotation.jours_travail + ' / ' + d.rotation.jours_repos + (motif ? '<br><b>' + esc(tr('Motif')) + ' :</b> ' + esc(motif) : '') + '</p>' +
-    tableau(tr('Planning actuel'), act2, null) + tableau(tr('Planning modifié'), ml, act2) +
-    '<p style="margin-top:14px">' + esc(tr('Écart')) + ' : <b>' + (rq.net === 0 ? esc(tr('aucun jour de plus ni de moins')) : soloSigne(rq.net) + ' ' + esc(soloJoursMot(rq.net))) + '</b> · ' + esc(tr('Solde')) + ' : ' + soloSigne(d.solde) + ' → <b>' + soloSigne(d.solde + rq.net) + '</b><br>' + esc(tr('La rotation habituelle reprend le')) + ' <b>' + frDate(Simulation.dateReprise(c.m)) + '</b> (' + (c.m.reprise === 'T' ? esc(tr('travail')) : esc(tr('repos'))) + ').</p>' +
-    '<div style="display:flex;justify-content:space-between;margin-top:60px;font-weight:700"><div style="width:48%"><u>' + esc(tr('Le demandeur')) + '</u><div style="height:90px"></div></div><div style="width:48%"><u>' + esc(tr('Le responsable')) + '</u><div style="height:90px"></div></div></div></' + 'body></' + 'html>';
+// ---------- Demande de modification de planning : modèle « Modification de planning » (en-tête de l'organisme, titre encadré, identité, deux tableaux, deux signatures) ----------
+// Tout ce que la personne n'a pas renseigné dans son profil reste vierge.
+function soloIdentite(u) {
+  return { nom: u.nom_famille || '', prenom: u.nom || '', mat: u.matricule || '', fonction: u.fonction || '', division: u.departement || '', ville: u.ville || '', entreprise: u.entreprise || '',
+    entete: (u.entete || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean), sigG: u.sign_decision || tr('DÉCISION DU RESPONSABLE'), sigD: u.sign_avis || tr('AVIS DU RESPONSABLE') };
 }
-
+// lignes des deux tableaux : blocs de travail / repos depuis le début du changement jusqu'à un cycle après la reprise de la rotation habituelle
+function soloDemandeLignes(d, c, debutS) {
+  var cy = d.rotation.jours_travail + d.rotation.jours_repos, rep = Simulation.dateReprise(c.m), fin = Simulation.addDays(rep, 2 * cy), limite = Simulation.addDays(rep, cy);
+  function liste(gr) { return Simulation.tableau(gr, d.debut, debutS, fin).filter(function (r) { return r.du < limite; }).slice(0, 9); }
+  var act = liste(d.grille), mod = liste(c.mod);
+  return { actuel: act, modifie: mod, change: mod.map(function (r) { return !act.some(function (x) { return x.type === r.type && x.du === r.du && x.au === r.au; }); }) };
+}
+function soloDemandeHtml(d, c, lignesActuel, lignesModif, debutS, motif) {
+  var u = S.user, id = soloIdentite(u), esc = soloXml, L = soloDemandeLignes(d, c, debutS), rq = c.rq;
+  var nomComplet = [id.nom, id.prenom].filter(Boolean).join(' ');
+  function tab(titre, rows, chg) {
+    var out = '<div style="font-weight:700;margin:20px 0 3px">' + esc(titre) + '</div><table style="width:100%;border:2px solid #333;border-collapse:collapse;font-size:13px">';
+    rows.forEach(function (r, i) { out += '<tr style="' + (chg && chg[i] ? 'font-weight:700;background:#fff3e0' : '') + '"><td style="padding:3px 6px;width:150px">' + esc(r.type === 'T' ? tr('Travail du') : tr('Récupération du')) + '</td><td style="width:92px;font-weight:700">' + frDate(r.du) + '</td><td style="width:26px;text-align:center;font-weight:700">' + esc(tr('au')) + '</td><td style="width:92px;font-weight:700">' + frDate(r.au) + '</td><td style="width:90px">' + esc(tr('Nbr.jours')) + '</td><td style="text-align:right;font-weight:700;padding-right:10px;width:34px">' + r.jours + '</td></tr>'; });
+    return out + '</table>';
+  }
+  var ent = id.entete.length ? '<div style="line-height:1.35">' + id.entete.map(function (l, i) { return (i === 0 ? '<b>' : '') + esc(l) + (i === 0 ? '</b>' : ''); }).join('<br>') + '</div>' : '<div></div>';
+  var ligne = function (items) { return '<div style="display:flex;gap:18px;margin:2px 0">' + items.map(function (x) { return '<div style="flex:' + (x[2] || 1) + '"><b>' + esc(x[0]) + ' :</b> ' + esc(x[1] || '') + '</div>'; }).join('') + '</div>'; };
+  return '<!doctype html><html lang="' + LANG + '" dir="' + (LANG === 'ar' ? 'rtl' : 'ltr') + '"><head><meta charset="utf-8"><title>' + esc(tr('Demande de modification de planning')) + '</title><style>@page{size:A4;margin:14mm 16mm}body{font-family:"Times New Roman",serif;color:#000;font-size:14px;line-height:1.5}</style></' + 'head><body>' +
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;min-height:70px">' + ent + '<div style="font-weight:700;text-align:right">' + esc((id.ville ? id.ville + ', ' : '') + tr('le') + ' ' + frDate(d.aujourdhui)) + '</div></div>' +
+    '<div style="border:2px solid #333;outline:1px solid #333;outline-offset:3px;text-align:center;font-weight:700;font-size:15px;padding:16px 8px;margin:26px 6px 34px">' + esc(tr('DEMANDE DE MODIFICATION DE PLANNING')) + '</div>' +
+    ligne([[tr('Nom'), id.nom, 1.3], [tr('Prénom'), id.prenom, 1.3], [tr('Mle.'), id.mat, .9]]) + ligne([[tr('Fonction'), id.fonction, 1.3], [tr('Division'), id.division, 1.3], ['', '', .9]]) + ligne([[tr('Motif'), motif, 3]]) + (nomComplet || id.entreprise ? '' : '') +
+    tab(tr('PLANNING ACTUEL :'), L.actuel, null) + tab(tr('PLANNING MODIFIÉ :'), L.modifie, L.change) +
+    '<p style="margin:14px 0 0;font-size:12px">' + esc(tr('Écart')) + ' : <b>' + (rq.net === 0 ? esc(tr('aucun jour de plus ni de moins')) : soloSigne(rq.net) + ' ' + esc(soloJoursMot(rq.net))) + '</b> · ' + esc(tr('Solde')) + ' : ' + soloSigne(d.solde) + ' → <b>' + soloSigne(d.solde + rq.net) + '</b> · ' + esc(tr('La rotation habituelle reprend le')) + ' <b>' + frDate(Simulation.dateReprise(c.m)) + '</b></p>' +
+    '<div style="display:flex;justify-content:space-between;margin-top:34px;font-weight:700"><div style="width:48%"><u>' + esc(id.sigG) + '</u><div style="height:120px"></div></div><div style="width:48%"><u>' + esc(id.sigD) + '</u><div style="height:120px"></div></div></div></' + 'body></' + 'html>';
+}
+function soloDemandeDocx(d, c, debutS, motif) {
+  var u = S.user, id = soloIdentite(u), L = soloDemandeLignes(d, c, debutS), rq = c.rq;
+  function run(t, o) { o = o || {}; return '<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>' + (o.b ? '<w:b/>' : '') + (o.u ? '<w:u w:val="single"/>' : '') + '<w:sz w:val="' + (o.sz || 24) + '"/></w:rPr><w:t xml:space="preserve">' + soloXml(t) + '</w:t></w:r>'; }
+  function para(runs, o) { o = o || {}; return '<w:p><w:pPr>' + (o.box ? '<w:pBdr>' + ['top', 'left', 'bottom', 'right'].map(function (x) { return '<w:' + x + ' w:val="double" w:sz="6" w:space="8" w:color="333333"/>'; }).join('') + '</w:pBdr>' : '') + '<w:spacing w:before="' + (o.av || 0) + '" w:after="' + (o.ap || 40) + '"/>' + (o.jc ? '<w:jc w:val="' + o.jc + '"/>' : '') + '</w:pPr>' + runs + '</w:p>'; }
+  function cel(txt, w, o) { o = o || {}; return '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/>' + (o.fill ? '<w:shd w:val="clear" w:color="auto" w:fill="' + o.fill + '"/>' : '') + '</w:tcPr>' + (txt instanceof Array ? txt.join('') : para(run(txt, { b: o.b, sz: o.sz }), { jc: o.jc, ap: 0, av: o.av })) + '</w:tc>'; }
+  function tabBord(rows, chg) {
+    var W = [2600, 1700, 500, 1700, 1500, 600];
+    return '<w:tbl><w:tblPr><w:tblW w:w="8600" w:type="dxa"/><w:tblBorders>' + ['top', 'left', 'bottom', 'right'].map(function (x) { return '<w:' + x + ' w:val="single" w:sz="12" w:space="0" w:color="333333"/>'; }).join('') + '</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>' + W.map(function (w) { return '<w:gridCol w:w="' + w + '"/>'; }).join('') + '</w:tblGrid>' +
+      rows.map(function (r, i) { var f = chg && chg[i] ? 'FFF3E0' : ''; return '<w:tr>' + cel(r.type === 'T' ? tr('Travail du') : tr('Récupération du'), W[0], { fill: f, b: chg && chg[i] }) + cel(frDate(r.du), W[1], { b: 1, fill: f }) + cel(tr('au'), W[2], { b: 1, jc: 'center', fill: f }) + cel(frDate(r.au), W[3], { b: 1, fill: f }) + cel(tr('Nbr.jours'), W[4], { fill: f }) + cel(String(r.jours), W[5], { b: 1, jc: 'right', fill: f }) + '</w:tr>'; }).join('') + '</w:tbl>';
+  }
+  function ident(items) { var W = [3300, 3300, 2000]; return '<w:tbl><w:tblPr><w:tblW w:w="8600" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>' + W.map(function (w) { return '<w:gridCol w:w="' + w + '"/>'; }).join('') + '</w:tblGrid><w:tr>' + items.map(function (x, i) { return cel([para((x[0] ? run(x[0] + ' : ', { b: 1 }) : '') + run(x[1] || ''), { ap: 20 })], W[i]); }).join('') + '</w:tr></w:tbl>'; }
+  var enteteLignes = id.entete.map(function (l, i) { return para(run(l, { b: i === 0 }), { ap: 0 }); }).join('') || para('', { ap: 0 });
+  var tete = '<w:tbl><w:tblPr><w:tblW w:w="8600" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="5600"/><w:gridCol w:w="3000"/></w:tblGrid><w:tr>' + cel([enteteLignes], 5600) + cel([para(run((id.ville ? id.ville + ', ' : '') + tr('le') + ' ' + frDate(d.aujourdhui), { b: 1 }), { jc: 'right' })], 3000) + '</w:tr></w:tbl>';
+  var corps = tete + para(run(tr('DEMANDE DE MODIFICATION DE PLANNING'), { b: 1, sz: 28 }), { box: 1, jc: 'center', av: 560, ap: 560 }) +
+    ident([[tr('Nom'), id.nom], [tr('Prénom'), id.prenom], [tr('Mle.'), id.mat]]) + ident([[tr('Fonction'), id.fonction], [tr('Division'), id.division], ['', '']]) + para(run(tr('Motif') + ' : ', { b: 1 }) + run(motif || ''), { ap: 40 }) +
+    para(run(tr('PLANNING ACTUEL :'), { b: 1 }), { av: 320 }) + tabBord(L.actuel, null) + para(run(tr('PLANNING MODIFIÉ :'), { b: 1 }), { av: 320 }) + tabBord(L.modifie, L.change) +
+    para(run(tr('Écart') + ' : ' + (rq.net === 0 ? tr('aucun jour de plus ni de moins') : soloSigne(rq.net) + ' ' + soloJoursMot(rq.net)) + ' · ' + tr('Solde') + ' : ' + soloSigne(d.solde) + ' → ' + soloSigne(d.solde + rq.net) + ' · ' + tr('La rotation habituelle reprend le') + ' ' + frDate(Simulation.dateReprise(c.m)), { sz: 20 }), { av: 240 }) +
+    '<w:tbl><w:tblPr><w:tblW w:w="8600" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="4300"/><w:gridCol w:w="4300"/></w:tblGrid><w:tr>' + cel([para(run(id.sigG, { b: 1, u: 1 }), { av: 480 }), para('', { av: 1800 })], 4300) + cel([para(run(id.sigD, { b: 1, u: 1 }), { av: 480 }), para('', { av: 1800 })], 4300) + '</w:tr></w:tbl>';
+  var NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  var doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + NS + '><w:body>' + corps + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1500" w:bottom="1000" w:left="1500" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>';
+  return soloZip([
+    ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
+    ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+    ['word/document.xml', doc]]);
+}
 // Classe d'un jour férié : national (violet) ou religieux (turquoise), comme dans la grille de l'entreprise
 function soloFerClass(j) { return j.ferie && j.ferie.length ? ' fer fer-' + (j.ferie_type === 'religieuse' ? 'r' : j.ferie_type === 'perso' ? 'p' : 'n') : ''; }
 // Petit menu pour changer le statut d'un jour (enregistré ou, en simulation, seulement à l'écran)
@@ -943,18 +980,19 @@ function soloFicheModele(cles, tous, res) {
 var SOLO_COUL = { T: '4EA72E', R: 'E97132', ABS: 'E53935', Tp: 'D6F0CC', Rp: 'FBDCC8', ABSp: 'F5B7B5' };
 function soloCouleurJour(j, auj) { var st = j.conge ? 'R' : j.statut; return st ? SOLO_COUL[st + (j.date > auj ? 'p' : '')] : 'FFFFFF'; }
 function soloFicheHtml(modele, u) {
-  var qui = [u.nom, u.entreprise, u.departement].filter(Boolean).join(' · '), esc = soloXml, cell = 'border:1px solid #444;padding:2px;text-align:center;font-size:10pt';
+  var idn = soloIdentite(u), nomC = [idn.nom, idn.prenom].filter(Boolean).join(' ') || u.nom || u.email, qui = [nomC, idn.mat ? tr('Mle.') + ' ' + idn.mat : '', idn.fonction, u.entreprise, u.departement].filter(Boolean).join(' · '), esc = soloXml, cell = 'border:1px solid #444;padding:2px;text-align:center;font-size:10pt';
   var pages = modele.map(function (m) {
     var tete = '<tr><td style="' + cell + ';text-align:left;font-weight:700;width:190px">' + esc(tr('Nom Et Prenom')) + '</td>';
     for (var d = 1; d <= 31; d++) tete += '<td style="' + cell + ';width:22px">' + d + '</td>';
     ['T', 'CR', 'ABS', 'ΣT', 'ΣCR', 'ΣABS', tr('Solde')].forEach(function (x) { tete += '<td style="' + cell + ';width:38px;font-weight:700">' + esc(x) + '</td>'; }); tete += '</tr>';
     var bande = '<tr><td style="' + cell + ';background:#8EA9DB;text-align:left">PERSONNEL</td><td colspan="38" style="' + cell + ';background:#8EA9DB"></td></tr>';
-    var ligne = '<tr><td style="' + cell + ';text-align:left">' + esc(u.nom || u.email) + '</td>';
+    var ligne = '<tr><td style="' + cell + ';text-align:left">' + esc(nomC) + '</td>';
     for (var k = 0; k < 31; k++) { var j = m.jours[k]; ligne += j ? '<td style="' + cell + ';background:#' + soloCouleurJour(j, m.auj) + ';color:' + (j.statut && j.date <= m.auj ? '#fff' : '#000') + '">' + (j.statut ? (j.statut === 'ABS' ? 'ABS' : j.statut) : '') + '</td>' : '<td style="' + cell + ';background:#D9D9D9"></td>'; }
     var c = m.cumul, vals = [m.mois.T, m.mois.R, m.mois.ABS, c.T, c.R, c.ABS, soloSigne(c.solde)];
     vals.forEach(function (x) { ligne += '<td style="' + cell + '">' + x + '</td>'; }); ligne += '</tr>';
     var total = '<tr><td style="' + cell + ';background:#E8EDF3;text-align:left;font-weight:700">TOTAL</td><td colspan="31" style="' + cell + ';background:#E8EDF3"></td>' + vals.map(function (x) { return '<td style="' + cell + ';background:#E8EDF3;font-weight:700">' + x + '</td>'; }).join('') + '</tr>';
-    return '<div style="page-break-after:always"><div style="text-align:center;font-size:22pt;font-weight:700;font-style:italic;margin:6px 0">' + esc(tr('FICHE DE POINTAGE')) + '</div><div style="text-align:right;font-size:13pt;margin-bottom:4px">' + esc(tr('Mois de')) + ' : ' + esc(m.label) + '</div>' +
+    var entH = idn.entete.length ? '<div style="font-size:10pt;line-height:1.3;margin-bottom:4px">' + idn.entete.map(function (l) { return esc(l); }).join('<br>') + '</div>' : '';
+    return '<div style="page-break-after:always">' + entH + '<div style="text-align:center;font-size:22pt;font-weight:700;font-style:italic;margin:6px 0">' + esc(tr('FICHE DE POINTAGE')) + '</div><div style="text-align:right;font-size:13pt;margin-bottom:4px">' + esc(tr('Mois de')) + ' : ' + esc(m.label) + '</div>' +
       (qui ? '<div style="text-align:center;font-size:13pt;margin-bottom:8px">' + esc(qui) + '</div>' : '') + '<table style="border-collapse:collapse;width:100%;table-layout:fixed">' + tete + bande + ligne + total + '</table>' +
       '<p style="margin:12px 0"><span style="background:#4EA72E;color:#fff;border:1px solid #444;padding:2px 12px">T</span> <span style="background:#E97132;color:#fff;border:1px solid #444;padding:2px 10px">CR</span> <span style="background:#E53935;color:#fff;border:1px solid #444;padding:2px 8px">ABS</span> &nbsp; <span style="font-size:9pt">' + esc(tr('Les jours à venir (teinte claire) ne sont pas comptés. Fêtes religieuses estimées selon la lune (±1 jour).')) + '</span></p>' +
       '<p style="margin-top:36px;text-align:right">' + esc(tr('Signature')) + ' : ______________________</p></div>';
@@ -987,12 +1025,12 @@ function soloDocx(modele, u) {
   function run(t, o) { o = o || {}; return '<w:r><w:rPr>' + (o.b ? '<w:b/>' : '') + (o.i ? '<w:i/>' : '') + (o.c ? '<w:color w:val="' + o.c + '"/>' : '') + '<w:sz w:val="' + (o.sz || 16) + '"/></w:rPr><w:t xml:space="preserve">' + soloXml(t) + '</w:t></w:r>'; }
   function para(runs, o) { o = o || {}; return '<w:p><w:pPr><w:spacing w:before="' + (o.av || 0) + '" w:after="' + (o.ap || 40) + '"/>' + (o.jc ? '<w:jc w:val="' + o.jc + '"/>' : '') + (o.saut ? '<w:pageBreakBefore/>' : '') + '</w:pPr>' + runs + '</w:p>'; }
   function cel(txt, w, o) { o = o || {}; return '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/>' + (o.span ? '<w:gridSpan w:val="' + o.span + '"/>' : '') + (o.fill ? '<w:shd w:val="clear" w:color="auto" w:fill="' + o.fill + '"/>' : '') + '<w:tcBorders>' + ['top', 'left', 'bottom', 'right'].map(function (c) { return '<w:' + c + ' w:val="single" w:sz="4" w:color="444444"/>'; }).join('') + '</w:tcBorders><w:tcMar><w:left w:w="30" w:type="dxa"/><w:right w:w="30" w:type="dxa"/></w:tcMar></w:tcPr>' + para(run(txt, { b: o.b, c: o.c, sz: 14 }), { jc: o.left ? 'left' : 'center', ap: 0 }) + '</w:tc>'; }
-  var qui = [u.nom, u.entreprise, u.departement].filter(Boolean).join(' · '), WN = 2400, WD = 290, WT = 500, corps = '';
+  var idn = soloIdentite(u), nomC = [idn.nom, idn.prenom].filter(Boolean).join(' ') || u.nom || u.email, qui = [nomC, idn.mat ? tr('Mle.') + ' ' + idn.mat : '', idn.fonction, u.entreprise, u.departement].filter(Boolean).join(' · '), WN = 2400, WD = 290, WT = 500, corps = '';
   modele.forEach(function (m, idx) {
-    corps += para(run(tr('FICHE DE POINTAGE'), { b: 1, i: 1, sz: 44 }), { jc: 'center', saut: idx > 0 }) + para(run(tr('Mois de') + ' : ' + m.label, { sz: 24 }), { jc: 'right' }) + (qui ? para(run(qui, { sz: 24 }), { jc: 'center', ap: 120 }) : '');
+    corps += idn.entete.map(function (l, i) { return para(run(l, { b: i === 0, sz: 18 }), { ap: 0, saut: idx > 0 && i === 0 }); }).join('') + para(run(tr('FICHE DE POINTAGE'), { b: 1, i: 1, sz: 44 }), { jc: 'center', saut: idx > 0 && !idn.entete.length }) + para(run(tr('Mois de') + ' : ' + m.label, { sz: 24 }), { jc: 'right' }) + (qui ? para(run(qui, { sz: 24 }), { jc: 'center', ap: 120 }) : '');
     var tete = '<w:tr>' + cel(tr('Nom Et Prenom'), WN, { b: 1, left: 1 }); for (var d = 1; d <= 31; d++) tete += cel(String(d), WD); ['T', 'CR', 'ABS', 'ΣT', 'ΣCR', 'ΣABS', tr('Solde')].forEach(function (x) { tete += cel(x, WT, { b: 1 }); }); tete += '</w:tr>';
     var bande = '<w:tr>' + cel('PERSONNEL', WN, { fill: '8EA9DB', left: 1 }) + cel('', WD * 31 + WT * 7, { fill: '8EA9DB', span: 38 }) + '</w:tr>';
-    var c = m.cumul, vals = [m.mois.T, m.mois.R, m.mois.ABS, c.T, c.R, c.ABS, soloSigne(c.solde)], ligne = '<w:tr>' + cel(u.nom || u.email, WN, { left: 1 });
+    var c = m.cumul, vals = [m.mois.T, m.mois.R, m.mois.ABS, c.T, c.R, c.ABS, soloSigne(c.solde)], ligne = '<w:tr>' + cel(nomC, WN, { left: 1 });
     for (var k = 0; k < 31; k++) { var j = m.jours[k]; ligne += j ? cel(j.statut || '', WD, { fill: soloCouleurJour(j, m.auj), c: j.statut && j.date <= m.auj ? 'FFFFFF' : '000000' }) : cel('', WD, { fill: 'D9D9D9' }); }
     vals.forEach(function (x) { ligne += cel(String(x), WT); }); ligne += '</w:tr>';
     var total = '<w:tr>' + cel('TOTAL', WN, { fill: 'E8EDF3', b: 1, left: 1 }) + cel('', WD * 31, { fill: 'E8EDF3', span: 31 }) + vals.map(function (x) { return cel(String(x), WT, { fill: 'E8EDF3', b: 1 }); }).join('') + '</w:tr>';
@@ -1138,6 +1176,9 @@ function SoloProfilCard(u) {
   var aperc = h('div', { style: 'display:flex;align-items:center' }); function peindre() { aperc.replaceChildren(soloPastille({ photo: photo, nom: nom.value, email: u.email }, 72)); }
   var ent = h('input', { value: u.entreprise || '', maxlength: 80, autocomplete: 'organization' }); var dep = h('input', { value: u.departement || '', maxlength: 80 });
   var rel = h('input', { type: 'number', min: -365, max: 365, step: 1, value: u.reliquat_depart || 0, placeholder: '0' });
+  var nomF = h('input', { value: u.nom_famille || '', maxlength: 80, autocomplete: 'family-name' }), mat = h('input', { value: u.matricule || '', maxlength: 30 }), fonc = h('input', { value: u.fonction || '', maxlength: 80 }), ville = h('input', { value: u.ville || '', maxlength: 60 });
+  var entete = h('textarea', { rows: 4, maxlength: 400, placeholder: tr('Une ligne par information (4 au plus) : activité, division, direction, ville…') }); entete.value = u.entete || '';
+  var sDec = h('input', { value: u.sign_decision || '', maxlength: 80, placeholder: tr('DÉCISION DU RESPONSABLE') }), sAvis = h('input', { value: u.sign_avis || '', maxlength: 80, placeholder: tr('AVIS DU RESPONSABLE') });
   var nom = h('input', { value: u.nom || '', maxlength: 80, autocomplete: 'given-name' }); var nais = h('input', { type: 'date', value: u.naissance || '', max: soloAujourdhui(), min: '1900-01-01' });
   var file = h('input', { type: 'file', accept: 'image/*', style: 'display:none' }); var choisir = h('button', { type: 'button' }, photo ? 'Changer la photo' : 'Choisir une photo'); var retirer = h('button', { type: 'button', class: 'danger', style: photo ? '' : 'display:none' }, 'Retirer la photo');
   choisir.onclick = function () { file.click(); };
@@ -1146,11 +1187,15 @@ function SoloProfilCard(u) {
   nom.addEventListener('input', function () { if (!photo) peindre(); });
   var btn = h('button', { class: 'primary' }, 'Enregistrer'); peindre();
   return h('form', { class: 'card', onsubmit: function (ev) { ev.preventDefault();
-    act(btn, box, function () { var o = { nom: nom.value, naissance: nais.value, entreprise: ent.value, departement: dep.value, reliquat_depart: rel.value }; if (change) o.photo = photo; return call('soloProfilSave', o); }).then(function (r) { if (r) { change = false; box.show('✓ Enregistré', true); S.user = Object.assign({}, S.user, r); var pa = document.querySelector('.solo-pastille'); if (pa) pa.replaceChildren(soloPastille(S.user, 32)); } });
+    act(btn, box, function () { var o = { nom: nom.value, naissance: nais.value, entreprise: ent.value, departement: dep.value, reliquat_depart: rel.value, nom_famille: nomF.value, matricule: mat.value, fonction: fonc.value, ville: ville.value, entete: entete.value, sign_decision: sDec.value, sign_avis: sAvis.value }; if (change) o.photo = photo; return call('soloProfilSave', o); }).then(function (r) { if (r) { change = false; box.show('✓ Enregistré', true); S.user = Object.assign({}, S.user, r); var pa = document.querySelector('.solo-pastille'); if (pa) pa.replaceChildren(soloPastille(S.user, 32)); } });
   } }, h('h2', null, 'Mon profil'), h('p', { class: 'muted' }, 'Ces informations restent privées. La date de naissance affiche votre anniversaire chaque année dans votre calendrier.'),
     h('div', { style: 'display:flex;gap:16px;align-items:center;flex-wrap:wrap' }, aperc, h('div', { class: 'sendbar' }, choisir, retirer, file)),
-    h('div', { class: 'row' }, field('Prénom', nom), field('Date de naissance', nais)),
-    h('div', { class: 'row' }, field('Entreprise (facultatif)', ent, null, 'Reprise sur vos impressions et exports.'), field('Département (facultatif)', dep)),
+    h('div', { class: 'row' }, field('Nom', nomF), field('Prénom', nom), field('Date de naissance', nais)),
+    h('div', { class: 'row' }, field('Matricule', mat), field('Fonction', fonc)),
+    h('h3', { style: 'margin:14px 0 4px' }, tr('Organisme et documents')), h('p', { class: 'muted', style: 'margin:0 0 6px' }, tr('Tout est facultatif : ce que vous renseignez s’affiche en haut de vos documents (fiche de pointage, demande de modification), le reste reste vierge.')),
+    h('div', { class: 'row' }, field('Entreprise (facultatif)', ent), field('Division / département (facultatif)', dep), field('Ville', ville, null, 'Affichée avec la date : « Ville, le … ».')),
+    field('En-tête de l’organisme', entete, null, 'Apparaît en haut à gauche des documents Word et PDF.'),
+    h('div', { class: 'row' }, field('Signature de gauche', sDec), field('Signature de droite', sAvis)),
     h('div', { class: 'row' }, field('Reliquat de départ (jours, + ou −)', rel, null, 'Solde de départ : jours travaillés moins jours de congé au début de votre rotation, comme dans Sijil. Le calendrier et la simulation continuent le calcul à partir de là.')), box, btn);
 }
 // Mon profil (entreprise) : pastille, informations en lecture seule, demande de régularisation (l'agent ne modifie jamais directement)

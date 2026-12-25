@@ -920,6 +920,11 @@
   "تنبيه: هذا الملف قادم من فضاء آخر"
  ],
  [
+  "AVIS DU RESPONSABLE",
+  "MANAGER’S OPINION",
+  "رأي المسؤول"
+ ],
+ [
   "Abonné ",
   "Subscriber ",
   "المشترك "
@@ -1190,6 +1195,11 @@
   "عرض الملفات غير المكتملة فقط"
  ],
  [
+  "Affichée avec la date : « Ville, le … ».",
+  "Shown with the date: “City, on …”.",
+  "تظهر مع التاريخ: «المدينة، في …»."
+ ],
+ [
   "Agent",
   "Agent",
   "عون"
@@ -1378,6 +1388,11 @@
   "Aperçu indisponible pour ce format : ouvrez ou téléchargez le fichier.",
   "Preview unavailable for this format: open or download the file.",
   "المعاينة غير متاحة لهذه الصيغة: افتح الملف أو نزّله."
+ ],
+ [
+  "Apparaît en haut à gauche des documents Word et PDF.",
+  "Shown at the top left of Word and PDF documents.",
+  "تظهر أعلى اليسار في مستندات Word وPDF."
  ],
  [
   "Application non installée : le propriétaire du classeur doit lancer le menu « Sijil → Installer / mettre à jour la structure ».",
@@ -3300,6 +3315,16 @@
   "الإدارة"
  ],
  [
+  "Division",
+  "Division",
+  "القسم"
+ ],
+ [
+  "Division / département (facultatif)",
+  "Division / department (optional)",
+  "القسم / الإدارة (اختياري)"
+ ],
+ [
   "Document",
   "Document",
   "المستند"
@@ -3523,6 +3548,11 @@
   "Durée du contrat : nombre de mois entier ≥ 1",
   "Contract duration: whole number of months ≥ 1",
   "مدة العقد: عدد صحيح من الأشهر ≥ 1"
+ ],
+ [
+  "DÉCISION DU RESPONSABLE",
+  "MANAGER’S DECISION",
+  "قرار المسؤول"
  ],
  [
   "Dès le premier pointage T ou R, les jours suivants sont prévus automatiquement : T jusqu'au dernier jour du shift, puis R pendant la durée de repos, puis T… (les « ombres »). Un pointage réel n'est jamais remplacé : s'il diffère de la prévision, il devient le nouveau repère et les prévisions repartent de lui.",
@@ -3998,6 +4028,11 @@
   "En travail",
   "At work",
   "في العمل"
+ ],
+ [
+  "En-tête de l’organisme",
+  "Organisation header",
+  "ترويسة المؤسسة"
  ],
  [
   "En-tête du document : renseignez l’adresse et le n° d’employeur dans Setup → Prestataire.",
@@ -5685,6 +5720,11 @@
   "إخفاء التفاصيل"
  ],
  [
+  "Matricule",
+  "Staff number",
+  "رقم التسجيل"
+ ],
+ [
   "Matériel",
   "Equipment",
   "العتاد"
@@ -5763,6 +5803,11 @@
   "Mise à jour CNAS",
   "CNAS update",
   "تحديث الضمان الاجتماعي (CNAS)"
+ ],
+ [
+  "Mle.",
+  "Staff no.",
+  "رقم التسجيل"
  ],
  [
   "Mode",
@@ -6138,6 +6183,11 @@
   "Nature du congé",
   "Type of leave",
   "طبيعة العطلة"
+ ],
+ [
+  "Nbr.jours",
+  "No. of days",
+  "عدد الأيام"
  ],
  [
   "Nom",
@@ -6530,6 +6580,11 @@
   "أوراق غير معتمدة"
  ],
  [
+  "Organisme et documents",
+  "Organisation and documents",
+  "المؤسسة والمستندات"
+ ],
+ [
   "Oui",
   "Yes",
   "نعم"
@@ -6603,6 +6658,16 @@
   "PDF scanné, photo, Excel ou CSV : les fonctions, nombres, délais et prix sont lus automatiquement",
   "Scanned PDF, photo, Excel or CSV: functions, numbers, lead times and prices are read automatically",
   "PDF ممسوح أو صورة أو Excel أو CSV: تُقرأ الوظائف والأعداد والآجال والأسعار تلقائيًا"
+ ],
+ [
+  "PLANNING ACTUEL :",
+  "CURRENT PLANNING:",
+  "التخطيط الحالي:"
+ ],
+ [
+  "PLANNING MODIFIÉ :",
+  "MODIFIED PLANNING:",
+  "التخطيط المعدّل:"
  ],
  [
   "PNG, JPG ou GIF, 1,5 Mo maximum. Le logo apparaît sur les documents exportés.",
@@ -8060,6 +8125,16 @@
   "التوقيع"
  ],
  [
+  "Signature de droite",
+  "Right signature",
+  "التوقيع الأيمن"
+ ],
+ [
+  "Signature de gauche",
+  "Left signature",
+  "التوقيع الأيسر"
+ ],
+ [
   "Sijil : nouveau nom et nouveau logo",
   "Sijil: new name and new logo",
   "Sijil: اسم جديد وشعار جديد"
@@ -8440,6 +8515,11 @@
   "إلغاء تحديد الكل"
  ],
  [
+  "Tout est facultatif : ce que vous renseignez s’affiche en haut de vos documents (fiche de pointage, demande de modification), le reste reste vierge.",
+  "Everything is optional: what you fill in appears at the top of your documents (attendance sheet, change request), the rest stays blank.",
+  "كل شيء اختياري: ما تدخله يظهر أعلى مستنداتك (ورقة الحضور، طلب التعديل) والباقي يبقى فارغًا."
+ ],
+ [
   "Tout retirer",
   "Remove all",
   "إزالة الكل"
@@ -8790,6 +8870,11 @@
   "لم يعد الخطأ المطبعي في اسم الملف (BELMAHY بدل BELMAHI) يعطّل: يُقترح العون للتحقق."
  ],
  [
+  "Une ligne par information (4 au plus) : activité, division, direction, ville…",
+  "One line per item (4 at most): activity, division, directorate, city…",
+  "سطر لكل معلومة (4 كحد أقصى): النشاط، القسم، المديرية، المدينة…"
+ ],
+ [
   "Une pastille sur « Mes documents » indique les nouveaux documents. Un message s'affiche quand un document arrive, et l'agent reçoit aussi un e-mail.",
   "A bubble on \"My documents\" shows new documents. A message appears when a document arrives, and the agent also receives an e-mail.",
   "تظهر إشارة على «وثائقي» للوثائق الجديدة. تظهر رسالة عند وصول وثيقة، ويتلقى العون أيضًا بريدًا إلكترونيًا."
@@ -8938,6 +9023,11 @@
   "Vider les données (agents, pointages, demandes, documents) — garder la configuration",
   "Clear the data (agents, attendance, requests, documents) — keep the configuration",
   "مسح البيانات (الأعوان، الحضور، الطلبات، الوثائق) — مع الإبقاء على الإعدادات"
+ ],
+ [
+  "Ville",
+  "City",
+  "المدينة"
  ],
  [
   "Vitrine",
@@ -9663,6 +9753,11 @@
   "la période en cours a déjà",
   "the current period already has",
   "الفترة الحالية مضى منها"
+ ],
+ [
+  "le",
+  "on",
+  "في"
  ],
  [
   "lieu de naissance",

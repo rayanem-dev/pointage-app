@@ -59,6 +59,12 @@ donnees(appel($sa, 'soloSimAnnuler', []), 'annulation 3'); verif((int)$pdo->quer
 // 7. une nouvelle rotation de départ efface les décalages
 donnees(appel($sa, 'soloSimAppliquer', [['debut' => Dates::addDays($auj, 1), 'periodes' => [['type' => 'T', 'jours' => 3]], 'reprise' => 'R']]), 'avant reset'); verif((int)$pdo->query("SELECT COUNT(*) FROM solo_segments")->fetchColumn() === 1, 'un décalage enregistré');
 donnees(appel($sa, 'soloRotationSave', [['rotation' => '4/4', 'statut' => 'T', 'depuis' => $auj]]), 'nouvelle rotation'); verif((int)$pdo->query("SELECT COUNT(*) FROM solo_segments")->fetchColumn() === 0, 'nouvelle rotation : décalages effacés');
+// 7 bis. fiche d'identité pour les documents : nom, matricule, fonction, ville, en-tête de l'organisme (4 lignes au plus), libellés des signatures
+$pf = donnees(appel($sa, 'soloProfilSave', [['nom_famille' => 'Exemple', 'matricule' => '12345X', 'fonction' => 'Technicien', 'ville' => 'Alger', 'entete' => "Direction A\n\n  Division B  \nService C\nLigne 4\nLigne 5", 'sign_decision' => 'DECISION DU CHEF', 'sign_avis' => 'AVIS DU CHEF']]), 'identité');
+verif($pf['nom_famille'] === 'Exemple' && $pf['matricule'] === '12345X' && $pf['fonction'] === 'Technicien' && $pf['ville'] === 'Alger' && $pf['sign_decision'] === 'DECISION DU CHEF', 'identité enregistrée');
+verif($pf['entete'] === "Direction A\nDivision B\nService C\nLigne 4", 'en-tête : lignes vides ignorées, 4 lignes au plus');
+verif(donnees(appel($sb, 'soloMoi'), 'moi b')['matricule'] === '', 'propre à chaque compte');
+donnees(appel($sa, 'soloProfilSave', [['matricule' => '', 'entete' => '']]), 'vidé'); $pv = donnees(appel($sa, 'soloMoi'), 'moi vidé'); verif($pv['matricule'] === '' && $pv['entete'] === '', 'champs vidables (le document reste vierge)');
 // 8. isolation, démonstration, suppression
 donnees(appel($sb, 'soloRotationSave', [['rotation' => '4/4', 'statut' => 'T', 'depuis' => $auj]]), 'rot b'); verif(!appel($sb, 'soloSimAnnuler', [])['ok'], 'b ne peut pas annuler les modifications de a');
 $dm = donnees(appel(null, 'soloDemo'), 'démo')['token']; verif(!appel($dm, 'soloSimAppliquer', [['debut' => $auj, 'periodes' => [['type' => 'T', 'jours' => 3]], 'reprise' => 'R']])['ok'], 'démonstration : refusé');

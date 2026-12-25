@@ -43,7 +43,7 @@ final class SoloEspace {
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
         $col = $pdo->query("SHOW COLUMNS FROM `solos` LIKE 'avert_le'")->fetch();
         if (!$col) $pdo->exec('ALTER TABLE `solos` ADD COLUMN `avert_le` DATETIME NULL');
-        foreach (['transfere_le' => 'DATETIME NULL', 'rattache_a' => 'VARCHAR(20) NULL', 'naissance' => 'DATE NULL', 'photo' => 'MEDIUMTEXT NULL', 'mdp' => 'VARCHAR(100) NULL', 'entreprise' => 'VARCHAR(80) NULL', 'departement' => 'VARCHAR(80) NULL', 'reliquat_depart' => 'INT NOT NULL DEFAULT 0'] as $c => $def) if (!$pdo->query("SHOW COLUMNS FROM `solos` LIKE '$c'")->fetch()) $pdo->exec('ALTER TABLE `solos` ADD COLUMN `' . $c . '` ' . $def);
+        foreach (['transfere_le' => 'DATETIME NULL', 'rattache_a' => 'VARCHAR(20) NULL', 'naissance' => 'DATE NULL', 'photo' => 'MEDIUMTEXT NULL', 'mdp' => 'VARCHAR(100) NULL', 'entreprise' => 'VARCHAR(80) NULL', 'departement' => 'VARCHAR(80) NULL', 'reliquat_depart' => 'INT NOT NULL DEFAULT 0', 'nom_famille' => 'VARCHAR(80) NULL', 'matricule' => 'VARCHAR(30) NULL', 'fonction' => 'VARCHAR(80) NULL', 'ville' => 'VARCHAR(60) NULL', 'entete' => 'VARCHAR(400) NULL', 'sign_decision' => 'VARCHAR(80) NULL', 'sign_avis' => 'VARCHAR(80) NULL'] as $c => $def) if (!$pdo->query("SHOW COLUMNS FROM `solos` LIKE '$c'")->fetch()) $pdo->exec('ALTER TABLE `solos` ADD COLUMN `' . $c . '` ' . $def);
         self::$pret = true;
     }
     private static function maintenant(): string { return gmdate('Y-m-d H:i:s'); }
@@ -138,9 +138,9 @@ final class SoloEspace {
         return ['mdp' => true];
     }
 
-    private static function ligne(string $id): ?array { $st = Store::pdo()->prepare('SELECT id, email, nom, rotation, depuis, statut, langue, etat, cree_le, derniere_connexion, verifie_le, avert_le, transfere_le, rattache_a, naissance, entreprise, departement, reliquat_depart FROM `solos` WHERE id = ?'); $st->execute([$id]); $r = $st->fetch(); return $r ?: null; } // jamais la photo : elle n'est lue que par soloMoi
+    private static function ligne(string $id): ?array { $st = Store::pdo()->prepare('SELECT id, email, nom, rotation, depuis, statut, langue, etat, cree_le, derniere_connexion, verifie_le, avert_le, transfere_le, rattache_a, naissance, entreprise, departement, reliquat_depart, nom_famille, matricule, fonction, ville, entete, sign_decision, sign_avis FROM `solos` WHERE id = ?'); $st->execute([$id]); $r = $st->fetch(); return $r ?: null; } // jamais la photo : elle n'est lue que par soloMoi
     private static function utilisateur(array $s): array {
-        return ['id' => $s['id'], 'role' => 'solo', 'email' => $s['email'], 'nom' => $s['nom'], 'langue' => $s['langue'], 'rotation' => $s['rotation'], 'depuis' => $s['depuis'] ?? '', 'statut' => $s['statut'], 'configure' => $s['rotation'] !== '' && !empty($s['depuis']), 'naissance' => (string)($s['naissance'] ?? ''), 'entreprise' => (string)($s['entreprise'] ?? ''), 'departement' => (string)($s['departement'] ?? ''), 'reliquat_depart' => (int)($s['reliquat_depart'] ?? 0), 'demo' => $s['email'] === self::DEMO_EMAIL];
+        return ['id' => $s['id'], 'role' => 'solo', 'email' => $s['email'], 'nom' => $s['nom'], 'langue' => $s['langue'], 'rotation' => $s['rotation'], 'depuis' => $s['depuis'] ?? '', 'statut' => $s['statut'], 'configure' => $s['rotation'] !== '' && !empty($s['depuis']), 'naissance' => (string)($s['naissance'] ?? ''), 'entreprise' => (string)($s['entreprise'] ?? ''), 'departement' => (string)($s['departement'] ?? ''), 'reliquat_depart' => (int)($s['reliquat_depart'] ?? 0), 'nom_famille' => (string)($s['nom_famille'] ?? ''), 'matricule' => (string)($s['matricule'] ?? ''), 'fonction' => (string)($s['fonction'] ?? ''), 'ville' => (string)($s['ville'] ?? ''), 'entete' => (string)($s['entete'] ?? ''), 'sign_decision' => (string)($s['sign_decision'] ?? ''), 'sign_avis' => (string)($s['sign_avis'] ?? ''), 'demo' => $s['email'] === self::DEMO_EMAIL];
     }
 
     // ----- profil et rotation -----
@@ -161,6 +161,11 @@ final class SoloEspace {
             $r = trim((string)$d['reliquat_depart']); $v = $r === '' ? 0 : filter_var($r, FILTER_VALIDATE_INT);
             if ($v === false || $v < -365 || $v > 365) throw httpErr('Reliquat de départ : un nombre entier de jours, de −365 à 365');
             $set[] = 'reliquat_depart = ?'; $val[] = $v;
+        }
+        foreach (['nom_famille' => 80, 'matricule' => 30, 'fonction' => 80, 'ville' => 60, 'sign_decision' => 80, 'sign_avis' => 80] as $c => $max) if (array_key_exists($c, $d)) { $v = self::nettoyer($d[$c], $max); $set[] = $c . ' = ?'; $val[] = $v === '' ? null : $v; }
+        if (array_key_exists('entete', $d)) {   // en-tête de l'organisme : 4 lignes de 60 caractères au plus (affichées en haut des documents)
+            $lignes = []; foreach (preg_split('/\r?\n/', (string)$d['entete']) as $l) { $l = self::nettoyer($l, 60); if ($l !== '') $lignes[] = $l; if (count($lignes) >= 4) break; }
+            $set[] = 'entete = ?'; $val[] = $lignes ? implode("\n", $lignes) : null;
         }
         foreach (['entreprise', 'departement'] as $c) if (array_key_exists($c, $d)) { $v = self::nettoyer($d[$c], 80); $set[] = $c . ' = ?'; $val[] = $v === '' ? null : $v; }
         if (array_key_exists('photo', $d)) {
@@ -405,7 +410,7 @@ final class SoloEspace {
 
     // ----- export et suppression -----
     public static function exporter(array $u): array {
-        return ['application' => 'sijil-solo', 'date' => gmdate('Y-m-d\TH:i:s\Z'), 'profil' => ['email' => $u['email'], 'nom' => $u['nom'], 'naissance' => (string)($u['naissance'] ?? ''), 'entreprise' => (string)($u['entreprise'] ?? ''), 'departement' => (string)($u['departement'] ?? ''), 'reliquat_depart' => (int)($u['reliquat_depart'] ?? 0), 'photo' => (string)($u['photo'] ?? ''), 'rotation' => $u['rotation'], 'depuis' => $u['depuis'], 'statut' => $u['statut'], 'langue' => $u['langue']]] + self::agenda($u);
+        return ['application' => 'sijil-solo', 'date' => gmdate('Y-m-d\TH:i:s\Z'), 'profil' => ['email' => $u['email'], 'nom' => $u['nom'], 'naissance' => (string)($u['naissance'] ?? ''), 'entreprise' => (string)($u['entreprise'] ?? ''), 'departement' => (string)($u['departement'] ?? ''), 'reliquat_depart' => (int)($u['reliquat_depart'] ?? 0), 'nom_famille' => (string)($u['nom_famille'] ?? ''), 'matricule' => (string)($u['matricule'] ?? ''), 'fonction' => (string)($u['fonction'] ?? ''), 'ville' => (string)($u['ville'] ?? ''), 'entete' => (string)($u['entete'] ?? ''), 'photo' => (string)($u['photo'] ?? ''), 'rotation' => $u['rotation'], 'depuis' => $u['depuis'], 'statut' => $u['statut'], 'langue' => $u['langue']]] + self::agenda($u);
     }
     /** Suppression définitive du compte et de toutes ses données, sur demande de la personne (elle retape « SUPPRIMER »). */
     public static function supprimer(array $u, $confirme): array {
