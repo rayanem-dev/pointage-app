@@ -1,4 +1,15 @@
 {
+ "3.97.0": {
+  "fr": [
+   "Sijil Solo : seuls les jours écoulés sont pointés, accueil plus compact, impression du mois en cours par défaut, et simulation par semaines avec jours fériés et Ramadan sous la frise."
+  ],
+  "en": [
+   "Sijil Solo: only elapsed days are recorded, a more compact home page, the current month printed by default, and week-by-week simulation with public holidays and Ramadan below the timeline."
+  ],
+  "ar": [
+   "Sijil Solo: تُسجَّل الأيام المنقضية فقط، صفحة رئيسية أكثر إحكامًا، طباعة الشهر الحالي افتراضيًا، ومحاكاة بالأسابيع مع الأعياد الرسمية ورمضان تحت الجدول."
+  ]
+ },
  "3.96.0": {
   "fr": [
    "Sijil Solo : nouvel onglet Simulation pour décaler votre rotation (d'une semaine ou à votre mesure) et voir le résultat avant d'appliquer, avec impression de la demande. Reliquat de départ dans Mon profil."

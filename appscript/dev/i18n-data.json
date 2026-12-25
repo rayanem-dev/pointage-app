@@ -1175,6 +1175,11 @@
   "إظهار التفاصيل"
  ],
  [
+  "Afficher les jours prévus",
+  "Show planned days",
+  "إظهار الأيام المخطط لها"
+ ],
+ [
   "Afficher seulement les dossiers avec des pièces à valider",
   "Show only files with papers to validate",
   "عرض الملفات التي بها وثائق للمصادقة فقط"
@@ -1653,6 +1658,11 @@
   "Aucun gérant (administrateur) dans ce classeur.",
   "No manager (administrator) in this workbook.",
   "لا يوجد مسيّر (مسؤول) في هذا المصنّف."
+ ],
+ [
+  "Aucun jour férié dans cette fenêtre.",
+  "No public holiday in this window.",
+  "لا عطلة رسمية في هذه النافذة."
  ],
  [
   "Aucun mois reconnu : un onglet par mois, avec « Nom Et Prenom » en A et « Mois de : Mai 2025 » (ou un onglet nommé 2025-05).",
@@ -5880,6 +5890,11 @@
   "شهر المرجع: YYYY-MM"
  ],
  [
+  "Mois en cours",
+  "Current month",
+  "الشهر الحالي"
+ ],
+ [
   "Mois invalide (AAAA-MM)",
   "Invalid month (YYYY-MM)",
   "شهر غير صالح (YYYY-MM)"
@@ -7955,6 +7970,16 @@
   "حسب كل مسؤول (خانة في بطاقة العون)"
  ],
  [
+  "Semaines après",
+  "Weeks after",
+  "أسابيع بعد"
+ ],
+ [
+  "Semaines avant",
+  "Weeks before",
+  "أسابيع قبل"
+ ],
+ [
   "Septembre",
   "September",
   "سبتمبر"
@@ -9605,6 +9630,16 @@
   "أيام في الخدمة"
  ],
  [
+  "jours pointés",
+  "days recorded",
+  "أيام مسجّلة"
+ ],
+ [
+  "jours prévus",
+  "planned days",
+  "أيام مخطط لها"
+ ],
+ [
   "jours travaillés en plus, à récupérer",
   "extra days worked, to be recovered",
   "أيام عمل إضافية يجب تعويضها"
@@ -9618,6 +9653,11 @@
   "jusqu’au",
   "until",
   "إلى غاية"
+ ],
+ [
+  "la date en gras = début du changement",
+  "bold date = start of the change",
+  "التاريخ بالخط الغليظ = بداية التغيير"
  ],
  [
   "la période en cours a déjà",
@@ -9885,6 +9925,11 @@
   "شريط ذهبي"
  ],
  [
+  "trait noir = aujourd’hui",
+  "black bar = today",
+  "شريط أسود = اليوم"
+ ],
+ [
   "trait rouge = jour modifié",
   "red bar = modified day",
   "شريط أحمر = يوم معدّل"
@@ -9978,6 +10023,11 @@
   "À corriger",
   "To fix",
   "للتصحيح"
+ ],
+ [
+  "À imprimer",
+  "To print",
+  "للطباعة"
  ],
  [
   "À la création d'un agent, ses accès (lien, identifiant, mot de passe provisoire) peuvent lui être envoyés par e-mail.",

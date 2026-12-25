@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "3.97.0",
+   "date": "2026-12-25",
+   "fr": [
+    "Sijil Solo : seuls les jours écoulés sont pointés, accueil plus compact, impression du mois en cours par défaut, et simulation par semaines avec jours fériés et Ramadan sous la frise."
+   ],
+   "en": [
+    "Sijil Solo: only elapsed days are recorded, a more compact home page, the current month printed by default, and week-by-week simulation with public holidays and Ramadan below the timeline."
+   ],
+   "ar": [
+    "Sijil Solo: تُسجَّل الأيام المنقضية فقط، صفحة رئيسية أكثر إحكامًا، طباعة الشهر الحالي افتراضيًا، ومحاكاة بالأسابيع مع الأعياد الرسمية ورمضان تحت الجدول."
+   ]
+  },
+  {
    "version": "3.96.0",
    "date": "2026-12-25",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "دخول أوضح: بحسب البريد المُدخَل لا تبقى سوى الحقول المفيدة."
-   ]
-  },
-  {
-   "version": "3.84.0",
-   "date": "2026-12-23",
-   "fr": [
-    "Préparation de Sijil Solo : son ouverture se pilote désormais avec des vérifications préalables."
-   ],
-   "en": [
-    "Getting ready for Sijil Solo: opening it is now guided by pre-checks."
-   ],
-   "ar": [
-    "تمهيد لـ Sijil Solo: أصبح فتحه يمرّ عبر فحوصات مسبقة."
    ]
   }
  ]

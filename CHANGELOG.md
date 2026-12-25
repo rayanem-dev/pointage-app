@@ -2,6 +2,13 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 3.97.0 — 2026-12-25 — Solo : jours pointés, accueil, simulation par semaines
+
+- Sijil Solo suit les règles de Sijil : seuls les jours écoulés sont pointés (couleurs pleines) ; les jours à venir sont prévus (teintes claires, affichage facultatif) et ne sont jamais comptés.
+- Accueil plus compact : la situation du jour, des chiffres homogènes et une barre par mois ; le choix de la période, de la présentation et l'impression sont sous la frise (le bouton Simulation n'y est plus : l'onglet suffit).
+- Impression et Word : par défaut le mois en cours, ou toute la période affichée au choix.
+- Simulation : −7 / +7 jours sur chaque période, fenêtre réglable en semaines (1 semaine avant et 7 après par défaut, avec ajout ou retrait de semaines), dates des semaines, jours fériés nationaux et religieux et Ramadan affichés sous la frise.
+
 ## 3.96.0 — 2026-12-25 — Sijil Solo : onglet Simulation
 
 - Sijil Solo : nouvel onglet « Simulation » (moteur de DashBoard-Infra) : on choisit où commence le changement (cette rotation, la prochaine, une date), on change la durée des rotations ou on décale la relève d'une semaine, les dates se recalculent, le solde et le retour à la rotation habituelle sont indiqués, et le planning prévu est comparé au planning modifié.
