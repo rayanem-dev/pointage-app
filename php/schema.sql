@@ -31,7 +31,8 @@ CREATE TABLE IF NOT EXISTS `agents` (
   `acces_rh` VARCHAR(190) NOT NULL,
   `contrat_debut` TEXT NOT NULL,
   `contrat_fin` TEXT NOT NULL,
-  `reliquat_depart` TEXT NOT NULL
+  `reliquat_depart` TEXT NOT NULL,
+  `acces_badges` VARCHAR(190) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `contrats` (

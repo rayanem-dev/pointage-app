@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "4.0.0",
+   "date": "2026-12-26",
+   "fr": [
+    "Nouvel onglet Badges : cochez vos employés et imprimez leurs badges avec photo et QR code, 9 par feuille. Disponible aussi pour les responsables d'équipe."
+   ],
+   "en": [
+    "New Badges tab: tick your employees and print their badges with photo and QR code, 9 per sheet. Also available to team managers."
+   ],
+   "ar": [
+    "تبويب جديد للشارات: حدّد موظفيك واطبع شاراتهم بالصورة ورمز QR، 9 في الورقة. متاح أيضًا لمسؤولي الفرق."
+   ]
+  },
+  {
    "version": "3.99.0",
    "date": "2026-12-25",
    "fr": [
@@ -180,19 +193,6 @@
    ],
    "ar": [
     "يعرض Sijil Solo الآن شهرًا أو 3 أو 6 أشهر دفعة واحدة، مع مؤشرات وإحصاءات ورسم بياني لرؤية أيام العمل والبيت والعطلة بوضوح."
-   ]
-  },
-  {
-   "version": "3.87.0",
-   "date": "2026-12-24",
-   "fr": [
-    "Une pastille avec votre photo en haut de l'écran ouvre « Mon profil » : vous y voyez vos informations et pouvez demander une correction à votre responsable."
-   ],
-   "en": [
-    "A round badge with your photo at the top of the screen opens “My profile”: see your details and ask your manager for a correction."
-   ],
-   "ar": [
-    "دائرة بصورتك أعلى الشاشة تفتح «ملفي»: اطّلع على معلوماتك واطلب من مسؤولك تصحيحها."
    ]
   }
  ]

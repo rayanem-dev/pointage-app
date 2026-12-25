@@ -51,6 +51,8 @@ final class Agents {
         return $params;
     }
     public static function manageable(array $user, array $a): bool { return $user['role'] === 'admin' || ($user['role'] === 'chef' && self::suit($user, $a) && $a['role'] === 'agent' && $a['origine'] === ''); }
+    /** Badges : l'administrateur toujours ; un responsable d'équipe sauf si la case lui a été retirée (vide = accordé par défaut). */
+    public static function peutBadges(array $u): bool { return $u['role'] === 'admin' || ($u['role'] === 'chef' && ($u['acces_badges'] ?? '') !== '0'); }
     private static function flag($v): string { return $v === true || $v === '1' || $v === 1 ? '1' : '0'; }
 
     public static function create(array $user, array $data): array {
@@ -72,7 +74,7 @@ final class Agents {
             'id' => newId('A'), 'nom' => $nom, 'fonction' => $fonction, 'affectation' => trim((string)($data['affectation'] ?? '')),
             'contrat' => trim((string)($data['contrat'] ?? '')), 'email' => $email, 'role' => $role,
             'chef_id' => $isAdmin ? (string)($data['chef_id'] ?? '') : $user['id'], 'actif' => '1',
-            'acces_setup' => $isAdmin && $role === 'chef' && !empty($data['acces_setup']) ? '1' : '0', 'acces_exports' => $isAdmin && $role === 'chef' && !empty($data['acces_exports']) ? '1' : '0', 'acces_rh' => $isAdmin && $role === 'chef' && !empty($data['acces_rh']) ? '1' : '0', 'portee' => $isAdmin && $role === 'chef' && in_array($data['portee'] ?? '', ['tous', 'equipe'], true) ? $data['portee'] : '',
+            'acces_setup' => $isAdmin && $role === 'chef' && !empty($data['acces_setup']) ? '1' : '0', 'acces_exports' => $isAdmin && $role === 'chef' && !empty($data['acces_exports']) ? '1' : '0', 'acces_rh' => $isAdmin && $role === 'chef' && !empty($data['acces_rh']) ? '1' : '0', 'acces_badges' => $isAdmin && $role === 'chef' && !(array_key_exists('acces_badges', $data) && ($data['acces_badges'] === false || $data['acces_badges'] === '0' || $data['acces_badges'] === 0)) ? '1' : '0', 'portee' => $isAdmin && $role === 'chef' && in_array($data['portee'] ?? '', ['tous', 'equipe'], true) ? $data['portee'] : '',
             'password_hash' => $cred['password_hash'], 'salt' => $cred['salt'], 'date_entree' => self::dateOuVide($data['date_entree'] ?? ''), 'reliquat_depart' => self::reliquatDepart($data['reliquat_depart'] ?? ''), 'contrat_debut' => self::dateOuVide($data['contrat_debut'] ?? ''), 'contrat_fin' => self::dateOuVide($data['contrat_fin'] ?? ''), 'type' => $type, 'rotation' => $isVh ? '' : self::normRotation($data['rotation'] ?? ''),
         ];
         Store::writeTable('Agents', array_merge($all, [$agent]));
@@ -132,7 +134,8 @@ final class Agents {
             if (isset($data['acces_setup'])) $a['acces_setup'] = self::flag($data['acces_setup']);
             if (isset($data['acces_exports'])) $a['acces_exports'] = self::flag($data['acces_exports']);
             if (isset($data['acces_rh'])) $a['acces_rh'] = self::flag($data['acces_rh']);
-            if ($a['role'] !== 'chef') { $a['acces_setup'] = '0'; $a['acces_exports'] = '0'; $a['acces_rh'] = '0'; if (($a['origine'] ?? '') === '') $a['portee'] = ''; }
+            if (isset($data['acces_badges'])) $a['acces_badges'] = self::flag($data['acces_badges']);
+            if ($a['role'] !== 'chef') { $a['acces_setup'] = '0'; $a['acces_exports'] = '0'; $a['acces_rh'] = '0'; $a['acces_badges'] = '0'; if (($a['origine'] ?? '') === '') $a['portee'] = ''; }
         }
         if ($a['role'] !== 'admin' && $a['actif'] === '1' && ($a['contrat'] !== $before['contrat'] || $a['fonction'] !== $before['fonction'] || $before['actif'] !== '1')) $a['fonction'] = Contrats::checkAffectation($a, $a['id'], $all);
         $copy = $a; unset($a);

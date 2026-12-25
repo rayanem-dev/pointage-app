@@ -2,6 +2,12 @@
 
 © 2026 JawlaDev — Tous droits réservés
 
+## 4.0.0 — 2026-12-26 — Badges du personnel
+
+- Nouvel onglet « Badges » pour l'administrateur et, si la case est cochée (elle l'est par défaut), pour chaque responsable d'équipe : on coche les personnes, on corrige au besoin les noms, on imprime 9 badges par feuille A4 en recto-verso, avec la photo choisie dans « Mon profil » et un QR code.
+- Chaque badge reçoit un numéro de l'année (« NOM DE L'ENTREPRISE-BADGE N° 01/2026 ») qui est conservé s'il est réimprimé ; l'administrateur règle le titre, la couleur, le QR code, la photo et le calage de l'imprimante, imprime la page de calage et télécharge l'historique.
+- Dans la fiche d'un responsable d'équipe : case « Préparer et imprimer les badges de son équipe ».
+
 ## 3.99.0 — 2026-12-25 — Solo : mois en cours et simulation plus lisible
 
 - Sijil Solo s'ouvre sur le mois en cours, avec les flèches pour avancer ou reculer, le bouton Aujourd'hui et le choix 1 mois, 3 mois, 6 mois ou 1 an.

@@ -82,7 +82,7 @@ var Agents = (function () {
       id: newId_('A'), nom: nom, fonction: fonction, affectation: String(data.affectation || '').trim(),
       contrat: String(data.contrat || '').trim(), email: email, role: role,
       chef_id: isAdmin ? String(data.chef_id || '') : user.id, actif: '1',
-      acces_setup: isAdmin && role === 'chef' && data.acces_setup ? '1' : '0', acces_exports: isAdmin && role === 'chef' && data.acces_exports ? '1' : '0', acces_rh: isAdmin && role === 'chef' && data.acces_rh ? '1' : '0', portee: isAdmin && role === 'chef' && (data.portee === 'tous' || data.portee === 'equipe') ? data.portee : '',
+      acces_setup: isAdmin && role === 'chef' && data.acces_setup ? '1' : '0', acces_exports: isAdmin && role === 'chef' && data.acces_exports ? '1' : '0', acces_rh: isAdmin && role === 'chef' && data.acces_rh ? '1' : '0', acces_badges: isAdmin && role === 'chef' && !(data.acces_badges === false || data.acces_badges === '0' || data.acces_badges === 0) ? '1' : '0', portee: isAdmin && role === 'chef' && (data.portee === 'tous' || data.portee === 'equipe') ? data.portee : '',
       password_hash: cred.password_hash, salt: cred.salt, date_entree: dateOrEmpty(data.date_entree), contrat_debut: dateOrEmpty(data.contrat_debut), contrat_fin: dateOrEmpty(data.contrat_fin), reliquat_depart: '', type: type, rotation: isVh ? '' : normRotation(data.rotation)
     };
     Store.writeTable('Agents', all.concat([agent]));
@@ -145,7 +145,8 @@ var Agents = (function () {
       if (data.acces_setup !== undefined) a.acces_setup = data.acces_setup === true || data.acces_setup === '1' || data.acces_setup === 1 ? '1' : '0';
       if (data.acces_exports !== undefined) a.acces_exports = data.acces_exports === true || data.acces_exports === '1' || data.acces_exports === 1 ? '1' : '0';
       if (data.acces_rh !== undefined) a.acces_rh = data.acces_rh === true || data.acces_rh === '1' || data.acces_rh === 1 ? '1' : '0';
-      if (a.role !== 'chef') { a.acces_setup = '0'; a.acces_exports = '0'; a.acces_rh = '0'; if (!a.origine) a.portee = ''; }
+      if (data.acces_badges !== undefined) a.acces_badges = data.acces_badges === true || data.acces_badges === '1' || data.acces_badges === 1 ? '1' : '0';
+      if (a.role !== 'chef') { a.acces_setup = '0'; a.acces_exports = '0'; a.acces_rh = '0'; a.acces_badges = '0'; if (!a.origine) a.portee = ''; }
     }
     // Contrat / fonction / réactivation modifiés : la fonction doit être prévue au contrat et l'effectif respecté.
     if (a.role !== 'admin' && a.actif === '1' && (a.contrat !== before.contrat || a.fonction !== before.fonction || before.actif !== '1')) a.fonction = Contrats.checkAffectation(a, a.id, all);

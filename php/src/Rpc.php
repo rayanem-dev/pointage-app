@@ -125,6 +125,10 @@ final class Rpc {
             }],
             'emailControle' => ['roles' => ['admin'], 'fn' => fn($u, $a) => EmailEspaces::controle($a[0] ?? '', Store::prefix() === '' ? 'ADMIN' : Tenants::code())],
             // « Mon profil » des comptes d'entreprise : photo en pastille (la personne), nom / naissance / reliquat de départ en lecture seule, demande de régularisation
+            'badgesDonnees' => ['roles' => ['admin', 'chef'], 'fn' => fn($u) => Badges::donnees($u)],
+            'badgesPhotos' => ['roles' => ['admin', 'chef'], 'fn' => fn($u, $a) => Badges::photos($u, $a[0] ?? [])],
+            'badgesReglagesSave' => ['roles' => ['admin'], 'write' => true, 'fn' => fn($u, $a) => Badges::reglagesEnregistrer($u, $a[0] ?? [])],
+            'badgesHistorise' => ['roles' => ['admin', 'chef'], 'write' => true, 'fn' => fn($u, $a) => Badges::historiser($u, $a[0] ?? [])],
             'profilMoi' => ['roles' => ['agent', 'chef', 'admin', 'client'], 'fn' => fn($u) => Profil::moi($u)],
             'profilPhotoSave' => ['roles' => ['agent', 'chef', 'admin', 'client'], 'write' => true, 'fn' => fn($u, $a) => Profil::photoEnregistrer($u, $a[0] ?? '')],
             'profilRegularisation' => ['roles' => ['agent', 'chef'], 'write' => true, 'fn' => fn($u, $a) => Profil::regularisation($u, $a[0] ?? [])],

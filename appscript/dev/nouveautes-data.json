@@ -1,4 +1,15 @@
 {
+ "4.0.0": {
+  "fr": [
+   "Nouvel onglet Badges : cochez vos employés et imprimez leurs badges avec photo et QR code, 9 par feuille. Disponible aussi pour les responsables d'équipe."
+  ],
+  "en": [
+   "New Badges tab: tick your employees and print their badges with photo and QR code, 9 per sheet. Also available to team managers."
+  ],
+  "ar": [
+   "تبويب جديد للشارات: حدّد موظفيك واطبع شاراتهم بالصورة ورمز QR، 9 في الورقة. متاح أيضًا لمسؤولي الفرق."
+  ]
+ },
  "3.99.0": {
   "fr": [
    "Sijil Solo s'ouvre sur le mois en cours (avec 3 mois, 6 mois et 1 an au choix), et la simulation garde la frise en haut avec les dates de chaque période."

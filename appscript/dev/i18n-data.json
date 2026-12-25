@@ -210,6 +210,11 @@
   " تعديل الإعدادات (تبويب الإعداد)"
  ],
  [
+  " Préparer et imprimer les badges de son équipe (coché par défaut)",
+  "Prepare and print the badges of their team (ticked by default)",
+  "إعداد وطباعة شارات فريقه (محدد افتراضيًا)"
+ ],
+ [
   " Suivre la rotation prévue au lieu de répéter le dernier statut",
   " Follow the planned rotation instead of repeating the last status",
   " اتباع المناوبة المتوقّعة بدل تكرار آخر حالة"
@@ -1910,6 +1915,16 @@
   "عيد الفطر (اليوم 2)"
  ],
  [
+  "Badges",
+  "Badges",
+  "الشارات"
+ ],
+ [
+  "Badges du personnel",
+  "Staff badges",
+  "شارات الموظفين"
+ ],
+ [
   "Barres",
   "Bars",
   "أشرطة"
@@ -1945,6 +1960,11 @@
   "جدول الأسعار والأعوان والمركبات"
  ],
  [
+  "Brique Badges introuvable",
+  "Badges module not found",
+  "وحدة الشارات غير موجودة"
+ ],
+ [
   "Brouillon",
   "Draft",
   "مسودة"
@@ -1973,6 +1993,11 @@
   "Cache vidé : les données sont relues depuis le classeur.",
   "Cache cleared: data is re-read from the workbook.",
   "تم مسح الذاكرة المؤقتة: تُقرأ البيانات من جديد من المصنّف."
+ ],
+ [
+  "Calage de l’imprimante en mm (recto, verso) : imprimez la page de calage en recto-verso à 100 %, tenez-la à la lumière, corrigez jusqu’à superposition.",
+  "Printer alignment in mm (front, back): print the calibration page double-sided at 100 %, hold it to the light, adjust until both sides overlap.",
+  "ضبط الطابعة بالمليمتر (الوجه، الخلف): اطبع صفحة المعايرة بوجهين بنسبة 100٪ وارفعها نحو الضوء وعدّل حتى يتطابق الوجهان."
  ],
  [
   "Calendriers",
@@ -2225,6 +2250,16 @@
   "لدى الإدارة"
  ],
  [
+  "Choisies",
+  "Selected",
+  "المحددة"
+ ],
+ [
+  "Choisir",
+  "Select",
+  "اختيار"
+ ],
+ [
   "Choisir le bordereau des prix du contrat",
   "Choose the contract price schedule",
   "اختر جدول أسعار العقد"
@@ -2413,6 +2448,11 @@
   "Cochez au moins une personne.",
   "Select at least one person.",
   "اختر شخصًا واحدًا على الأقل."
+ ],
+ [
+  "Cochez les personnes, corrigez au besoin les noms, puis imprimez : 9 badges par feuille A4, recto-verso, avec la photo choisie dans « Mon profil » et un QR code. Un badge réimprimé garde son numéro de l’année.",
+  "Tick the people, fix the names if needed, then print: 9 badges per A4 sheet, double-sided, with the photo chosen in “My profile” and a QR code. A reprinted badge keeps its number for the year.",
+  "حدّد الأشخاص وصحّح الأسماء عند الحاجة ثم اطبع: 9 شارات في ورقة A4، وجهان، بالصورة المختارة في «ملفي» ورمز QR. الشارة المعاد طبعها تحتفظ برقمها لهذه السنة."
  ],
  [
   "Cochez plusieurs lignes pour modifier leur affectation, rotation, contrat ou statut en une seule fois.",
@@ -2858,6 +2898,11 @@
   "Corriger",
   "Correct",
   "تصحيح"
+ ],
+ [
+  "Couleur",
+  "Colour",
+  "اللون"
  ],
  [
   "Création",
@@ -4080,6 +4125,11 @@
   "حفظ النسخ المعاد تسميتها (.zip)"
  ],
  [
+  "Enregistrer les réglages",
+  "Save settings",
+  "حفظ الإعدادات"
+ ],
+ [
   "Enregistrer pour ",
   "Save for ",
   "حفظ لـ "
@@ -4735,6 +4785,11 @@
   "وقت غير صالح (HH:MM، مثال 06:30)"
  ],
  [
+  "Historique (CSV)",
+  "History (CSV)",
+  "السجل (CSV)"
+ ],
+ [
   "Historique des attachements et factures",
   "History of statements and invoices",
   "سجل كشوف الإنجاز والفواتير"
@@ -4848,6 +4903,11 @@
   "Impossible de lire la version du site.",
   "Unable to read the site version.",
   "تعذّرت قراءة إصدار الموقع."
+ ],
+ [
+  "Imprimer (recto-verso)",
+  "Print (double-sided)",
+  "طباعة (وجهان)"
  ],
  [
   "Imprimer / PDF",
@@ -5523,6 +5583,11 @@
   "Les nouveautés côté éditeur (console, support, suivi des versions) sont masquées aux utilisateurs des entreprises.",
   "Publisher-side news (console, support, version tracking) is hidden from company users.",
   "المستجدات الخاصة بالناشر (اللوحة، الدعم، تتبع الإصدارات) مخفية عن مستخدمي الشركات."
+ ],
+ [
+  "Les numéros sont définitifs seulement après l’impression.",
+  "Numbers are final only after printing.",
+  "الأرقام نهائية بعد الطباعة فقط."
  ],
  [
   "Les photos et scans JPG ou PNG sont convertis en PDF au moment de l'envoi : l'aperçu montre l'image d'origine, qui s'affiche toujours.",
@@ -6230,6 +6295,11 @@
   "اسم مسؤول التسجيل"
  ],
  [
+  "Nom du site ou de l’entreprise (imprimé en bas)",
+  "Site or company name (printed at the bottom)",
+  "اسم الموقع أو المؤسسة (يُطبع في الأسفل)"
+ ],
+ [
   "Nom du type (ex. Certificat de travail)",
   "Type name (e.g. Work certificate)",
   "اسم النوع (مثل شهادة عمل)"
@@ -6530,6 +6600,11 @@
   "رقم الفاتورة إلزامي"
  ],
  [
+  "N° de l’année",
+  "No. of the year",
+  "رقم السنة"
+ ],
+ [
   "N° de sécurité sociale",
   "Social security no.",
   "رقم الضمان الاجتماعي"
@@ -6675,6 +6750,11 @@
   "PNG أو JPG أو GIF، حتى 1.5 ميغابايت. يظهر الشعار على المستندات المصدّرة."
  ],
  [
+  "Page de calage",
+  "Calibration page",
+  "صفحة المعايرة"
+ ],
+ [
   "Pages plus rapides",
   "Faster pages",
   "صفحات أسرع"
@@ -6785,9 +6865,19 @@
   "الأعوان والمركبات ("
  ],
  [
+  "Photo",
+  "Photo",
+  "صورة"
+ ],
+ [
   "Photo d'identité",
   "ID photo",
   "صورة شمسية"
+ ],
+ [
+  "Photo sur le badge",
+  "Photo on the badge",
+  "صورة على الشارة"
  ],
  [
   "Photographiez ou scannez chaque pièce (une seule par type suffit). Votre employeur la vérifie avant de la compter dans votre dossier.",
@@ -6948,6 +7038,11 @@
   "Pour vous, pour un agent ou pour plusieurs agents à la fois (une demande par personne) ; elles arrivent dans « Demandes en cours ».",
   "For yourself, one agent or several agents at once (one request per person); they arrive in \"Requests in progress\".",
   "لك أو لعون واحد أو لعدة أعوان دفعة واحدة (طلب لكل شخص)؛ تصل إلى «الطلبات الجارية»."
+ ],
+ [
+  "Première case de la feuille",
+  "First cell of the sheet",
+  "الخانة الأولى في الورقة"
  ],
  [
   "Première version",
@@ -7155,6 +7250,11 @@
   "فترة طويلة جدًا (93 يومًا كحد أقصى لكل عون): "
  ],
  [
+  "QR code au verso",
+  "QR code on the back",
+  "رمز QR في الخلف"
+ ],
+ [
   "Qté contrat",
   "Contract qty",
   "كمية العقد"
@@ -7260,6 +7360,11 @@
   "البحث عن المؤسسات الغائبة عن القائمة"
  ],
  [
+  "Rechercher un nom…",
+  "Search a name…",
+  "ابحث عن اسم…"
+ ],
+ [
   "Reconnaître l’agent automatiquement",
   "Recognise the agent automatically",
   "التعرّف على العون تلقائيًا"
@@ -7268,6 +7373,16 @@
   "Recopie le dernier statut (T, R ou ABS) des agents cochés jusqu'à la date de fin ; un jour déjà pointé n'est jamais remplacé",
   "Copies the last status (T, R or ABS) of the ticked agents up to the end date; a day already recorded is never replaced",
   "ينسخ آخر حالة (T أو R أو ABS) للأعوان المحدَّدين حتى تاريخ النهاية؛ لا يُستبدل أي يوم مسجَّل مسبقًا"
+ ],
+ [
+  "Recto X",
+  "Front X",
+  "الوجه X"
+ ],
+ [
+  "Recto Y",
+  "Front Y",
+  "الوجه Y"
  ],
  [
   "Refaire la lecture automatique de ce document",
@@ -7738,6 +7853,11 @@
   "Récupérer",
   "Retrieve",
   "استرجاع"
+ ],
+ [
+  "Réglages des badges (administrateur)",
+  "Badge settings (administrator)",
+  "إعدادات الشارات (المسؤول)"
  ],
  [
   "Régularisation (nom, date de naissance, reliquat…)",
@@ -8255,6 +8375,16 @@
   "حالة غير صالحة (T أو R أو ABS)"
  ],
  [
+  "Structure",
+  "Structure",
+  "الهيكل"
+ ],
+ [
+  "Structure par défaut",
+  "Default structure",
+  "الهيكل الافتراضي"
+ ],
+ [
   "Structure à jour (données conservées).",
   "Structure up to date (data kept).",
   "الهيكل محدَّث (البيانات محفوظة)."
@@ -8430,6 +8560,11 @@
   "وثيقة إجازة (TC)"
  ],
  [
+  "Titre du badge",
+  "Badge title",
+  "عنوان الشارة"
+ ],
+ [
   "Total",
   "Total",
   "المجموع"
@@ -8508,6 +8643,11 @@
   "Tout cocher",
   "Tick all",
   "تحديد الكل"
+ ],
+ [
+  "Tout cocher / décocher",
+  "Tick / untick all",
+  "تحديد / إلغاء الكل"
  ],
  [
   "Tout désélectionner",
@@ -9000,6 +9140,16 @@
   "الإصدار "
  ],
  [
+  "Verso X",
+  "Back X",
+  "الخلف X"
+ ],
+ [
+  "Verso Y",
+  "Back Y",
+  "الخلف Y"
+ ],
+ [
   "Vide = date du contrat de prestation.",
   "Empty = date of the service contract.",
   "فارغ = تاريخ عقد تقديم الخدمات."
@@ -9233,6 +9383,11 @@
   "Vérification…",
   "Checking…",
   "جارٍ التحقق…"
+ ],
+ [
+  "Vérifiez la coupure nom / prénom",
+  "Check the last name / first name split",
+  "تحقق من فصل اللقب والاسم"
  ],
  [
   "Vérifiez leur licence.",

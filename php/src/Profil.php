@@ -8,7 +8,7 @@
  */
 final class Profil {
     const MAX_OCTETS = 61440;
-    private static function cle(string $id): string { return 'PHOTO_' . $id; }
+    public static function cle(string $id): string { return 'PHOTO_' . $id; }
     public static function photo(string $agentId): string { return (string)(Props::get(self::cle($agentId)) ?? ''); }
     public static function moi(array $u): array {
         $n = ''; foreach (Store::readTable('FichesRH') as $x) if (($x['agent_id'] ?? '') === $u['id']) $n = (string)($x['date_naissance'] ?? '');
