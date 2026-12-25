@@ -48,6 +48,9 @@ jobs:
           fi
       - name: Réglages Bubblewrap et versions
         run: |
+          # Bubblewrap 1.28 attend bin/ et lib/ à la racine du SDK : liens vers cmdline-tools/latest
+          [ -e "$ANDROID_HOME/bin" ] || ln -s "$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME/bin"
+          [ -e "$ANDROID_HOME/lib" ] || ln -s "$ANDROID_HOME/cmdline-tools/latest/lib" "$ANDROID_HOME/lib"
           mkdir -p ~/.bubblewrap
           echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
           sed -i "s/\"appVersionCode\": [0-9]*/\"appVersionCode\": ${{ inputs.version_code }}/; s/\"appVersion\": \"[^\"]*\"/\"appVersion\": \"${{ inputs.version_name }}\"/" twa-manifest.json
@@ -56,6 +59,10 @@ jobs:
           yes "" | bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json || true
           for i in 1 2 3 4; do bubblewrap build --skipPwaValidation --manifest=./twa-manifest.json && break; echo "Essai $i échoué (souvent un 429 de Maven Central), nouvel essai dans 60 s"; sleep 60; done; test -f app-release-bundle.aab
           keytool -list -v -keystore sijil-android.keystore -alias "$(grep -o '"alias": "[^"]*"' twa-manifest.json | cut -d'"' -f4)" -storepass "$BUBBLEWRAP_KEYSTORE_PASSWORD" | grep "SHA256:" | sed 's/^ *//' | tee empreinte.txt
+      - name: Résumé du paquet (nom, version, minSdk)
+        run: |
+          AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | tail -1)
+          { echo "### Paquet Android"; echo '```'; "$AAPT2" dump badging app-release-signed.apk | grep -E "^package:|sdkVersion|application-label:" ; echo '```'; cat empreinte.txt | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Résultats (aucune clé dedans)
         uses: actions/upload-artifact@v4
         with:
